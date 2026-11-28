@@ -7,6 +7,8 @@
 //! start the level again, or go back to the world's first level.
 
 use bevy::prelude::*;
+use bevy::ui::Pressed;
+use bevy_ui_widgets::{Activate, ActivateOnPress, Button};
 
 use crate::AppState;
 use crate::campaign::{Campaign, Current, Feature, OutOfLives, Progress, unlocked};
@@ -29,6 +31,9 @@ struct LifePip(u32);
 
 #[derive(Component)]
 struct GameOverRoot;
+
+#[derive(Component)]
+struct RetryButton;
 
 const FULL: Color = Color::srgb(0.95, 0.40, 0.35);
 const EMPTY: Color = Color::srgba(0.95, 0.40, 0.35, 0.18);
@@ -54,8 +59,9 @@ impl Plugin for LivesPlugin {
             .add_systems(OnEnter(AppState::GameOver), spawn_game_over)
             .add_systems(
                 Update,
-                continue_after_game_over.run_if(in_state(AppState::GameOver)),
-            );
+                (continue_after_game_over, paint_retry_button).run_if(in_state(AppState::GameOver)),
+            )
+            .add_observer(activate_retry_button);
     }
 }
 
@@ -159,7 +165,31 @@ fn spawn_game_over(
                 },
             ),
             (
-                Text::new(format!("ENTER: {}", ui(lang, Ui::TryAgain))),
+                Button,
+                ActivateOnPress,
+                RetryButton,
+                Node {
+                    min_width: Val::Px(220.0),
+                    min_height: Val::Px(60.0),
+                    padding: UiRect::horizontal(Val::Px(24.0)),
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    border_radius: BorderRadius::all(Val::Px(14.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.16, 0.48, 0.52)),
+                children![(
+                    Text::new(ui(lang, Ui::TryAgain)),
+                    TextFont {
+                        font: fonts.bold.clone().into(),
+                        font_size: FontSize::Px(22.0),
+                        ..default()
+                    },
+                    TextColor(Color::srgb(0.98, 0.98, 0.95)),
+                )],
+            ),
+            (
+                Text::new("ENTER"),
                 TextFont {
                     font_size: FontSize::Px(15.0),
                     ..default()
@@ -168,6 +198,31 @@ fn spawn_game_over(
             ),
         ],
     ));
+}
+
+fn activate_retry_button(
+    activate: On<Activate>,
+    buttons: Query<(), With<RetryButton>>,
+    campaign: Res<Campaign>,
+    mut progress: ResMut<Progress>,
+    mut lives: ResMut<Lives>,
+    mut next: ResMut<NextState<AppState>>,
+) {
+    if buttons.get(activate.entity).is_err() {
+        return;
+    }
+    apply_game_over(&campaign, &mut progress, &mut lives);
+    next.set(progress.level_entry(&campaign));
+}
+
+fn paint_retry_button(mut buttons: Query<(&RetryButton, Has<Pressed>, &mut BackgroundColor)>) {
+    for (_, pressed, mut background) in &mut buttons {
+        background.0 = if pressed {
+            Color::srgb(0.20, 0.58, 0.62)
+        } else {
+            Color::srgb(0.16, 0.48, 0.52)
+        };
+    }
 }
 
 fn continue_after_game_over(
