@@ -66,6 +66,9 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
             crate::sort::SortPlugin,
             crate::vote::VotePlugin,
             crate::words::WordsPlugin,
+            crate::dev::DevPlugin,
+            crate::route::RoutePlugin,
+            crate::intro::IntroPlugin,
         ));
     app.world_mut().resource_mut::<Progress>().level = level;
     // Straight into the level, past any question it would ask first.
@@ -791,4 +794,167 @@ fn challenges_are_named_without_renumbering_the_levels() {
         .run_system_once(|current: crate::campaign::Current| current.number(Language::Es))
         .unwrap();
     assert_eq!(current, "Reto");
+}
+
+fn set_dev(app: &mut App, on: bool) {
+    app.world_mut().resource_mut::<crate::save::Settings>().dev = on;
+}
+
+#[test]
+fn dev_mode_moves_between_levels_and_rebuilds_them() {
+    let mut app = game(0);
+    // Off by default: the keys do nothing.
+    tap(&mut app, KeyCode::BracketRight);
+    run(&mut app, 2);
+    assert_eq!(app.world().resource::<Progress>().level, 0);
+
+    set_dev(&mut app, true);
+    run(&mut app, 1);
+    let start = player_position(&mut app);
+    tap(&mut app, KeyCode::BracketRight);
+    run(&mut app, 2);
+    assert_eq!(app.world().resource::<Progress>().level, 1);
+    assert_eq!(state(&app), AppState::Playing);
+    // Entering `Playing` again rebuilt the level: one player, on level 2's
+    // start, not level 1's.
+    let second = player_position(&mut app);
+    assert_ne!(start, second, "the level was not rebuilt");
+
+    tap(&mut app, KeyCode::BracketLeft);
+    run(&mut app, 2);
+    assert_eq!(app.world().resource::<Progress>().level, 0);
+    // Back on level 1's start cell (the player may still be landing).
+    assert!(player_position(&mut app).distance(start) < crate::TILE / 2.0);
+
+    // Into a challenge and out again.
+    let challenge = level_index("c1-map-and-territory");
+    app.world_mut().resource_mut::<Progress>().level = challenge - 1;
+    tap(&mut app, KeyCode::PageDown);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Minigame);
+}
+
+#[test]
+fn dev_mode_solves_a_level_without_recording_a_time() {
+    let mut app = game(level_index("07-signal-and-noise"));
+    set_dev(&mut app, true);
+    tap(&mut app, KeyCode::KeyN);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Card);
+    let progress = app.world().resource::<Progress>();
+    assert!(progress.completed.contains("07-signal-and-noise"));
+    assert!(progress.best_times.is_empty());
+    // On the card, ] goes on like the continue button.
+    tap(&mut app, KeyCode::BracketRight);
+    run(&mut app, 2);
+    assert_eq!(
+        app.world().resource::<Progress>().level,
+        level_index("08-the-silent-reply")
+    );
+}
+
+#[test]
+fn the_route_map_opens_only_the_levels_reached() {
+    let campaign = Campaign::load();
+    let mut progress = Progress::default();
+    assert!(progress.reached(&campaign, 0));
+    assert!(!progress.reached(&campaign, 1));
+    for level in &campaign.levels[..3] {
+        progress.completed.insert(level.id.clone());
+    }
+    progress.level = 3;
+    assert!(progress.reached(&campaign, 2), "solved");
+    assert!(progress.reached(&campaign, 3), "the next step");
+    assert!(!progress.reached(&campaign, 4), "beyond the next step");
+    assert_eq!(progress.frontier(&campaign), 3);
+}
+
+#[test]
+fn the_route_map_replays_a_solved_level() {
+    let mut app = game(0);
+    {
+        let campaign = Campaign::load();
+        let mut progress = app.world_mut().resource_mut::<Progress>();
+        for level in &campaign.levels[..3] {
+            progress.completed.insert(level.id.clone());
+        }
+        progress.level = 3;
+    }
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::Route);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Route);
+    // It opens on the frontier; going right past it selects a level not
+    // reached, and ENTER does nothing there.
+    assert_eq!(
+        app.world().resource::<crate::route::RouteView>().selected,
+        3
+    );
+    tap(&mut app, KeyCode::ArrowRight);
+    tap(&mut app, KeyCode::Enter);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Route);
+    // Back to level 2, solved: ENTER plays it.
+    for _ in 0..3 {
+        tap(&mut app, KeyCode::ArrowLeft);
+    }
+    tap(&mut app, KeyCode::Enter);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Playing);
+    assert_eq!(app.world().resource::<Progress>().level, 1);
+
+    // In development mode, any level opens.
+    set_dev(&mut app, true);
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::Route);
+    run(&mut app, 2);
+    for _ in 0..5 {
+        tap(&mut app, KeyCode::ArrowRight);
+    }
+    tap(&mut app, KeyCode::Enter);
+    run(&mut app, 2);
+    assert_eq!(app.world().resource::<Progress>().level, 8);
+}
+
+#[test]
+fn the_presentation_leads_into_level_1_or_back_to_the_title() {
+    let mut app = game(0);
+    {
+        let world = app.world_mut();
+        world.resource_scope(|world, mut view: Mut<crate::intro::IntroView>| {
+            crate::intro::open(
+                &mut view,
+                false,
+                &mut world.resource_mut::<NextState<AppState>>(),
+            );
+        });
+    }
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Intro);
+    for _ in 0..3 {
+        tap(&mut app, KeyCode::Enter);
+        run(&mut app, 1);
+        assert_eq!(state(&app), AppState::Intro);
+    }
+    tap(&mut app, KeyCode::Enter);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Playing);
+
+    // Opened from the title, ESC returns there.
+    {
+        let world = app.world_mut();
+        world.resource_scope(|world, mut view: Mut<crate::intro::IntroView>| {
+            crate::intro::open(
+                &mut view,
+                true,
+                &mut world.resource_mut::<NextState<AppState>>(),
+            );
+        });
+    }
+    run(&mut app, 2);
+    tap(&mut app, KeyCode::Escape);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Title);
 }

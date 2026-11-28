@@ -8,11 +8,13 @@ mod camera;
 mod campaign;
 mod card;
 mod controls;
+mod dev;
 mod effects;
 mod gadgets;
 mod hazards;
 mod hud;
 mod i18n;
+mod intro;
 mod journal;
 mod lens;
 mod level;
@@ -20,6 +22,7 @@ mod lives;
 mod minigame;
 mod player;
 mod prompt;
+mod route;
 mod save;
 mod share;
 #[cfg(test)]
@@ -57,6 +60,10 @@ pub enum AppState {
     /// A level played in another mode than platforming: sorting, voting,
     /// word search (`mode:` in the level file).
     Minigame,
+    /// The presentation before the first level, or replayed from the title.
+    Intro,
+    /// The route map: every level, the ones solved and the one ahead.
+    Route,
 }
 
 fn main() {
@@ -83,6 +90,8 @@ fn main() {
         // After the campaign and the language: the save restores both.
         save::SavePlugin,
         title::TitlePlugin,
+        intro::IntroPlugin,
+        route::RoutePlugin,
         level::LevelPlugin,
         // Presentation only: decorations a level lists under `effects:`.
         effects::EffectsPlugin,
@@ -115,21 +124,12 @@ fn main() {
         timer::TimerPlugin,
         gadgets::GadgetsPlugin,
         share::SharePlugin,
+        // Testing shortcuts, off unless F2 or `?dev=1` turns them on.
+        dev::DevPlugin,
     ));
 
     #[cfg(feature = "brp")]
     app.add_plugins(brp::BrpPlugin);
 
-    // Development shortcut, left out of release builds: N solves the level.
-    #[cfg(debug_assertions)]
-    app.add_systems(Update, skip_level.run_if(in_state(AppState::Playing)));
-
     app.run();
-}
-
-#[cfg(debug_assertions)]
-fn skip_level(keys: Res<ButtonInput<KeyCode>>, mut next: ResMut<NextState<AppState>>) {
-    if keys.just_pressed(KeyCode::KeyN) {
-        next.set(AppState::Card);
-    }
 }

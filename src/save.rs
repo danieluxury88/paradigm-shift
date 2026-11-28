@@ -31,6 +31,10 @@ pub struct Settings {
     /// M toggles all sound off and on.
     #[serde(default)]
     pub muted: bool,
+    /// Development mode: level skipping and a route map with every level
+    /// open (see `dev.rs`). F2 or `?dev=1` turns it on.
+    #[serde(default)]
+    pub dev: bool,
 }
 
 /// Where the save text lives.
@@ -223,7 +227,10 @@ mod tests {
             level: 4,
             ..default()
         };
-        let settings = Settings { muted: true };
+        let settings = Settings {
+            muted: true,
+            dev: true,
+        };
         let text = serialize(&progress, Language::Es, settings);
         assert_eq!(
             parse(&text, &campaign),

@@ -32,12 +32,14 @@ Last verified: 2026-11-28
 | 8c | `src/sort.rs`, `src/vote.rs` | state machines as enums (`Stage`), `match` on a tuple `(stage, input)` with guards | "immediate mode" UI: rebuild a screen when a resource changes; turning buttons and keys into one message type |
 | 8d | `src/words.rs` | a tiny random generator (xorshift), labelled `continue 'attempt`, `Local<T>` state | reading the mouse (`ButtonInput<MouseButton>`, `Window::cursor_position`) and fingers (`Touches`) in `PreUpdate`, hit-testing UI nodes with `ComputedNode::contains_point`, a pure input-to-state function with unit tests (`WordsRound::pointer`), a CSS grid in Bevy UI, updating colours without rebuilding |
 | 8e | `src/share.rs` | `option_env!` for build-time configuration, `cfg!` vs `#[cfg]` | calling browser APIs from Rust (`web_sys`, `js_sys::Reflect::has` to check before calling) |
+| 8f | `src/intro.rs`, `src/route.rs` | `const` arrays of tuples, `enumerate` and `filter` over a slice, `format!` with an optional part | two more states (`Intro`, `Route`); a resource that says where a screen returns (`IntroView::from_title`); one screen rebuilt from a small view resource (`RouteView`) |
+| 8g | `src/dev.rs` | `let`-chains in `if let ... && let ...`, `#[cfg]` blocks that give one `let` two definitions, `matches!` | changing a resource inside `Plugin::build` (the `?dev=1` flag over the save), an overlay spawned and despawned by one "sync" system instead of `OnEnter`, `GlobalZIndex` above other UI, re-entering the same state to rebuild a level |
 | 9 | `src/solver.rs` | `BinaryHeap` with a custom `Ord`, `HashSet` of tuple keys, `Option` chains, indices instead of references for a tree, precomputed variants (`Grids`) so a state stores an index | none: it calls the same pure functions the systems use (`player::step`, `lens::try_shift`, `gadgets::steelman_target`, `Rising::catches`) |
 | 10 | `src/sim_tests.rs` | tuples as return values, `unwrap_or_else` with `panic!`, `assert_eq!` with a message | running plugins headless (`MinimalPlugins`), a fixed clock (`TimeUpdateStrategy`), simulated input, querying the `World` directly |
 
 ## Exercises
 
-Small changes, roughly from easiest to hardest:
+Small changes, roughly from easiest to hardest. Turn on development mode (F2) to reach any level quickly while you try them.
 
 1. Change `jump` in level 5's `rules:` and feel the difference; `make test` says when the pit becomes impossible or too easy. Then try `JUMP_SPEED` in `src/player.rs`, which changes every level.
 2. Change the lens colours in `Lens::color` (`src/lens.rs`).

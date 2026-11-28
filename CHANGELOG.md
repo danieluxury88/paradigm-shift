@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0-preview.4 - 2026-11-28
+
+Gameplay:
+
+- A new game opens with a short presentation: four slides on the premise, with a strip of tiles that alternates between the two lenses. The title's "intro" button (or I) replays it.
+- Added the route map, opened from the title (button or R) once a level is solved: every world and level in order, with solved, next and unreached levels marked. Solved levels and the next one can be replayed from it.
+- Added a development mode for testing, off by default and remembered: F2, or `?dev=1` in the web address, turns it on. It adds a DEV panel and keys to go to the previous or next level or solve the current one, and opens every level on the route map. The old N shortcut of debug builds is now part of it.
+
+Validation: `make check` passes (68 tests; new simulation tests cover changing and solving levels in development mode, the route map's reachable levels and replay, and the presentation's two endings). The web preview was checked in headless Chromium with software WebGL: the title, presentation and route map in a 390 × 844 phone viewport, and the DEV panel in a level and on a concept card on a 1280 × 720 desktop viewport. A real phone is still unverified.
+
+
 ## 0.2.0-preview.3 - 2026-11-28
 
 Gameplay:

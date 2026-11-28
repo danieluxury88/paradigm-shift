@@ -62,6 +62,20 @@ flowchart LR
 | Input | [src/controls.rs](../src/controls.rs) for platform actions (keyboard, touch, mouse, STEEL button); challenge buttons use [src/ui_kit.rs](../src/ui_kit.rs) |
 | Result and sharing | The concept card ([src/card.rs](../src/card.rs)) shows the round summary and offers continue, journal and share ([src/share.rs](../src/share.rs)); a lost sorting or word round offers retry without leaving the challenge |
 
+Around the levels, the screens are plain states too. A new game goes `Title → Intro → level`; the title's route map (`AppState::Route`, [src/route.rs](../src/route.rs)) lists every level and replays the ones reached, using `Progress::reached` and `Progress::frontier` in [src/campaign.rs](../src/campaign.rs). Development mode ([src/dev.rs](../src/dev.rs)) is a saved setting that adds a panel and keys to change level; changing level sets `Progress::level` and enters the level's state again, which rebuilds it.
+
+```mermaid
+flowchart LR
+    Title[AppState::Title] -->|new game| Intro[AppState::Intro]
+    Intro --> Entry[Progress::level_entry]
+    Title -->|continue| Entry
+    Title -->|route map| Route[AppState::Route]
+    Route -->|reached level chosen| Entry
+    Route -->|back| Title
+    Dev[dev.rs: previous, next, solve] -->|sets Progress::level| Entry
+    Dev -->|solve| Card[AppState::Card]
+```
+
 Challenge screens are drawn "immediate mode": the round lives in a resource, and the whole screen is rebuilt when that resource or the language changes. The word search is the exception for its grid, which is only rebuilt when a word is found, so a drag in progress keeps its letter cells.
 
 Not yet implemented: reproducible random variation beyond the word search's seeded grid, sharing a challenge so a friend plays the same one, scores beyond the round summary, a points economy, and the further modes catalogued in [First Playable Slice](first-playable-slice.md).

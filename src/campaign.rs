@@ -204,6 +204,21 @@ impl Campaign {
         &self.worlds[self.levels[level].world]
     }
 
+    /// The name of level `index` for the player: "5" for the fifth platform
+    /// level, "Challenge" for a minigame (see `Current::number`).
+    pub fn number(&self, index: usize, language: Language) -> String {
+        let levels = &self.levels[..=index];
+        if levels.last().is_some_and(|l| l.data.mode.is_platform()) {
+            levels
+                .iter()
+                .filter(|l| l.data.mode.is_platform())
+                .count()
+                .to_string()
+        } else {
+            ui(language, Ui::Challenge).to_string()
+        }
+    }
+
     /// Whether `feature` is on while playing `level`: some level up to and
     /// including it unlocks the feature.
     pub fn is_unlocked(&self, feature: Feature, level: usize) -> bool {
@@ -237,6 +252,22 @@ impl Progress {
 
     pub fn is_last(&self, campaign: &Campaign) -> bool {
         self.level + 1 == campaign.levels.len()
+    }
+
+    /// Whether the player may open level `index` from the route map: it is
+    /// the first level, the one being played, or it or the level before it
+    /// was solved. Levels are never skipped, so this is the path so far plus
+    /// the next step.
+    pub fn reached(&self, campaign: &Campaign, index: usize) -> bool {
+        let solved = |i: usize| self.completed.contains(&campaign.levels[i].id);
+        index == 0 || index == self.level || solved(index) || solved(index - 1)
+    }
+
+    /// The first level not solved yet: where the route map points.
+    pub fn frontier(&self, campaign: &Campaign) -> usize {
+        (0..campaign.levels.len())
+            .find(|&i| !self.completed.contains(&campaign.levels[i].id))
+            .unwrap_or(self.level)
     }
 
     /// The question the current level still needs answered, if any.
@@ -281,16 +312,7 @@ impl Current<'_> {
     /// levels ("5"), or "Challenge" for a minigame between them, so adding a
     /// challenge never renumbers the levels around it.
     pub fn number(&self, language: Language) -> String {
-        let levels = &self.campaign.levels[..=self.progress.level];
-        if levels.last().is_some_and(|l| l.data.mode.is_platform()) {
-            levels
-                .iter()
-                .filter(|l| l.data.mode.is_platform())
-                .count()
-                .to_string()
-        } else {
-            ui(language, Ui::Challenge).to_string()
-        }
+        self.campaign.number(self.progress.level, language)
     }
 
     /// "level 5", or "Challenge" between levels.

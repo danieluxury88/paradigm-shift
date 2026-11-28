@@ -23,10 +23,23 @@ Last verified: 2026-11-28
 | ENTER | Continue after a concept card |
 | 1–4 | In a challenge: choose a group (sorting), a voice or an option (voting) |
 | V / ESC | Voting: go to the ballot / back to the voices |
-| N | Skip the level (development builds only) |
 | BACKSPACE | On the title screen: start a new game instead of continuing |
+| R / I | On the title screen: open the route map / replay the presentation |
+| F2 | Development mode on / off (see below) |
 
-Every screen can be played by touch or mouse: the title (start, continue, new game, language), the concept card (continue, journal, share), the journal, the name and city questions (on a phone, the confirm button opens the browser's text box so the keyboard appears) and the challenges. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 9 a STEEL button uses the Steelman. Keyboard controls remain available at the same time. In the word search, touch the first and last letter of a word, or drag across it.
+Every screen can be played by touch or mouse: the title (start, continue, route map, new game, presentation, language), the presentation, the concept card (continue, journal, share), the journal, the name and city questions (on a phone, the confirm button opens the browser's text box so the keyboard appears) and the challenges. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 9 a STEEL button uses the Steelman. Keyboard controls remain available at the same time. In the word search, touch the first and last letter of a word, or drag across it.
+
+### Presentation and route map
+
+A new game opens with a four-slide presentation of the premise, with a strip of tiles that shifts between the two lenses; the title's "intro" button shows it again. Once a level is solved, the title also offers the **route map**: every world and level in play order, with solved levels filled, the next one ringed in yellow and the rest faded. Tap a level to see its name and concept, tap it again (or the play button, or ENTER) to play it. Any solved level, and the one after it, can be replayed.
+
+### Development mode
+
+A switch for testing, off by default and saved with the settings. Turn it on with F2, or on the web by opening the game with `?dev=1` in the address (`?dev=0` turns it off; natively, `PARADIGM_DEV=1 make run`). While it is on:
+
+- a small DEV panel on the right edge of levels, challenges and concept cards goes to the previous or next level, or solves the current one;
+- `[` / `]` (or PAGE UP / PAGE DOWN) change level and N solves it, which marks it completed and shows its card without recording a time;
+- the route map opens every level, reached or not.
 
 ## The game grows as you play
 

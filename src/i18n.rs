@@ -161,6 +161,22 @@ pub enum Ui {
     ShareText,
     MoreWorlds,
     Challenge,
+    Route,
+    RouteHowTo,
+    NotReached,
+    Play,
+    Presentation,
+    Skip,
+    NextSlide,
+    Intro1,
+    Intro2,
+    Intro3,
+    Intro4,
+    DevMode,
+    DevPrev,
+    DevNext,
+    DevWin,
+    DevKeys,
 }
 
 pub fn ui(language: Language, key: Ui) -> &'static str {
@@ -360,6 +376,78 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::ShareText, En) => "I just collected the concept",
         (Ui::ShareText, De) => "Ich habe gerade das Konzept gesammelt:",
         (Ui::ShareText, Es) => "Acabo de reunir el concepto",
+        (Ui::Route, En) => "route",
+        (Ui::Route, De) => "Route",
+        (Ui::Route, Es) => "ruta",
+        (Ui::RouteHowTo, En) => "Choose a level you have reached to play it again.",
+        (Ui::RouteHowTo, De) => "Wähle ein erreichtes Level, um es noch einmal zu spielen.",
+        (Ui::RouteHowTo, Es) => "Elige un nivel al que ya hayas llegado para volver a jugarlo.",
+        (Ui::NotReached, En) => "not reached yet",
+        (Ui::NotReached, De) => "noch nicht erreicht",
+        (Ui::NotReached, Es) => "aún no has llegado",
+        (Ui::Play, En) => "play",
+        (Ui::Play, De) => "spielen",
+        (Ui::Play, Es) => "jugar",
+        (Ui::Presentation, En) => "intro",
+        (Ui::Presentation, De) => "Einführung",
+        (Ui::Presentation, Es) => "presentación",
+        (Ui::Skip, En) => "skip",
+        (Ui::Skip, De) => "überspringen",
+        (Ui::Skip, Es) => "saltar",
+        (Ui::NextSlide, En) => "next",
+        (Ui::NextSlide, De) => "weiter",
+        (Ui::NextSlide, Es) => "siguiente",
+        (Ui::Intro1, En) => {
+            "Everyone sees the world through a paradigm: glasses that decide what looks like solid ground and what looks like empty space."
+        }
+        (Ui::Intro1, De) => {
+            "Jeder Mensch sieht die Welt durch ein Paradigma: eine Brille, die entscheidet, was fester Boden ist und was Leere."
+        }
+        (Ui::Intro1, Es) => {
+            "Cada persona mira el mundo a través de un paradigma: unas gafas que deciden qué parece suelo firme y qué parece vacío."
+        }
+        (Ui::Intro2, En) => {
+            "Here, the same place exists twice. What is a bridge in one view is a chasm in the other."
+        }
+        (Ui::Intro2, De) => {
+            "Hier gibt es denselben Ort zweimal. Was in einem Blick eine Brücke ist, ist im anderen ein Abgrund."
+        }
+        (Ui::Intro2, Es) => {
+            "Aquí, el mismo lugar existe dos veces. Lo que en una mirada es un puente, en la otra es un abismo."
+        }
+        (Ui::Intro3, En) => {
+            "SHIFT changes the view. You will almost always need both to reach the door."
+        }
+        (Ui::Intro3, De) => {
+            "SHIFT wechselt den Blick. Fast immer brauchst du beide, um die Tür zu erreichen."
+        }
+        (Ui::Intro3, Es) => {
+            "SHIFT cambia la mirada. Casi siempre necesitarás las dos para llegar a la puerta."
+        }
+        (Ui::Intro4, En) => {
+            "Each level ends with a concept that has a name, so you can recognise it outside the game too."
+        }
+        (Ui::Intro4, De) => {
+            "Jedes Level endet mit einem Begriff, der einen Namen hat, damit du ihn auch außerhalb des Spiels erkennst."
+        }
+        (Ui::Intro4, Es) => {
+            "Cada nivel termina con un concepto que tiene nombre, para que lo reconozcas también fuera del juego."
+        }
+        (Ui::DevMode, En) => "DEV",
+        (Ui::DevMode, De) => "DEV",
+        (Ui::DevMode, Es) => "DEV",
+        (Ui::DevPrev, En) => "‹ prev",
+        (Ui::DevPrev, De) => "‹ zurück",
+        (Ui::DevPrev, Es) => "‹ anterior",
+        (Ui::DevNext, En) => "next ›",
+        (Ui::DevNext, De) => "weiter ›",
+        (Ui::DevNext, Es) => "siguiente ›",
+        (Ui::DevWin, En) => "win",
+        (Ui::DevWin, De) => "lösen",
+        (Ui::DevWin, Es) => "superar",
+        (Ui::DevKeys, En) => "F2 dev mode · [ ] change level · N wins it",
+        (Ui::DevKeys, De) => "F2 Entwicklermodus · [ ] Level wechseln · N löst es",
+        (Ui::DevKeys, Es) => "F2 modo desarrollo · [ ] cambia de nivel · N lo supera",
         (Ui::Challenge, En) => "Challenge",
         (Ui::Challenge, De) => "Herausforderung",
         (Ui::Challenge, Es) => "Reto",
