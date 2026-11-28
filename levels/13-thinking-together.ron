@@ -1,0 +1,70 @@
+// World 2 closes: dialogue. A crossing that only holds when one view keeps
+// the other's platform up (the Steelman, from the principle of charity),
+// with noise rising (signal and noise) over a straw floor (straw man).
+(
+    title: (
+        en: "Thinking together",
+        de: "Gemeinsam denken",
+        es: "Pensar en común",
+    ),
+    hint: (
+        en: "To cross, one view has to hold the other up: strengthen a platform from the other side before the noise reaches you.",
+        de: "Um hinüberzukommen, muss eine Sicht die andere tragen: Verstärke eine Plattform der anderen Seite, bevor der Lärm dich erreicht.",
+        es: "Para cruzar, una mirada tiene que sostener a la otra: refuerza una plataforma del otro lado antes de que te alcance el ruido.",
+    ),
+    lenses: (
+        (
+            en: "What I say",
+            de: "Was ich sage",
+            es: "Lo que digo",
+        ),
+        (
+            en: "What you hear",
+            de: "Was du hörst",
+            es: "Lo que oyes",
+        ),
+    ),
+    map: [
+        "......AAAAAA..................",
+        "......AAAAAA..................",
+        "......AAAAAA..................",
+        "......AAAAAA..................",
+        ".G....AAAAAA..................",
+        "###AAAAAAAAAAAA###............",
+        "..............................",
+        "..................BB..........",
+        "..............................",
+        ".....................AA.......",
+        "............................P.",
+        "SSSSSSSSSSSSSSSSSSSS##########",
+    ],
+    rules: (rising: (delay: 3.0, speed: 0.2)),
+    card: (
+        term: (
+            en: "Dialogue",
+            de: "Dialog",
+            es: "Diálogo",
+        ),
+        origin: (
+            en: "David Bohm, On Dialogue (1996)",
+            de: "David Bohm, Der Dialog (1996)",
+            es: "David Bohm, Sobre el diálogo (1996)",
+        ),
+        definition: (
+            en: "A conversation whose aim is to understand together rather than to win: people suspend their assumptions, listen and let a shared meaning emerge.",
+            de: "Ein Gespräch, das gemeinsames Verstehen sucht statt einen Sieg: Man stellt die eigenen Annahmen zurück, hört zu und lässt eine geteilte Bedeutung entstehen.",
+            es: "Una conversación que busca entender en común en lugar de ganar: se dejan en suspenso los supuestos, se escucha y se deja surgir un sentido compartido.",
+        ),
+        example: (
+            en: "At the neighbourhood meeting, {name} asks each side to explain the other's position until both agree it was described fairly.",
+            de: "Bei der Nachbarschaftsversammlung bittet {name} beide Seiten, die Position der anderen zu erklären, bis beide finden, dass sie fair beschrieben wurde.",
+            es: "En la reunión del barrio, {name} pide a cada parte que explique la postura de la otra hasta que ambas estén de acuerdo en que se describió con justicia.",
+        ),
+        practice: (
+            en: "In your next disagreement, summarise the other person's view and ask whether you got it right before you answer.",
+            de: "Fasse beim nächsten Streit die Sicht der anderen Person zusammen und frag, ob du sie richtig verstanden hast, bevor du antwortest.",
+            es: "En tu próximo desacuerdo, resume la postura de la otra persona y pregunta si la has entendido bien antes de responder.",
+        ),
+        builds_on: ["12-a-fair-reading", "10-the-silent-reply", "09-signal-and-noise"],
+    ),
+)

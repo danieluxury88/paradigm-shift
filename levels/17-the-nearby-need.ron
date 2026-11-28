@@ -1,4 +1,4 @@
-// World 3 finale: the traveler balances shared rules with the needs of a person nearby.
+// World 3: the traveler balances shared rules with the needs of a person nearby.
 // It needs both SHIFT and the Steelman: the stairs alternate lenses, and the
 // last crossing is a floor that exists only for the nearby need, under a wall
 // of that same view six tiles wide (too wide to pass with a mid-air SHIFT).
@@ -67,5 +67,6 @@
             de: "Frag sowohl, welche Regel gelten soll, als auch, wer Unterstützung braucht, um mit ihr zu leben. Wer könnte das in deiner Nähe sein, in {city}?",
             es: "Pregunta tanto qué regla debería aplicarse como quién necesitará apoyo para vivir con ella. ¿Quién podría ser en {city}, cerca de ti?",
         ),
+        builds_on: ["12-a-fair-reading", "13-thinking-together"],
     ),
 )

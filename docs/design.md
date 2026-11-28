@@ -13,6 +13,7 @@ The same world looks different depending on whose experience you enter. In Parad
 - **Keep the traveler, change the world.** The protagonist recurs across worlds. Each world brings new people, a new setting and its own visual language.
 - **Varied play, one journey.** Platform levels carry the SHIFT mechanic; every few levels a challenge plays another way (word search, sorting, voting). SHIFT appears where it adds something, not everywhere: level 2 can be finished without it, and the sorting challenge uses it to reveal a full quote.
 - **Data, not code.** Level maps, challenge content and text live in `levels/*.ron`; the world manifest `levels/worlds.ron` sets the worlds, their order and what each level unlocks. `build.rs` embeds every level file, and [src/campaign.rs](../src/campaign.rs) validates the whole campaign at startup.
+- **Concepts nest.** Each concept leaves a mechanic (lens-only ground, straw, the long jump, rising noise, the Steelman, a countdown) that comes back later combined with others, and the card names the earlier concepts it builds on (`builds_on:` in the level's card). Each world closes with a level that combines what the world taught (see [Nesting](#nesting)).
 - **The game grows as you play.** Features such as lives, a timer or music are unlocked by levels in the manifest. Each feature is its own plugin gated with `run_if(unlocked(Feature::X))`, so it does not need to know which level turns it on (see [Progression](#progression)).
 
 ## Core loop
@@ -42,11 +43,11 @@ Current schedule:
 |---|---|---|
 | 2 | Music | One loop per world, synthesized in two versions with the same bass and chords (the second an octave up, another timbre, off the beat). Both play in sync and SHIFT crossfades between them: the mechanic is heard as well as seen. Effects play from level 1. |
 | 3 | Journal | `Progress::completed` keeps every solved level; J opens the journal from the concept card or the title (not mid-level, since leaving `Playing` rebuilds the level) and returns there. Concepts are listed by world with the full card, `{name}` and `{city}` filled. |
-| 4 | Lives | Per-world budget (5, 4, 3 in the three worlds). Out of lives: restart the level in world 1, back to the world's first level in worlds 2 and 3 (`out_of_lives` in the manifest). Every respawn, fall or R, costs a life. |
-| 5 | Asks the player's name (`ask: Name`) | Fills `{name}` in level texts from then on: the traveler becomes the player. Shown in the HUD's traveler slot. |
-| 7 | Timer | A clock per level, shown in the HUD's timer slot; respawns do not stop it. Only reaching the goal (`LevelCompleted`) records a run, so the development skip key never sets a record. Best times are kept per level id in `Progress::best_times` and shown on the concept card through its `CardSlot`. |
-| 9 | Steelman gadget | E or the on-screen STEEL button turns the nearest platform of the other lens (within 3 tiles, the whole run) into steel, solid in both lenses; one charge per level, restored with the platform on respawn. Unlocked on the principle-of-charity level, whose idea it puts into play. Level 12 cannot be finished without it, which the solver proves (`NEEDS_STEELMAN` in [src/sim_tests.rs](../src/sim_tests.rs)). |
-| 10 | Asks the player's city (`ask: City`) | Fills `{city}`; used in the "Try it" habits of levels 10 and 12, which tie the concept to the player's own surroundings. |
+| 4 | Lives | Per-world budget (5, 5, 4 in the three worlds). Out of lives: restart the level in world 1, back to the world's first level in worlds 2 and 3 (`out_of_lives` in the manifest). Every respawn, fall or R, costs a life. |
+| 6 | Asks the player's name (`ask: Name`) | Fills `{name}` in level texts from then on: the traveler becomes the player. Shown in the HUD's traveler slot. |
+| 9 | Timer | A clock per level, shown in the HUD's timer slot; respawns do not stop it. Only reaching the goal (`LevelCompleted`) records a run, so the development skip key never sets a record. Best times are kept per level id in `Progress::best_times` and shown on the concept card through its `CardSlot`. |
+| 12 | Steelman gadget | E or the on-screen STEEL button turns the nearest platform of the other lens (within 3 tiles, the whole run) into steel, solid in both lenses; one charge per level, restored with the platform on respawn. Unlocked on the principle-of-charity level, whose idea it puts into play. Levels 13, 17 and 18 cannot be finished without it, which the solver proves (`NEEDS_STEELMAN` in [src/sim_tests.rs](../src/sim_tests.rs)). |
+| 14 | Asks the player's city (`ask: City`) | Fills `{city}`; used in the "Try it" habits of levels 14 and 17 and in level 18's example, which tie the concept to the player's own surroundings. |
 
 Every screen that leads into a level (card, title, game over) goes through `Progress::level_entry`, which opens the question first when the level asks something the profile does not have yet, and otherwise the platform level (`AppState::Playing`) or the challenge (`AppState::Minigame`).
 
@@ -56,17 +57,17 @@ A level can change its own rules without retuning the rest (`rules:` in its file
 
 | Level | Rule | Why |
 |---|---|---|
-| 5 | `jump: 1.4` | The anomaly is felt: the jump carries about 40% farther, across a six-tile pit the ordinary jump cannot cross. A star (a presentation-only effect) marks the arc. Two full-height gates, one per lens, keep SHIFT necessary. |
-| 7 | `rising: (delay: 2.0, speed: 0.25)` | Noise rises from the bottom; staying low too long is a fall. |
-| 11 | `time_limit: 15.0` | Choose before the seats are assigned: a countdown in the HUD. |
+| 6 | `jump: 1.4` | The anomaly is felt: the jump carries about 40% farther, across a six-tile pit the ordinary jump cannot cross. A star (a presentation-only effect) marks the arc. Two full-height gates, one per lens, keep SHIFT necessary. Level 8 reuses it. |
+| 9, 11 | `rising: (delay: 2.0, speed: 0.25)` | Noise rises from the bottom; staying low too long is a fall. Levels 10 (`delay: 2.5, speed: 0.2`) and 13 (`delay: 3.0, speed: 0.2`) reuse it more slowly. |
+| 16 | `time_limit: 15.0` | Choose before the seats are assigned: a countdown in the HUD. Level 18 reuses it with 25 seconds. |
 
 Challenges come every few levels and are named "Challenge" rather than numbered:
 
 | After | Challenge | Mode | Idea |
 |---|---|---|---|
 | Level 3 | Map and territory | Word search: touch the first and last letter, or drag | No map is the ground it describes (Korzybski) |
-| Level 9 | The campaign square | Sorting: put fictional campaign messages into fallacy groups; SHIFT shows the full quote | Ad hominem, with straw man and false dilemma revisited |
-| Level 12 | Ready to vote? | Voting: hear fictional residents, then vote; "are you ready to vote?" comes before the ballot | Deliberative democracy |
+| Level 13 | The campaign square | Sorting: put fictional campaign messages into fallacy groups; SHIFT shows the full quote | Ad hominem, with straw man and false dilemma revisited |
+| Level 18 | Ready to vote? | Voting: hear fictional residents, then vote; "are you ready to vote?" comes before the ballot | Deliberative democracy |
 
 The sorting challenge has right answers because fallacies can be identified; both fictional candidacies commit the same number and each makes one fair argument. The vote has no right answer: the result shows what the chosen option changes and for whom, a mock assembly labelled as sample data, and how many voices were heard first.
 
@@ -80,14 +81,16 @@ The game grows through worlds, each built around a broad philosophical question.
 | World | Explore one broad question from several angles | A setting, a cast, a visual language and a sequence of related concepts |
 | Level | Let the player experience one concept | A conflict, the perspectives involved, a mechanic and a small narrative change |
 
-The current six-level plan can serve as the first world and teach the player how perspective shifting works. Its working arc is:
+The first world teaches the player how perspective shifting works. Its arc:
 
 1. **Paradigm:** discover that the traveler can move through different models of the same place.
 2. **Emic and etic:** move between an inhabitant's inside view and an observer's outside view.
 3. **Straw man:** experience how a person's view can be distorted when someone else represents it unfairly.
 4. **False dilemma:** find a path excluded by the way a problem was framed.
-5. **Anomalies:** notice details that neither current perspective can explain comfortably.
-6. **Synthesis:** combine what the traveler learned while preserving the differences between the people involved.
+5. **Confirmation bias:** the easy bridge that says what you hoped to hear is straw; the way on needs the other view.
+6. **Anomalies:** notice details that neither current perspective can explain comfortably.
+7. **Synthesis:** combine what the traveler learned while preserving the differences between the people involved.
+8. **Paradigm shift:** the anomaly's jump, a wall of the old view and a crossing that needs both views: the world's ideas together.
 
 This arc introduces the premise; it is not the limit of the game's world count or philosophical scope. Later worlds can focus on other clusters already listed below, such as language and communication, ethics and power, or reality and identity. Those clusters are directions to explore, not a fixed release schedule.
 
@@ -95,10 +98,25 @@ This arc introduces the premise; it is not the limit of the game's world count o
 
 | World | Guiding question | Levels |
 |---|---|---|
-| The Listening City | What happens to meaning as it passes between people? | 7. Signal and noise; 8. The silent reply; 9. A fair reading |
-| The Common Ground | How can a shared rule account for expertise, fairness and a person's concrete needs? | 10. The borrowed answer; 11. The unassigned seat; 12. The nearby need |
+| The Listening City | What happens to meaning as it passes between people? | 9. Signal and noise; 10. The silent reply; 11. The echo chamber; 12. A fair reading; 13. Thinking together |
+| The Common Ground | How can a shared rule account for expertise, fairness and a person's concrete needs? | 14. The borrowed answer; 15. The slippery slope; 16. The unassigned seat; 17. The nearby need; 18. Overlapping ground |
 
-These worlds extend the same traveler's journey. In The Listening City, the traveler follows a warning through sender, listener and neighbor perspectives. In The Common Ground, the traveler moves between an expert's map, a rule maker's position and the needs of someone affected by the rule. The six new levels are playable-content drafts; their maps reuse the current lens and straw mechanics while their stories and concepts establish the larger world structure.
+These worlds extend the same traveler's journey. In The Listening City, the traveler follows a warning through sender, listener and neighbor perspectives. In The Common Ground, the traveler moves between an expert's map, a rule maker's position and the needs of someone affected by the rule. Their maps reuse mechanics introduced earlier, combined (see [Nesting](#nesting)); no map is a copy of another, though some are earlier crossings mirrored with a new rule (level 12 is level 4 mirrored over straw, level 14 is level 1 seen from the other bank, level 13 is level 17's crossing mirrored).
+
+### Nesting
+
+Each concept leaves a mechanic, and later levels put it back into play with others. The card's `builds_on:` lists those earlier levels by id; the card and the journal show them as "Builds on: …", and the campaign refuses a level that names a later one.
+
+| Mechanic | Introduced by | Comes back in |
+|---|---|---|
+| Ground that holds in only one view; SHIFT in mid-air | Paradigm (1) | Every platform level |
+| Straw that collapses | Straw man (3) | 5, 10, 11, 12, 13, 15, 18 |
+| Two obvious routes closed, a third left out | False dilemma (4) | 12, 15 |
+| The long jump | Anomaly (6) | 8 |
+| Platforms that alternate between the views | Synthesis (7) | 8, 10, 16, 18 |
+| Rising noise | Signal and noise (9) | 10, 11, 13 |
+| The Steelman | Principle of charity (12) | Needed in 13, 17 and 18 |
+| A countdown | Veil of ignorance (16) | 18 |
 
 For every level, keep a small design brief: the question it raises, whose perspective the traveler enters, what becomes visible or possible, what remains outside that view, and what changes in the story after the puzzle. This keeps the concept, mechanic and character moment connected without turning levels into lectures.
 
@@ -108,27 +126,32 @@ For every level, keep a small design brief: the question it raises, whose perspe
 |---|---|---|---|
 | Philosophy of science | Paradigm (Kuhn) | Ground and walls exist in only one perspective | Level 1 |
 | Anthropology | Emic and etic (Pike, Harris) | Each view has its own stairway; SHIFT shows the other one, but either crosses | Level 2 |
-| Philosophy of science | Anomaly and paradigm shifts | The jump carries farther than either map predicts; a star marks it, then each map opens its own gate | Level 5 |
+| Philosophy of science | Anomaly | The jump carries farther than either map predicts; a star marks it, then each map opens its own gate | Level 6 |
+| Philosophy of science | Paradigm shift (Kuhn) | The anomaly's jump, a full-height wall of the old view and a crossing that needs both views | Level 8 |
+| Psychology | Confirmation bias (Wason) | A straw bridge says what you hoped to hear; the real route climbs through both views | Level 5 |
 | Fallacies | Straw man | A bridge built from a distorted account of another person's view collapses; understanding what they mean reveals a route | Level 3 |
 | Fallacies | False dilemma | Two obvious routes fail; another appears when the traveler questions the framing | Level 4 |
-| Dialectics | Synthesis | The traveler carries useful parts of conflicting views into a route neither map showed alone | Level 6 |
+| Dialectics | Synthesis | The traveler carries useful parts of conflicting views into a route neither map showed alone | Level 7 |
 | Semantics | The map is not the territory (Korzybski) | Word search for what a map is made of | Challenge after level 3 |
-| Fallacies | Ad hominem | Sort campaign messages; a person is attacked instead of a proposal | Challenge after level 9 |
-| Political philosophy | Deliberative democracy (Bessette, Habermas, Fishkin) | Hear the people a decision affects, then vote | Challenge after level 12 |
-| Communication | Signal and noise (Shannon) | Follow a warning through sender and listener perspectives | Level 7 |
-| Communication | One cannot not communicate (Watzlawick et al.) | Read silence while checking how much of its meaning is inferred | Level 8 |
-| Argumentation | Principle of charity | Restate a claim in its strongest reasonable form before challenging it | Level 9 |
-| Epistemology | Appeal to authority | Weigh expertise alongside method, scope and local knowledge | Level 10 |
-| Political philosophy | Veil of ignorance (Rawls) | Choose a rule before learning which position in the community will be yours | Level 11 |
-| Ethics | Ethics of care (Gilligan and later care ethicists) | Consider relationships and concrete needs alongside shared rules | Level 12 |
-| Useful tools | Steelmanning | Unlockable ability: "strengthen" a platform of the other view so it holds | Gadget from level 9; required in level 12 |
+| Fallacies | Ad hominem | Sort campaign messages; a person is attacked instead of a proposal | Challenge after level 13 |
+| Political philosophy | Deliberative democracy (Bessette, Habermas, Fishkin) | Hear the people a decision affects, then vote | Challenge after level 18 |
+| Communication | Signal and noise (Shannon) | Follow a warning through sender and listener perspectives | Level 9 |
+| Communication | One cannot not communicate (Watzlawick et al.) | Read silence while checking how much of its meaning is inferred | Level 10 |
+| Media | Echo chamber (Sunstein) | One view only repeats what you believe while the noise rises | Level 11 |
+| Argumentation | Principle of charity | Restate a claim in its strongest reasonable form before challenging it | Level 12 |
+| Communication | Dialogue (Bohm) | One view holds the other's platform up (the Steelman) while the noise rises | Level 13 |
+| Epistemology | Appeal to authority | Weigh expertise alongside method, scope and local knowledge | Level 14 |
+| Political philosophy | Veil of ignorance (Rawls) | Choose a rule before learning which position in the community will be yours | Level 16 |
+| Ethics | Ethics of care (Gilligan and later care ethicists) | Consider relationships and concrete needs alongside shared rules | Level 17 |
+| Political philosophy | Overlapping consensus (Rawls) | Alternating views, the Steelman and a countdown: ground that holds for different reasons | Level 18 |
+| Useful tools | Steelmanning | Unlockable ability: "strengthen" a platform of the other view so it holds | Gadget from level 12; required in levels 13, 17 and 18 |
 | Useful tools | Socratic questions | Unlockable ability, e.g. reveal a route no lens shows | Idea |
-| Fallacies | Slippery slope | A literal slope that drags the player to the bottom unless they stop in time | Idea |
+| Fallacies | Slippery slope | A straw floor that promises one step leads all the way down; the route over a shared wall is the one left out | Level 15 |
 | Philosophy | Plato's cave | A shadow level where what you see is not what is there | Idea |
 
 ## Scope for the jam
 
-Submission closes 2026-12-01 13:37 PST. The jam build has three worlds: twelve platform levels and three challenges in three modes, a web build on itch.io (see [Submission](submission.md)) and a public GitHub repository. Concepts marked "Idea" remain outside the jam target; the last concept card says more worlds are on their way.
+Submission closes 2026-12-01 13:37 PST. The jam build has three worlds: eighteen platform levels and three challenges in three modes, a web build on itch.io (see [Submission](submission.md)) and a public GitHub repository. Concepts marked "Idea" remain outside the jam target; the last concept card says more worlds are on their way.
 
 ## Direction beyond the jam prototype
 

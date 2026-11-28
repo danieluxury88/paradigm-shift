@@ -178,6 +178,7 @@ fn spawn_hud(mut commands: Commands, current: Current, language: Res<Language>, 
                     )),
                     size(15.0),
                     TextColor(Color::srgb(0.55, 0.57, 0.55)),
+                    crate::ui_kit::KeyHint,
                 ),]
             ),
         ],

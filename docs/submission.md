@@ -25,7 +25,7 @@ grep -c "$HOME" build/web/*.wasm                # 0
 cd build/web && python3 -m http.server 4180     # then open http://localhost:4180
 ```
 
-Play the title screen, level 2, level 5 and one challenge. On a phone, open the same page over the local network or use the itch.io draft page in step 3.
+Play the title screen, level 2, level 6 and one challenge. On a phone, open the same page over the local network or use the itch.io draft page in step 3.
 
 ## 3. Upload to itch.io
 

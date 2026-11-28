@@ -67,5 +67,6 @@
             de: "Wenn ein Detail nicht passt, lass es sichtbar und frag, was deine Karte ausblendet.",
             es: "Cuando un detalle no encaje, mantenlo a la vista y pregúntate qué deja fuera tu mapa.",
         ),
+        builds_on: ["01-two-ways-of-seeing"],
     ),
 )

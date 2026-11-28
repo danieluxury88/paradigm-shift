@@ -64,5 +64,6 @@
             de: "Beschreib die Sicht der anderen Seite so, dass sie sie als fair akzeptieren würde, und ergänze erst dann deine Analyse von außen.",
             es: "Describe la postura del otro con palabras que aceptaría como justas y solo después añade tu análisis desde fuera.",
         ),
+        builds_on: ["01-two-ways-of-seeing"],
     ),
 )

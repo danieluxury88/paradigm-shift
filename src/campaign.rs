@@ -191,6 +191,22 @@ impl Campaign {
         if levels.is_empty() {
             return Err("worlds.ron: no levels".into());
         }
+        for (index, level) in levels.iter().enumerate() {
+            for id in &level.data.card.builds_on {
+                match levels.iter().position(|l| l.id == *id) {
+                    Some(earlier) if earlier < index => {}
+                    Some(_) => {
+                        return Err(format!(
+                            "level {}: builds_on {id}, which does not come before it",
+                            level.id
+                        ));
+                    }
+                    None => {
+                        return Err(format!("level {}: builds_on {id}, no such level", level.id));
+                    }
+                }
+            }
+        }
         Ok(Campaign { worlds, levels })
     }
 
@@ -217,6 +233,21 @@ impl Campaign {
         } else {
             ui(language, Ui::Challenge).to_string()
         }
+    }
+
+    /// "Builds on: Straw man · False dilemma": the earlier concepts that
+    /// level `index` reuses, or `None` when it introduces its own only.
+    pub fn builds_on(&self, index: usize, language: Language) -> Option<String> {
+        let terms: Vec<&str> = self.levels[index]
+            .data
+            .card
+            .builds_on
+            .iter()
+            .filter_map(|id| self.levels.iter().find(|l| l.id == *id))
+            .map(|l| l.data.card.term.get(language))
+            .collect();
+        (!terms.is_empty())
+            .then(|| format!("{}: {}", ui(language, Ui::BuildsOn), terms.join(" · ")))
     }
 
     /// Whether `feature` is on while playing `level`: some level up to and
@@ -440,6 +471,35 @@ mod tests {
         let files = [("a", LEVEL)];
         let error = Campaign::parse(&world("(file: \"a\"), (file: \"zz\")"), &files).unwrap_err();
         assert!(error.contains("no file levels/zz.ron"), "{error}");
+    }
+
+    #[test]
+    fn builds_on_names_only_earlier_levels() {
+        let later = LEVEL.replace(
+            "practice: (en: \"x\"),",
+            "practice: (en: \"x\"), builds_on: [\"b\"],",
+        );
+        let earlier = LEVEL.replace(
+            "practice: (en: \"x\"),",
+            "practice: (en: \"x\"), builds_on: [\"a\"],",
+        );
+        let files = [("a", later.as_str()), ("b", LEVEL)];
+        let error = Campaign::parse(&world("(file: \"a\"), (file: \"b\")"), &files).unwrap_err();
+        assert!(error.contains("does not come before"), "{error}");
+        let files = [("a", LEVEL), ("b", earlier.as_str())];
+        let campaign = Campaign::parse(&world("(file: \"a\"), (file: \"b\")"), &files).unwrap();
+        assert_eq!(
+            campaign.builds_on(1, Language::En).as_deref(),
+            Some("Builds on: x")
+        );
+        assert_eq!(campaign.builds_on(0, Language::En), None);
+        let unknown = LEVEL.replace(
+            "practice: (en: \"x\"),",
+            "practice: (en: \"x\"), builds_on: [\"zz\"],",
+        );
+        let files = [("a", LEVEL), ("b", unknown.as_str())];
+        let error = Campaign::parse(&world("(file: \"a\"), (file: \"b\")"), &files).unwrap_err();
+        assert!(error.contains("no such level"), "{error}");
     }
 
     #[test]

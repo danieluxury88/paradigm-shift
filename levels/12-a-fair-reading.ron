@@ -1,4 +1,6 @@
-// World 2 finale: the traveler tries to carry a neighbor's meaning across the city.
+// World 2: the traveler tries to carry a neighbor's meaning across the city.
+// Level 4's false dilemma, mirrored, over straw; the
+// Steelman is unlocked here and may help, but is not needed.
 (
     title: (
         en: "A fair reading",
@@ -23,18 +25,18 @@
         ),
     ),
     map: [
-        "......................#.......",
-        "......................#.......",
-        "......................#.......",
-        "...............AAAAAAA#.......",
-        "......................#.......",
-        "...........AA.........#.......",
+        ".......#......................",
+        ".......#......................",
+        ".......#......................",
+        ".......#AAAAAAA...............",
+        ".......#......................",
+        ".......#.........AA...........",
         "..............................",
-        "........AA.................G..",
-        "...................BBB########",
-        ".....AA.........BB....#.......",
-        ".P....................#.......",
-        "##################....########",
+        "..G.................AA........",
+        "########BBB...................",
+        ".......#....BB.........AA.....",
+        ".......#....................P.",
+        "########SSSS##################",
     ],
     card: (
         term: (
@@ -62,5 +64,6 @@
             de: "Formuliere eine schwierige Aussage so um, dass die sprechende Person sie anerkennen könnte, bevor du widersprichst.",
             es: "Reformula una afirmación difícil de modo que quien la dijo pueda reconocerla antes de cuestionarla.",
         ),
+        builds_on: ["03-straw-men", "04-either-or"],
     ),
 )

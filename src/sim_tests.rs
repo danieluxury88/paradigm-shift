@@ -69,6 +69,8 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
             crate::dev::DevPlugin,
             crate::route::RoutePlugin,
             crate::intro::IntroPlugin,
+            crate::settings_menu::SettingsMenuPlugin,
+            crate::ui_kit::UiKitPlugin,
         ));
     app.world_mut().resource_mut::<Progress>().level = level;
     // Straight into the level, past any question it would ask first.
@@ -295,7 +297,11 @@ const SHIFT_OPTIONAL: &[&str] = &["02-inside-and-outside"];
 
 /// Levels that cannot be solved without the Steelman, by id: the tests
 /// prove it, so the gadget is a real tool and not only a shortcut.
-const NEEDS_STEELMAN: &[&str] = &["12-the-nearby-need"];
+const NEEDS_STEELMAN: &[&str] = &[
+    "13-thinking-together",
+    "17-the-nearby-need",
+    "18-the-overlapping-ground",
+];
 
 /// The core promise of the game: no single lens reaches the goal, except
 /// where the design says SHIFT is optional.
@@ -399,9 +405,9 @@ fn restarting_costs_a_life_and_running_out_restarts_the_level_in_world_1() {
 
 #[test]
 fn running_out_in_world_2_returns_to_its_first_level() {
-    let mut app = game(level_index("08-the-silent-reply"));
-    assert_eq!(lives_left(&app), Some(4));
-    for _ in 0..4 {
+    let mut app = game(level_index("10-the-silent-reply"));
+    assert_eq!(lives_left(&app), Some(5));
+    for _ in 0..5 {
         tap(&mut app, KeyCode::KeyR);
     }
     run(&mut app, 1);
@@ -410,19 +416,19 @@ fn running_out_in_world_2_returns_to_its_first_level() {
     run(&mut app, 1);
     assert_eq!(
         app.world().resource::<Progress>().level,
-        level_index("07-signal-and-noise")
+        level_index("09-signal-and-noise")
     );
-    assert_eq!(lives_left(&app), Some(4));
+    assert_eq!(lives_left(&app), Some(5));
 }
 
 #[test]
 fn lives_carry_over_within_a_world_and_refill_in_the_next() {
     let mut app = game(level_index("04-either-or"));
     tap(&mut app, KeyCode::KeyR);
-    go_to_level(&mut app, level_index("05-the-unfitting-star"));
+    go_to_level(&mut app, level_index("06-the-unfitting-star"));
     assert_eq!(lives_left(&app), Some(4), "same world keeps the budget");
-    go_to_level(&mut app, level_index("10-the-borrowed-answer"));
-    assert_eq!(lives_left(&app), Some(3), "a new world refills it");
+    go_to_level(&mut app, level_index("14-the-borrowed-answer"));
+    assert_eq!(lives_left(&app), Some(4), "a new world refills it");
 }
 
 #[test]
@@ -460,9 +466,9 @@ fn type_keys(app: &mut App, keys: &[Key]) {
 }
 
 #[test]
-fn level_5_asks_for_the_name_and_the_texts_use_it() {
-    let level_5 = level_index("05-the-unfitting-star");
-    let mut app = game(level_index("04-either-or"));
+fn level_6_asks_for_the_name_and_the_texts_use_it() {
+    let level_6 = level_index("06-the-unfitting-star");
+    let mut app = game(level_index("05-what-fits"));
     app.world_mut()
         .resource_mut::<NextState<AppState>>()
         .set(AppState::Card);
@@ -489,10 +495,10 @@ fn level_5_asks_for_the_name_and_the_texts_use_it() {
     player_position(&mut app); // panics unless exactly one player exists
 
     let progress = app.world().resource::<Progress>().clone();
-    assert_eq!(progress.level, level_5);
+    assert_eq!(progress.level, level_6);
     assert_eq!(progress.profile.name.as_deref(), Some("Ada"));
     let campaign = app.world().resource::<Campaign>();
-    let example = &campaign.levels[level_5].data.card.example;
+    let example = &campaign.levels[level_6].data.card.example;
     let text = crate::campaign::fill(example.get(Language::En), &progress.profile, Language::En);
     assert!(text.starts_with("Ada "), "{text}");
 }
@@ -521,13 +527,13 @@ fn best_time(app: &App, level: usize) -> Option<f32> {
 
 #[test]
 fn the_timer_records_best_times_once_unlocked() {
-    let level_6 = level_index("06-the-shared-crossing");
-    let app = assert_solvable(level_6);
-    assert_eq!(best_time(&app, level_6), None, "level 6 has no timer yet");
-
-    let level_7 = level_index("07-signal-and-noise");
+    let level_7 = level_index("07-the-shared-crossing");
     let app = assert_solvable(level_7);
-    let time = best_time(&app, level_7).expect("level 7 records a time");
+    assert_eq!(best_time(&app, level_7), None, "level 7 has no timer yet");
+
+    let level_9 = level_index("09-signal-and-noise");
+    let app = assert_solvable(level_9);
+    let time = best_time(&app, level_9).expect("level 9 records a time");
     assert!(time > 1.0 && time < 60.0, "plausible time: {time}");
     let last = app
         .world()
@@ -564,48 +570,48 @@ fn the_steelman_reinforces_the_other_lens_platform_once_per_level() {
     let cell =
         |app: &App, col: usize, row: usize| app.world().resource::<LevelGrid>().cells[row][col];
 
-    // Level 8 has no gadget yet.
-    let mut app = game(level_index("08-the-silent-reply"));
+    // Level 10 has no gadget yet.
+    let mut app = game(level_index("10-the-silent-reply"));
     tap(&mut app, KeyCode::KeyE);
     assert_eq!(
         app.world().resource::<Charges>().0,
         0,
-        "locked before level 9"
+        "locked before level 12"
     );
 
-    // Level 9: walk under the "B" platform at row 9, columns 16-17.
-    let mut app = game(level_index("09-a-fair-reading"));
+    // Level 12: walk left under the "B" platform at row 9, columns 12-13.
+    let mut app = game(level_index("12-a-fair-reading"));
     run(&mut app, 30);
-    hold(&mut app, KeyCode::ArrowRight);
-    while player_position(&mut app).x < 16.0 {
+    hold(&mut app, KeyCode::ArrowLeft);
+    while player_position(&mut app).x > -48.0 {
         run(&mut app, 1);
     }
-    release(&mut app, KeyCode::ArrowRight);
-    assert_eq!(cell(&app, 16, 9), Cell::LensOnly(crate::lens::Lens::Second));
+    release(&mut app, KeyCode::ArrowLeft);
+    assert_eq!(cell(&app, 13, 9), Cell::LensOnly(crate::lens::Lens::Second));
 
     tap(&mut app, KeyCode::KeyE);
     run(&mut app, 1);
-    assert_eq!(cell(&app, 16, 9), Cell::Steel);
-    assert_eq!(cell(&app, 17, 9), Cell::Steel, "the whole platform");
+    assert_eq!(cell(&app, 13, 9), Cell::Steel);
+    assert_eq!(cell(&app, 12, 9), Cell::Steel, "the whole platform");
     let painted = app
         .world_mut()
         .query::<(&crate::level::GridPos, &Sprite)>()
         .iter(app.world())
-        .find(|(pos, _)| pos.0 == 16 && pos.1 == 9)
+        .find(|(pos, _)| pos.0 == 13 && pos.1 == 9)
         .map(|(_, sprite)| sprite.color);
     assert_eq!(painted, Some(crate::lens::STEEL), "the steel is visible");
     assert_eq!(app.world().resource::<Charges>().0, 0);
 
     tap(&mut app, KeyCode::KeyE);
     assert_eq!(
-        cell(&app, 19, 8),
+        cell(&app, 9, 8),
         Cell::LensOnly(crate::lens::Lens::Second),
         "no charge left for a second platform"
     );
 
     tap(&mut app, KeyCode::KeyR);
     run(&mut app, 1);
-    assert_eq!(cell(&app, 16, 9), Cell::LensOnly(crate::lens::Lens::Second));
+    assert_eq!(cell(&app, 13, 9), Cell::LensOnly(crate::lens::Lens::Second));
     assert_eq!(
         app.world().resource::<Charges>().0,
         1,
@@ -626,7 +632,7 @@ fn level_index(id: &str) -> usize {
 fn level_5_jumps_farther_than_its_pit_and_the_ordinary_jump_does_not() {
     use crate::player::Physics;
     let campaign = Campaign::load();
-    let star = &campaign.levels[level_index("05-the-unfitting-star")];
+    let star = &campaign.levels[level_index("06-the-unfitting-star")];
     let grid = LevelGrid::parse(&star.data.map).unwrap();
     // The pit: the longest run of empty cells in the bottom row.
     let bottom = &grid.cells[grid.height - 1];
@@ -651,9 +657,11 @@ fn level_5_jumps_farther_than_its_pit_and_the_ordinary_jump_does_not() {
 }
 
 #[test]
-fn only_level_5_changes_the_jump() {
+fn only_the_anomaly_levels_change_the_jump() {
+    // The anomaly's long jump, and world 1's closing level that reuses it.
+    const LONG_JUMP: &[&str] = &["06-the-unfitting-star", "08-the-shift"];
     for level in Campaign::load().levels {
-        if level.id != "05-the-unfitting-star" {
+        if !LONG_JUMP.contains(&level.id.as_str()) {
             assert_eq!(
                 level.data.rules.jump, 1.0,
                 "level {} changes the jump; list it here if that is intended",
@@ -665,7 +673,7 @@ fn only_level_5_changes_the_jump() {
 
 #[test]
 fn the_noise_catches_a_player_who_waits_and_restarts_the_level() {
-    let mut app = game(level_index("07-signal-and-noise"));
+    let mut app = game(level_index("09-signal-and-noise"));
     let start = player_position(&mut app);
     let pressure = |app: &App| app.world().resource::<crate::hazards::Pressure>().0;
     // Stand still on the ground: the noise reaches it after six seconds.
@@ -678,7 +686,7 @@ fn the_noise_catches_a_player_who_waits_and_restarts_the_level() {
 
 #[test]
 fn the_countdown_sends_the_player_back_when_it_runs_out() {
-    let mut app = game(level_index("11-the-unassigned-seat"));
+    let mut app = game(level_index("16-the-unassigned-seat"));
     run(&mut app, 60 * 14);
     let lives = lives_left(&app);
     run(&mut app, 60 * 2);
@@ -781,13 +789,13 @@ fn the_word_search_builds_its_grid_in_the_current_language() {
 
 #[test]
 fn challenges_are_named_without_renumbering_the_levels() {
-    let mut app = game(level_index("05-the-unfitting-star"));
+    let mut app = game(level_index("06-the-unfitting-star"));
     run(&mut app, 1);
     let current = app
         .world_mut()
         .run_system_once(|current: crate::campaign::Current| current.number(Language::En))
         .unwrap();
-    assert_eq!(current, "5");
+    assert_eq!(current, "6");
     let mut app = game(level_index("c1-map-and-territory"));
     let current = app
         .world_mut()
@@ -836,20 +844,20 @@ fn dev_mode_moves_between_levels_and_rebuilds_them() {
 
 #[test]
 fn dev_mode_solves_a_level_without_recording_a_time() {
-    let mut app = game(level_index("07-signal-and-noise"));
+    let mut app = game(level_index("09-signal-and-noise"));
     set_dev(&mut app, true);
     tap(&mut app, KeyCode::KeyN);
     run(&mut app, 2);
     assert_eq!(state(&app), AppState::Card);
     let progress = app.world().resource::<Progress>();
-    assert!(progress.completed.contains("07-signal-and-noise"));
+    assert!(progress.completed.contains("09-signal-and-noise"));
     assert!(progress.best_times.is_empty());
     // On the card, ] goes on like the continue button.
     tap(&mut app, KeyCode::BracketRight);
     run(&mut app, 2);
     assert_eq!(
         app.world().resource::<Progress>().level,
-        level_index("08-the-silent-reply")
+        level_index("10-the-silent-reply")
     );
 }
 
@@ -957,4 +965,74 @@ fn the_presentation_leads_into_level_1_or_back_to_the_title() {
     tap(&mut app, KeyCode::Escape);
     run(&mut app, 2);
     assert_eq!(state(&app), AppState::Title);
+}
+
+#[test]
+fn the_settings_screen_switches_sound_and_returns_to_the_title() {
+    let mut app = game(0);
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::Settings);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Settings);
+    let muted = |app: &App| app.world().resource::<crate::save::Settings>().muted;
+    let before = muted(&app);
+
+    // A tap on the sound button switches it, and the screen shows the new
+    // choice on a new button.
+    for expected in [!before, before] {
+        let button = app
+            .world_mut()
+            .query_filtered::<Entity, With<crate::settings_menu::SoundButton>>()
+            .single(app.world())
+            .unwrap();
+        app.world_mut()
+            .trigger(bevy_ui_widgets::Activate { entity: button });
+        run(&mut app, 2);
+        assert_eq!(muted(&app), expected);
+    }
+
+    tap(&mut app, KeyCode::Escape);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Title);
+}
+
+#[test]
+fn key_hints_hide_on_a_touch_screen() {
+    let mut app = game(0);
+    let hint = app
+        .world_mut()
+        .spawn((Text::new("[M] sound"), crate::ui_kit::KeyHint))
+        .id();
+    let display = |app: &App| app.world().get::<Node>(hint).unwrap().display;
+    run(&mut app, 1);
+    assert_eq!(display(&app), Display::Flex);
+    app.insert_resource(crate::ui_kit::TouchFirst(true));
+    run(&mut app, 1);
+    assert_eq!(display(&app), Display::None);
+    // A key press means a keyboard is there after all.
+    tap(&mut app, KeyCode::ArrowLeft);
+    run(&mut app, 1);
+    assert_eq!(display(&app), Display::Flex);
+}
+
+/// For level design: reports whether one level is solvable in one lens, with
+/// SHIFT, and with SHIFT and the Steelman, then replays the route in the app.
+/// `LEVEL=05-what-fits cargo test --features dev check_one_level -- --ignored --nocapture`
+#[test]
+#[ignore]
+fn check_one_level() {
+    let id = std::env::var("LEVEL").expect("set LEVEL to a level id");
+    let index = level_index(&id);
+    for (name, shift, steel) in [
+        ("one lens", false, false),
+        ("shift", true, false),
+        ("shift and steel", true, true),
+    ] {
+        let (_, problem, start) = landed_start(index);
+        let found = solver::solve(&problem, start, solver::Options { shift, steel }).is_some();
+        println!("{id}: {name}: {}", if found { "route" } else { "no route" });
+    }
+    let _ = assert_solvable(index);
+    println!("{id}: replayed in the app");
 }

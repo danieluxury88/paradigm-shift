@@ -41,7 +41,7 @@ Last verified: 2026-11-28
 
 Small changes, roughly from easiest to hardest. Turn on development mode (F2) to reach any level quickly while you try them.
 
-1. Change `jump` in level 5's `rules:` and feel the difference; `make test` says when the pit becomes impossible or too easy. Then try `JUMP_SPEED` in `src/player.rs`, which changes every level.
+1. Change `jump` in level 6's `rules:` and feel the difference; `make test` says when the pit becomes impossible or too easy. Then try `JUMP_SPEED` in `src/player.rs`, which changes every level.
 2. Change the lens colours in `Lens::color` (`src/lens.rs`).
 3. Add a new level in `levels/` (see "Adding a level" in the README). `make test` tells you if the map is broken.
 4. Add a `C` cell that kills the player (sends them back to the start) in every lens: a new `Cell` variant, a `match` arm in `Cell::from_char`, and a check in `player.rs`. The compiler lists every `match` you forgot to update.

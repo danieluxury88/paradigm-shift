@@ -9,8 +9,8 @@
 //! The audio listens to messages the game already sends (jump, shift,
 //! respawn, goal), so no gameplay module knows about sound. Each world's
 //! music has two versions, one per lens, that play in sync; SHIFT crossfades
-//! between them, so the same song is heard another way. M mutes everything,
-//! and the choice is saved.
+//! between them, so the same song is heard another way. M mutes everything
+//! (on a phone, the settings screen's sound button), and the choice is saved.
 
 use std::collections::HashMap;
 use std::sync::Arc;

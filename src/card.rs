@@ -52,6 +52,8 @@ fn spawn_card(
     let next = ui(lang, if last { Ui::PlayAgain } else { Ui::NextLevel });
     // The end of the content so far says that more is coming.
     let closing = if last { ui(lang, Ui::MoreWorlds) } else { "" };
+    // The earlier concepts this one reuses, when it names any.
+    let builds_on = current.campaign.builds_on(current.progress.level, lang);
 
     commands.spawn((
         CardRoot,
@@ -100,6 +102,19 @@ fn spawn_card(
                     Text::new(current.text(&card.origin, lang)),
                     size(16.0),
                     soft
+                ),
+                (
+                    Text::new(builds_on.clone().unwrap_or_default()),
+                    Node {
+                        display: if builds_on.is_some() {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        },
+                        ..default()
+                    },
+                    size(16.0),
+                    TextColor(Color::srgb(0.95, 0.85, 0.30)),
                 ),
                 (Text::new(current.text(&card.definition, lang)), size(21.0)),
                 (

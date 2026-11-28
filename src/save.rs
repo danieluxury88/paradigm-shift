@@ -28,7 +28,7 @@ struct SaveFile {
 /// Player preferences, saved with the progress.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Settings {
-    /// M toggles all sound off and on.
+    /// All sound off: M, or the settings screen's sound button.
     #[serde(default)]
     pub muted: bool,
     /// Development mode: level skipping and a route map with every level

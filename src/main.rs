@@ -24,6 +24,7 @@ mod player;
 mod prompt;
 mod route;
 mod save;
+mod settings_menu;
 mod share;
 #[cfg(test)]
 mod sim_tests;
@@ -64,6 +65,8 @@ pub enum AppState {
     Intro,
     /// The route map: every level, the ones solved and the one ahead.
     Route,
+    /// Sound and language, opened from the title.
+    Settings,
 }
 
 fn main() {
@@ -92,6 +95,7 @@ fn main() {
         title::TitlePlugin,
         intro::IntroPlugin,
         route::RoutePlugin,
+        settings_menu::SettingsMenuPlugin,
         level::LevelPlugin,
         // Presentation only: decorations a level lists under `effects:`.
         effects::EffectsPlugin,

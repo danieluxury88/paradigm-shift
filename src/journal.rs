@@ -291,6 +291,9 @@ fn spawn_journal(
                                 size(15.0),
                                 TextColor(soft),
                             ));
+                            if let Some(line) = campaign.builds_on(level, lang) {
+                                right.spawn((Text::new(line), size(15.0), TextColor(accent)));
+                            }
                             right.spawn((Text::new(text(&card.definition)), size(19.0)));
                             right.spawn((
                                 Text::new(format!(

@@ -1,0 +1,70 @@
+// World 3 closes: overlapping consensus. Platforms that alternate between
+// the views (synthesis), a crossing that needs the Steelman (principle of
+// charity, ethics of care) and a countdown (veil of ignorance).
+(
+    title: (
+        en: "Overlapping ground",
+        de: "Überlappender Grund",
+        es: "Terreno compartido",
+    ),
+    hint: (
+        en: "No single view holds everyone, and the clock is running. Where the views overlap, strengthen the ground so it holds in both.",
+        de: "Keine einzelne Sicht trägt alle, und die Zeit läuft. Wo sich die Sichten überlappen, verstärke den Boden, damit er in beiden hält.",
+        es: "Ninguna mirada sostiene a todo el mundo, y el tiempo corre. Donde las miradas coinciden, refuerza el suelo para que aguante en las dos.",
+    ),
+    lenses: (
+        (
+            en: "My reasons",
+            de: "Meine Gründe",
+            es: "Mis razones",
+        ),
+        (
+            en: "Your reasons",
+            de: "Deine Gründe",
+            es: "Tus razones",
+        ),
+    ),
+    map: [
+        "..................BBBBBB......",
+        "..................BBBBBB......",
+        "..................BBBBBB......",
+        "..................BBBBBB......",
+        "..................BBBBBB....G.",
+        "............###BBBBBBBBBBBB###",
+        "..............................",
+        "..........AA..................",
+        "..............................",
+        ".......BB.....................",
+        ".P............................",
+        "#####SSSSSSSSSSSSSSSSSSSSSSSSS",
+    ],
+    rules: (time_limit: 25.0),
+    card: (
+        term: (
+            en: "Overlapping consensus",
+            de: "Übergreifender Konsens",
+            es: "Consenso entrecruzado",
+        ),
+        origin: (
+            en: "John Rawls, Political Liberalism (1993)",
+            de: "John Rawls, Politischer Liberalismus (1993)",
+            es: "John Rawls, El liberalismo político (1993)",
+        ),
+        definition: (
+            en: "Agreement on shared basic rules by people who hold different deeper beliefs, each supporting the rules for reasons from within their own view.",
+            de: "Einigung auf gemeinsame Grundregeln zwischen Menschen mit unterschiedlichen tieferen Überzeugungen, die die Regeln jeweils aus ihrer eigenen Sicht heraus stützen.",
+            es: "Acuerdo sobre unas reglas básicas comunes entre personas con creencias de fondo distintas, que apoyan esas reglas cada una por razones propias de su mirada.",
+        ),
+        example: (
+            en: "In {city}, neighbours with different faiths and politics back the same rule for the shared square, each for their own reasons.",
+            de: "In {city} unterstützen Nachbarinnen und Nachbarn mit verschiedenen Glaubens- und Politikvorstellungen dieselbe Regel für den gemeinsamen Platz, jeweils aus eigenen Gründen.",
+            es: "En {city}, vecinas y vecinos con creencias y políticas distintas apoyan la misma regla para la plaza común, cada cual por sus propias razones.",
+        ),
+        practice: (
+            en: "When you agree with someone on what to do, ask why they agree; their reasons may differ from yours, and that is fine.",
+            de: "Wenn du mit jemandem einig bist, was zu tun ist, frag nach dem Warum; die Gründe können anders sein als deine, und das ist in Ordnung.",
+            es: "Cuando estés de acuerdo con alguien en qué hacer, pregúntale por qué; sus razones pueden ser distintas de las tuyas, y no pasa nada.",
+        ),
+        builds_on: ["16-the-unassigned-seat", "17-the-nearby-need", "07-the-shared-crossing", "12-a-fair-reading"],
+    ),
+)

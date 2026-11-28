@@ -1,7 +1,9 @@
 //! The title screen: the game's name, and either "start" or "continue" with
 //! the saved level. BACKSPACE starts a new game when there is a save. On the
 //! web it also gives the browser the key press it requires before any sound
-//! may play.
+//! may play. The game's version sits at the bottom, so a tester can tell
+//! which build is running; the lines that name keys are hidden on a touch
+//! screen.
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -13,7 +15,8 @@ use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::intro::{IntroView, OpenIntroButton};
 use crate::route::OpenRouteButton;
 use crate::save::{SaveFound, Settings};
-use crate::ui_kit::{big_button, button_row, quiet_button};
+use crate::settings_menu::OpenSettingsButton;
+use crate::ui_kit::{KeyHint, big_button, button_row, quiet_button};
 
 #[derive(Component)]
 struct TitleRoot;
@@ -173,6 +176,11 @@ fn spawn_title_with_width(mut commands: Commands, window_width: f32, inputs: &Ti
                         fonts,
                         LanguageButton,
                     )),
+                    Spawn(quiet_button(
+                        ui(lang, Ui::Settings),
+                        fonts,
+                        OpenSettingsButton,
+                    )),
                 ))
             }),
             (
@@ -185,20 +193,23 @@ fn spawn_title_with_width(mut commands: Commands, window_width: f32, inputs: &Ti
                 },
                 size(if compact { 13.0 } else { 18.0 }),
                 TextLayout::justify(Justify::Center),
+                KeyHint,
             ),
             (
                 Text::new(format!(
-                    "[L] {} · {}{}",
+                    "[L] {} · {}{} · [S] {}",
                     ui(lang, Ui::LanguageKey),
                     lang.code(),
                     if show_route {
                         format!(" · [R] {}", ui(lang, Ui::Route))
                     } else {
                         String::new()
-                    }
+                    },
+                    ui(lang, Ui::Settings),
                 )),
                 size(if compact { 12.0 } else { 15.0 }),
                 soft,
+                KeyHint,
             ),
             (
                 Text::new(if settings.dev {
@@ -209,9 +220,20 @@ fn spawn_title_with_width(mut commands: Commands, window_width: f32, inputs: &Ti
                 size(if compact { 12.0 } else { 14.0 }),
                 TextLayout::justify(Justify::Center),
                 TextColor(Color::srgb(1.0, 0.80, 0.95)),
+                KeyHint,
+            ),
+            (
+                Text::new(version()),
+                size(12.0),
+                TextColor(Color::srgb(0.50, 0.52, 0.50)),
             ),
         ],
     ));
+}
+
+/// The version from Cargo.toml, as the title shows it.
+pub fn version() -> &'static str {
+    concat!("v", env!("CARGO_PKG_VERSION"))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -310,5 +332,7 @@ fn choose(
         next.set(AppState::Route);
     } else if keys.just_pressed(KeyCode::KeyI) {
         crate::intro::open(&mut intro, true, &mut next);
+    } else if keys.just_pressed(KeyCode::KeyS) {
+        next.set(AppState::Settings);
     }
 }

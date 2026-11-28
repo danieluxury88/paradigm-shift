@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.2.0-preview.6 - 2026-11-28
+
+Gameplay:
+
+- Eighteen platform levels instead of twelve (8, 5 and 5 per world), and concepts that nest: each concept leaves a mechanic that comes back later combined with others, and each world closes with a level that combines what it taught (SD App #807).
+- Six new levels: What fits (confirmation bias), The shift (paradigm shift, closing world 1), The echo chamber, Thinking together (dialogue, closing world 2), The slippery slope and Overlapping ground (overlapping consensus, closing world 3), in English, German and Spanish.
+- Worlds 2 and 3 no longer copy world 1's maps: The silent reply alternates the views over straw while the noise rises, A fair reading is level 4's false dilemma mirrored over straw, and The borrowed answer is level 1's crossing seen from the other bank.
+- The concept card and the journal name the earlier concepts a level builds on ("Builds on: Straw man · False dilemma"). The challenges do too.
+- The Steelman is now needed in three levels (13, 17 and 18). Worlds 2 and 3 have one more life each (5 and 4), since they are longer.
+- The name is asked before level 6 (the unfitting star), the clock starts at level 9, the Steelman at level 12 and the city question at level 14: the same levels as before, renumbered. Level files are renumbered to follow the play order, so a saved game from an earlier preview loses its solved levels.
+
+Development:
+
+- `builds_on:` in a level's card lists earlier levels by id; the campaign refuses a level that names a later one or an unknown one.
+- `LEVEL=<id> cargo test --features dev check_one_level -- --ignored --nocapture` reports whether one level has a route in one lens, with SHIFT and with the Steelman, and replays it: the loop used to design the new maps.
+
+Validation: `make check` passes (71 tests and the ignored design helper). The solver finds a route for every platform level and replays it in the headless app; no level except level 2 can be finished in one lens; levels 13, 17 and 18 cannot be finished without the Steelman; the campaign rejects a `builds_on` that names a later or unknown level. The six new levels have not been played by a person yet.
+
+## 0.2.0-preview.5 - 2026-11-28
+
+Gameplay:
+
+- Added a settings screen, opened from the title (button or S): sound on / off and language as large buttons, so a phone can change them without a keyboard. ESC, BACKSPACE or "back" return to the title (SD App #802).
+- Texts that name keyboard keys (the HUD's "[L] language · [M] sound", the title's ENTER / [L] / [R] lines) are hidden on a touch screen: a phone has no M key, and it mutes from the settings screen instead. A browser with touch points starts without them; any touch hides them and any key press shows them again (SD App #801).
+- The title screen shows the game's version at the bottom, so a tester can tell which build is running (SD App #803).
+
+Development:
+
+- Built and deployed from the Mac mini (macOS 15, Intel). macOS ships GNU Make 3.81, which runs simple recipe lines without a shell and so ignores the Makefile's `PATH` export: `~/.cargo/bin` must be on the shell's own `PATH` (see the README's Development section). macOS 15's `/usr/bin/rsync` is openrsync: it rejects `make deploy`'s `--chmod=D2755,F644` and silently ignores symbolic `--chmod`, so this deploy was done by hand (backup, rsync without `--chmod`, then `chmod 2755` on `public` and `chgrp webdev` on its files as `daniel`); `make deploy` still needs a fix to work from macOS.
+
+Validation: `make check` passes (70 tests; new simulation tests cover the settings screen's sound button and return to the title, and hiding key hints on a touch screen).
+
 ## 0.2.0-preview.4 - 2026-11-28
 
 Gameplay:

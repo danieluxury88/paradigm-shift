@@ -64,5 +64,6 @@
             de: "Stell dir vor, du müsstest eine Regel aus der am wenigsten geschützten Position heraus erleben, bevor du sie festlegst.",
             es: "Antes de fijar una regla, imagina tener que vivirla desde la posición menos protegida.",
         ),
+        builds_on: ["07-the-shared-crossing"],
     ),
 )

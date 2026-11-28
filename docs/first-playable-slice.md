@@ -65,7 +65,7 @@ Use one short platform challenge as the first complete flow because the project 
 | Result | Show the outcome and a simple performance summary, then offer share, retry and continue choices. |
 | Progress | Save campaign completion and profile separately from temporary attempt state. |
 
-SHIFT is not mandatory everywhere: level 2 can be finished without it, and level 5's longer jump is a rule of that level only (`rules: (jump: 1.4)`), so the global jump is unchanged. The challenges use no platform movement at all.
+SHIFT is not mandatory everywhere: level 2 can be finished without it, and the longer jump of levels 6 and 8 is a rule of those levels only (`rules: (jump: 1.4)`), so the global jump is unchanged. The challenges use no platform movement at all.
 
 [Back to top](#toc)
 
@@ -77,8 +77,8 @@ SHIFT is not mandatory everywhere: level 2 can be finished without it, and level
 |---|---|---|---|
 | 1 | Platforming | Reuses the working prototype and tests touch movement, jumping, failure and retry. | Implemented; variants with a longer jump, rising noise, a countdown and a required gadget |
 | 2 | Word search by tracing | Uses a different action vocabulary and fits touch naturally; words can introduce concepts without judging a personal opinion. | Implemented (challenge after level 3) |
-| 3 | Sorting | Fallacies can be identified; SHIFT reveals the full quote. | Implemented (challenge after level 9) |
-| 4 | Reflective vote | A question without a right answer; the result shows trade-offs and how many voices were heard. | Implemented (challenge after level 12) |
+| 3 | Sorting | Fallacies can be identified; SHIFT reveals the full quote. | Implemented (challenge after level 13) |
+| 4 | Reflective vote | A question without a right answer; the result shows trade-offs and how many voices were heard. | Implemented (challenge after level 18) |
 | Later | Hangman, crossword, classifying virtues and flaws | Catalogued for after the jam. | Not started |
 
 For freshness, begin with authored challenge templates and a small set of controlled variations. Do not promise unlimited procedural content in the first slice. A shared challenge must reproduce its rules and layout exactly.

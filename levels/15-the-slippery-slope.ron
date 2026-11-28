@@ -1,0 +1,69 @@
+// World 3: the slippery slope. The straw floor promises that one step down
+// leads all the way to the bottom (straw man); the route that framing leaves
+// out climbs over a wall both views share (false dilemma).
+(
+    title: (
+        en: "The slippery slope",
+        de: "Die schiefe Ebene",
+        es: "La pendiente resbaladiza",
+    ),
+    hint: (
+        en: "The straw slope insists that one step down leads all the way to the bottom. Look for the route that framing leaves out.",
+        de: "Der Strohhang behauptet, ein Schritt nach unten führe bis ganz hinab. Such den Weg, den diese Darstellung auslässt.",
+        es: "La pendiente de paja insiste en que un paso abajo lleva hasta el fondo. Busca el camino que ese planteamiento deja fuera.",
+    ),
+    lenses: (
+        (
+            en: "The warning",
+            de: "Die Warnung",
+            es: "La advertencia",
+        ),
+        (
+            en: "The evidence",
+            de: "Die Belege",
+            es: "Las pruebas",
+        ),
+    ),
+    map: [
+        "..............................",
+        "..............................",
+        "..............................",
+        "..............BBBBB...........",
+        "..................#...........",
+        "...........AA.....#...........",
+        "..................#...........",
+        "........BB........#.......G...",
+        "..................#....######.",
+        ".....AA...........#...........",
+        ".P................#...........",
+        "#####SSSSSSSSSSSSS#SSSSSSSSSSS",
+    ],
+    card: (
+        term: (
+            en: "Slippery slope",
+            de: "Dammbruchargument",
+            es: "Pendiente resbaladiza",
+        ),
+        origin: (
+            en: "Informal logic: a fallacy when the chain of consequences is assumed, not shown",
+            de: "Informelle Logik: ein Fehlschluss, wenn die Kette der Folgen nur behauptet, nicht gezeigt wird",
+            es: "Lógica informal: es una falacia cuando la cadena de consecuencias se da por hecha sin mostrarla",
+        ),
+        definition: (
+            en: "Arguing that a first step will inevitably lead, link by link, to an extreme outcome, without showing that each link actually follows.",
+            de: "Die Behauptung, ein erster Schritt führe zwangsläufig Glied für Glied zu einem extremen Ergebnis, ohne zu zeigen, dass jedes Glied wirklich folgt.",
+            es: "Afirmar que un primer paso llevará sin remedio, eslabón a eslabón, a un resultado extremo, sin mostrar que cada eslabón se sigue de verdad.",
+        ),
+        example: (
+            en: "“If we let the experts move one bus stop, soon they will redraw the whole city.”",
+            de: "„Wenn wir die Fachleute eine Haltestelle verlegen lassen, zeichnen sie bald die ganze Stadt neu.“",
+            es: "«Si dejamos que los expertos cambien una parada de autobús, pronto rediseñarán la ciudad entera.»",
+        ),
+        practice: (
+            en: "When you hear “this will lead to that”, ask which step in the chain is likely and which is only feared.",
+            de: "Wenn du „das führt zu jenem“ hörst, frag, welcher Schritt der Kette wahrscheinlich ist und welcher nur befürchtet wird.",
+            es: "Cuando oigas «esto llevará a aquello», pregunta qué paso de la cadena es probable y cuál solo se teme.",
+        ),
+        builds_on: ["04-either-or", "03-straw-men", "14-the-borrowed-answer"],
+    ),
+)

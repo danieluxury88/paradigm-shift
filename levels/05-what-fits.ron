@@ -1,0 +1,69 @@
+// World 1: confirmation bias. The straw bridge (straw man) runs straight to
+// the goal and collapses; the real way climbs through platforms that hold
+// in only one view each (paradigm), so SHIFT happens in mid-air.
+(
+    title: (
+        en: "What fits",
+        de: "Was passt",
+        es: "Lo que encaja",
+    ),
+    hint: (
+        en: "The easy bridge says exactly what you hoped to hear. Test it against the other view before you trust it.",
+        de: "Die bequeme Brücke sagt genau, was du hören wolltest. Prüfe sie mit dem anderen Blick, bevor du ihr traust.",
+        es: "El puente fácil dice justo lo que querías oír. Pruébalo con la otra mirada antes de fiarte.",
+    ),
+    lenses: (
+        (
+            en: "What I expect",
+            de: "Was ich erwarte",
+            es: "Lo que espero",
+        ),
+        (
+            en: "What is there",
+            de: "Was da ist",
+            es: "Lo que hay",
+        ),
+    ),
+    map: [
+        "..............................",
+        "..............................",
+        "..............................",
+        "..............................",
+        "..............................",
+        "............AA................",
+        "..............................",
+        ".........BB.......BB..........",
+        "..............................",
+        "......AA..............AA......",
+        ".P..........................G.",
+        "#####SSSSSSSSSSSSSSSSSSS######",
+    ],
+    card: (
+        term: (
+            en: "Confirmation bias",
+            de: "Bestätigungsfehler",
+            es: "Sesgo de confirmación",
+        ),
+        origin: (
+            en: "Peter Wason, rule-discovery experiments (1960)",
+            de: "Peter Wason, Experimente zur Regelentdeckung (1960)",
+            es: "Peter Wason, experimentos de descubrimiento de reglas (1960)",
+        ),
+        definition: (
+            en: "The tendency to look for, notice and remember what supports what we already believe, and to pass over what would challenge it.",
+            de: "Die Neigung, vor allem das zu suchen, zu bemerken und zu behalten, was die eigene Überzeugung stützt, und zu übergehen, was sie in Frage stellen würde.",
+            es: "La tendencia a buscar, notar y recordar sobre todo lo que apoya lo que ya creemos, y a pasar por alto lo que lo pondría en duda.",
+        ),
+        example: (
+            en: "Someone who already distrusts a neighbour notices every slammed door and none of the greetings.",
+            de: "Wer der Nachbarin schon misstraut, bemerkt jede zugeschlagene Tür und keinen einzigen Gruß.",
+            es: "Quien ya desconfía de su vecina se fija en cada portazo y en ninguno de los saludos.",
+        ),
+        practice: (
+            en: "Before trusting a conclusion you like, name one thing that would change your mind, and go and look for it.",
+            de: "Bevor du einem Schluss traust, der dir gefällt, nenne eine Sache, die deine Meinung ändern würde, und such danach.",
+            es: "Antes de fiarte de una conclusión que te gusta, nombra algo que te haría cambiar de idea y ve a buscarlo.",
+        ),
+        builds_on: ["01-two-ways-of-seeing", "03-straw-men"],
+    ),
+)

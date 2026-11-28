@@ -62,5 +62,6 @@
             de: "Frag nach zwei Sichtweisen, welcher nächste Schritt etwas von beiden bewahren könnte.",
             es: "Después de escuchar dos perspectivas, pregunta qué siguiente paso podría conservar algo de cada una.",
         ),
+        builds_on: ["01-two-ways-of-seeing", "02-inside-and-outside"],
     ),
 )

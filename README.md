@@ -2,7 +2,7 @@
 
 A puzzle game about seeing the same world through different paradigms. In its platform levels, SHIFT changes lens: ground that is solid in one way of seeing is only a faint outline in the other. Between them, short challenges play differently: a word search, sorting campaign messages into fallacies, and a vote that first asks "are you ready to vote?". Each level or challenge makes you experience one idea from philosophy, anthropology, communication, argumentation or politics, then a concept card names it and lets you share it.
 
-The longer-term story follows one traveler across multiple worlds, entering the perspectives of the people who live in them. Three worlds are playable: twelve platform levels and three challenges.
+The longer-term story follows one traveler across multiple worlds, entering the perspectives of the people who live in them. Three worlds are playable: eighteen platform levels and three challenges, where each concept builds on earlier ones.
 
 Made in Rust with [Bevy](https://bevyengine.org) for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026) (theme: SHIFT). Playable in Spanish (the default), English and German: a first visit follows the browser's language when it is English or German.
 
@@ -17,17 +17,17 @@ Last verified: 2026-11-28
 | SHIFT | Change lens (refused if the other view has a wall where you stand) |
 | R | Restart the level (costs a life once lives are unlocked) |
 | L | Change language (English, Deutsch, Español) |
-| M | Sound off / on (remembered) |
-| E | Steelman: reinforce the nearest platform of the other lens so it holds in both (once per level, from level 9) |
+| M | Sound off / on (remembered; on a phone, use the settings screen) |
+| E | Steelman: reinforce the nearest platform of the other lens so it holds in both (once per level, from level 12) |
 | J | Open the journal of collected concepts, from a concept card or the title screen (once unlocked) |
 | ENTER | Continue after a concept card |
 | 1–4 | In a challenge: choose a group (sorting), a voice or an option (voting) |
 | V / ESC | Voting: go to the ballot / back to the voices |
 | BACKSPACE | On the title screen: start a new game instead of continuing |
-| R / I | On the title screen: open the route map / replay the presentation |
+| R / I / S | On the title screen: open the route map / replay the presentation / open the settings (sound, language) |
 | F2 | Development mode on / off (see below) |
 
-Every screen can be played by touch or mouse: the title (start, continue, route map, new game, presentation, language), the presentation, the concept card (continue, journal, share), the journal, the name and city questions (on a phone, the confirm button opens the browser's text box so the keyboard appears) and the challenges. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 9 a STEEL button uses the Steelman. Keyboard controls remain available at the same time. In the word search, touch the first and last letter of a word, or drag across it.
+Every screen can be played by touch or mouse: the title (start, continue, route map, new game, presentation, language, settings), the settings screen (sound, language), the presentation, the concept card (continue, journal, share), the journal, the name and city questions (on a phone, the confirm button opens the browser's text box so the keyboard appears) and the challenges. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 12 a STEEL button uses the Steelman. Keyboard controls remain available at the same time; on a touch screen the texts that name keys are hidden until a key is pressed. The title shows the game's version at the bottom. In the word search, touch the first and last letter of a word, or drag across it.
 
 ### Presentation and route map
 
@@ -51,12 +51,12 @@ The first levels are only movement and SHIFT. Further on, the game gains layers,
 | 3 | **The journal.** Every concept you collect is kept; press J on a concept card or the title screen to reread any of them. |
 | 3 → 4 | **First challenge.** A word search; challenges come every few levels and play differently from the platform levels. |
 | 4 | **Lives.** Each world has a budget of lives shared by its levels; falling or pressing R costs one. Running out opens a retry screen with touch, mouse and keyboard input, then restarts the level in the first world and sends you back to the world's first level later on. Later worlds have fewer lives. |
-| 5 | **Your name.** The game asks for it; from then on it appears in the HUD and in the stories on the concept cards. |
-| 7 | **The clock.** Each level is timed; falls do not stop it. The concept card shows your time and your best, which is saved. |
-| 9 | **The Steelman.** A gadget, fittingly unlocked on the principle-of-charity level: E reinforces the nearest platform of the other lens so it holds in both lenses. One charge per level; respawning resets it. |
-| 10 | **Your city.** The "Try it" habits on the concept cards point back to it. |
+| 6 | **Your name.** The game asks for it; from then on it appears in the HUD and in the stories on the concept cards. |
+| 9 | **The clock.** Each level is timed; falls do not stop it. The concept card shows your time and your best, which is saved. |
+| 12 | **The Steelman.** A gadget, fittingly unlocked on the principle-of-charity level: E reinforces the nearest platform of the other lens so it holds in both lenses. One charge per level; respawning resets it. |
+| 14 | **Your city.** The "Try it" habits on the concept cards point back to it. |
 
-Some levels change their own rules (`rules:` in the level file), without retuning the others: level 5 jumps about 40% farther, level 7's noise rises from the bottom, level 11 has a 15-second countdown. Level 12 cannot be finished without the Steelman.
+Some levels change their own rules (`rules:` in the level file), without retuning the others: levels 6 and 8 jump about 40% farther; in levels 9, 10, 11 and 13 noise rises from the bottom; levels 16 and 18 have a countdown (15 and 25 seconds). Levels 13, 17 and 18 cannot be finished without the Steelman.
 
 ### Sound
 
@@ -70,23 +70,31 @@ Progress and the chosen language are saved automatically: in the browser's `loca
 
 ## Levels and challenges
 
-| # | World | Level | Plays as | Perspectives | Concept |
-|---|---|---|---|---|---|
-| 1 | The First Crossing | Two ways of seeing | Platform | Order / Freedom | Paradigm (Kuhn) |
-| 2 | The First Crossing | Inside and outside | Platform; SHIFT optional | Outsider (etic) / Insider (emic) | Emic and etic (Pike, Harris) |
-| 3 | The First Crossing | Men of straw | Platform | Win the debate / Understand the other | Straw man |
-| Challenge | The First Crossing | Map and territory | Word search | — | The map is not the territory (Korzybski) |
-| 4 | The First Crossing | Either, or…? | Platform | Either/or / Look for more | False dilemma |
-| 5 | The First Crossing | The unfitting star | Platform, longer jump | The old map / The new map | Anomaly (Kuhn) |
-| 6 | The First Crossing | The shared crossing | Platform | What I was told / What I found | Synthesis |
-| 7 | The Listening City | Signal and noise | Platform, rising noise | The sender / The listener | Signal and noise (Shannon) |
-| 8 | The Listening City | The silent reply | Platform | What was said / What was left unsaid | One cannot not communicate (Watzlawick) |
-| 9 | The Listening City | A fair reading | Platform | The quick reply / The charitable reading | Principle of charity |
-| Challenge | The Listening City | The campaign square | Sorting | The headline / The full quote | Ad hominem |
-| 10 | The Common Ground | The borrowed answer | Platform | The expert's map / The residents' account | Appeal to authority |
-| 11 | The Common Ground | The unassigned seat | Platform, countdown | The rule maker / The person affected | Veil of ignorance (Rawls) |
-| 12 | The Common Ground | The nearby need | Platform, needs the Steelman | The shared rule / The nearby need | Ethics of care |
-| Challenge | The Common Ground | Ready to vote? | Voting | Four residents | Deliberative democracy |
+Each concept leaves a mechanic that comes back later, combined with others, and its card names the earlier concepts it builds on. Each world closes with a level that combines what the world taught.
+
+| # | World | Level | Plays as | Perspectives | Concept | Builds on |
+|---|---|---|---|---|---|---|
+| 1 | The First Crossing | Two ways of seeing | Platform | Order / Freedom | Paradigm (Kuhn) | — |
+| 2 | The First Crossing | Inside and outside | Platform; SHIFT optional | Outsider (etic) / Insider (emic) | Emic and etic (Pike, Harris) | Paradigm |
+| 3 | The First Crossing | Men of straw | Platform, straw | Win the debate / Understand the other | Straw man | — |
+| Challenge | The First Crossing | Map and territory | Word search | — | The map is not the territory (Korzybski) | Paradigm |
+| 4 | The First Crossing | Either, or…? | Platform | Either/or / Look for more | False dilemma | — |
+| 5 | The First Crossing | What fits | Platform, straw | What I expect / What is there | Confirmation bias (Wason) | Paradigm, straw man |
+| 6 | The First Crossing | The unfitting star | Platform, longer jump | The old map / The new map | Anomaly (Kuhn) | Paradigm |
+| 7 | The First Crossing | The shared crossing | Platform | What I was told / What I found | Synthesis | Paradigm, emic and etic |
+| 8 | The First Crossing | The shift | Platform, longer jump | The old paradigm / The new paradigm | Paradigm shift (Kuhn) | Paradigm, anomaly, synthesis |
+| 9 | The Listening City | Signal and noise | Platform, rising noise | The sender / The listener | Signal and noise (Shannon) | Paradigm |
+| 10 | The Listening City | The silent reply | Platform, rising noise, straw | What was said / What was left unsaid | One cannot not communicate (Watzlawick) | Signal and noise, synthesis, straw man |
+| 11 | The Listening City | The echo chamber | Platform, rising noise, straw | My circle / The wider street | Echo chamber (Sunstein) | Signal and noise, confirmation bias, straw man |
+| 12 | The Listening City | A fair reading | Platform, straw | The quick reply / The charitable reading | Principle of charity | Straw man, false dilemma |
+| 13 | The Listening City | Thinking together | Platform, rising noise, straw, needs the Steelman | What I say / What you hear | Dialogue (Bohm) | Principle of charity, one cannot not communicate, signal and noise |
+| Challenge | The Listening City | The campaign square | Sorting | The headline / The full quote | Ad hominem | Straw man, false dilemma |
+| 14 | The Common Ground | The borrowed answer | Platform | The expert's map / The residents' account | Appeal to authority | Emic and etic, paradigm |
+| 15 | The Common Ground | The slippery slope | Platform, straw | The warning / The evidence | Slippery slope | False dilemma, straw man, appeal to authority |
+| 16 | The Common Ground | The unassigned seat | Platform, countdown | The rule maker / The person affected | Veil of ignorance (Rawls) | Synthesis |
+| 17 | The Common Ground | The nearby need | Platform, needs the Steelman | The shared rule / The nearby need | Ethics of care | Principle of charity, dialogue |
+| 18 | The Common Ground | Overlapping ground | Platform, straw, countdown, needs the Steelman | My reasons / Your reasons | Overlapping consensus (Rawls) | Veil of ignorance, ethics of care, synthesis, principle of charity |
+| Challenge | The Common Ground | Ready to vote? | Voting | Four residents | Deliberative democracy | Dialogue, principle of charity, veil of ignorance |
 
 Challenges are named "Challenge" in the game rather than numbered, so adding one never renumbers the levels around it. All candidacies, people and places are fictional; the sorting round gives both candidacies the same number of fallacies, and the vote has no right answer. The planned concepts and the full design are in [docs/design.md](docs/design.md); the current state and remaining work are in [docs/next-agent-handoff.md](docs/next-agent-handoff.md).
 
@@ -102,6 +110,8 @@ make serve   # web build with live reload at http://localhost:4173
 make web     # optimized web build zipped in build/ for itch.io (see docs/submission.md)
 ```
 
+On macOS, put `~/.cargo/bin` on your shell's `PATH` (for example `. "$HOME/.cargo/env"` in `~/.zprofile`): macOS ships GNU Make 3.81, which ignores the Makefile's own `PATH` export for simple commands, so `make check` would fail with `cargo: No such file or directory`. A minimal rustup profile also needs `rustup component add rustfmt clippy`.
+
 `make run` enables the `dev` feature (Bevy dynamic linking) for fast rebuilds; release and web builds never use it.
 
 ### Letting a coding agent see the running game
@@ -114,7 +124,7 @@ make web     # optimized web build zipped in build/ for itch.io (see docs/submis
 2. Write every text in English (`en`), German (`de`) and Spanish (`es`). The world name lives in `levels/worlds.ron`, not in the level file. Texts may use `{name}` and `{city}` (the player's answers, or a neutral word while unknown); any other `{...}` fails `make test`. A level can ask for one of them first with `ask: Name` or `ask: City` in the manifest.
 3. Optionally change the level's own rules: `rules: (jump: 1.4)`, `rules: (rising: (delay: 2.0, speed: 0.25))` or `rules: (time_limit: 15.0)`. Decorations that never collide go under `effects:`, e.g. `effects: [Star((8, 6))]`.
 4. List it in its world in `levels/worlds.ron`, which sets the play order. Files are embedded by `build.rs`, so no Rust code changes; a file missing from the manifest, or listed twice, fails at startup and in `make test`.
-5. Run `make test`: a broken map, a missing translation or an unsolvable level fails there with the file name and the reason. No scripted solution is needed: `src/solver.rs` searches for a route with the game's own physics and rules, and `src/sim_tests.rs` replays it in the headless app. Another test checks that the level cannot be solved without SHIFT; level 2 is the one intended exception (`SHIFT_OPTIONAL`). A level listed in `NEEDS_STEELMAN` must also fail without the gadget.
+5. Run `make test`: a broken map, a missing translation or an unsolvable level fails there with the file name and the reason. No scripted solution is needed: `src/solver.rs` searches for a route with the game's own physics and rules, and `src/sim_tests.rs` replays it in the headless app. Another test checks that the level cannot be solved without SHIFT; level 2 is the one intended exception (`SHIFT_OPTIONAL`). A level listed in `NEEDS_STEELMAN` must also fail without the gadget. While designing a map, `LEVEL=<id> cargo test --features dev check_one_level -- --ignored --nocapture` reports whether that one level has a route in one lens, with SHIFT and with the Steelman, and replays it. To nest concepts, list the earlier levels a level reuses in its card's `builds_on: ["03-straw-men", ...]`: the card and the journal name them, and the campaign refuses a level that names a later one.
 
 With the ordinary rules the player jumps about three tiles high and five tiles far.
 

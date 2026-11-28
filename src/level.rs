@@ -19,6 +19,12 @@ pub struct ConceptCard {
     pub definition: Tr,
     pub example: Tr,
     pub practice: Tr,
+    /// Earlier concepts this one reuses, by level id (file name without
+    /// `.ron`). The card and the journal name them ("Builds on: ..."), and
+    /// the level's map puts their mechanics back into play. Only earlier
+    /// levels may be named; the campaign checks it at startup.
+    #[serde(default)]
+    pub builds_on: Vec<String>,
 }
 
 /// Per-level changes to the platform rules: the modifiers layer. Every field

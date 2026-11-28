@@ -5,6 +5,7 @@
 //! reacts with an observer on `Activate` filtered by that marker. Painting
 //! the pressed state is done once, here, for every button.
 
+use bevy::input::touch::Touches;
 use bevy::prelude::*;
 use bevy::ui::Pressed;
 use bevy_ui_widgets::{ActivateOnPress, Button};
@@ -82,11 +83,73 @@ pub fn button_row() -> Node {
     }
 }
 
+/// Whether the player is on a touch screen rather than a keyboard. Texts
+/// that name keys ("[M] sound") are hidden while it is set: a phone has no
+/// keys, and its screens offer buttons instead. It starts from the browser
+/// (a screen with touch points) and then follows the last input: a touch
+/// sets it, a key press clears it, so a laptop with a touch screen shows the
+/// keys again as soon as one is pressed.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TouchFirst(pub bool);
+
+impl Default for TouchFirst {
+    fn default() -> Self {
+        Self(starts_on_touch())
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn starts_on_touch() -> bool {
+    web_sys::window().is_some_and(|window| window.navigator().max_touch_points() > 0)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn starts_on_touch() -> bool {
+    false
+}
+
+/// Marks a text that names keyboard keys: hidden while `TouchFirst` is set.
+#[derive(Component)]
+pub struct KeyHint;
+
 pub struct UiKitPlugin;
 
 impl Plugin for UiKitPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, paint_buttons);
+        app.init_resource::<TouchFirst>()
+            .add_systems(Update, (paint_buttons, follow_input))
+            // After every screen's Update has spawned or rebuilt its texts,
+            // and before the layout, so a hint never shows for a frame.
+            .add_systems(
+                PostUpdate,
+                show_key_hints.before(bevy::ui::UiSystems::Prepare),
+            );
+    }
+}
+
+fn follow_input(
+    keys: Res<ButtonInput<KeyCode>>,
+    touches: Res<Touches>,
+    mut touch: ResMut<TouchFirst>,
+) {
+    if touches.any_just_pressed() {
+        touch.set_if_neq(TouchFirst(true));
+    } else if keys.get_just_pressed().next().is_some() {
+        touch.set_if_neq(TouchFirst(false));
+    }
+}
+
+/// Applies `TouchFirst` to every key hint, including ones just spawned.
+fn show_key_hints(touch: Res<TouchFirst>, mut hints: Query<(Ref<KeyHint>, &mut Node)>) {
+    let display = if touch.0 {
+        Display::None
+    } else {
+        Display::Flex
+    };
+    for (hint, mut node) in &mut hints {
+        if touch.is_changed() || hint.is_added() {
+            node.display = display;
+        }
     }
 }
 

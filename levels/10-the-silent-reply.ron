@@ -1,4 +1,6 @@
 // World 2: the traveler considers what silence communicates in a strained exchange.
+// Platforms alternate between the views (synthesis) over a straw floor (straw
+// man) while the noise rises (signal and noise).
 (
     title: (
         en: "The silent reply",
@@ -32,10 +34,11 @@
         "..............................",
         "..............................",
         "..............................",
-        "......BB..BB..BB..............",
-        ".P.........................G..",
-        "#####SSSSSSSSSSSSS############",
+        "......BB..AA..BB..AA..........",
+        ".P..........................G.",
+        "#####SSSSSSSSSSSSSSSSSS#######",
     ],
+    rules: (rising: (delay: 2.5, speed: 0.2)),
     card: (
         term: (
             en: "One cannot not communicate",
@@ -62,5 +65,6 @@
             de: "Achte darauf, was du aus Schweigen schließt, und frag, ob die andere Person es genauso beschreiben würde.",
             es: "Observa qué supones ante el silencio y comprueba si la otra persona lo describiría igual.",
         ),
+        builds_on: ["09-signal-and-noise", "07-the-shared-crossing", "03-straw-men"],
     ),
 )

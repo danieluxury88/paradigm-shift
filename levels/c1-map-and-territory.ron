@@ -50,5 +50,6 @@
             de: "Wenn dich das nächste Mal eine Zusammenfassung überzeugt, frag dich: Was würde ich sehen, wenn ich selbst hinginge?",
             es: "La próxima vez que un resumen te convenza, pregúntate: ¿qué vería si fuera allí en persona?",
         ),
+        builds_on: ["01-two-ways-of-seeing"],
     ),
 )

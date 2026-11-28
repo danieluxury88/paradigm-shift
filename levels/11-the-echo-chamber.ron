@@ -1,0 +1,70 @@
+// World 2: the echo chamber. Noise rises from the bottom (signal and noise)
+// over a straw floor that only repeats what you hoped (straw man); the climb
+// alternates between both views.
+(
+    title: (
+        en: "The echo chamber",
+        de: "Die Echokammer",
+        es: "La cámara de eco",
+    ),
+    hint: (
+        en: "One view only repeats what you already believe, and the noise keeps rising. Climb by listening to the other one too.",
+        de: "Eine Sicht wiederholt nur, was du schon glaubst, und der Lärm steigt weiter. Klettere, indem du auch der anderen zuhörst.",
+        es: "Una mirada solo repite lo que ya crees, y el ruido sigue subiendo. Sube escuchando también a la otra.",
+    ),
+    lenses: (
+        (
+            en: "My circle",
+            de: "Mein Kreis",
+            es: "Mi círculo",
+        ),
+        (
+            en: "The wider street",
+            de: "Die ganze Straße",
+            es: "La calle entera",
+        ),
+    ),
+    map: [
+        "...........................G..",
+        "........................######",
+        "..............................",
+        "....................BB........",
+        "..............................",
+        "................AA............",
+        "..............................",
+        "............BB................",
+        "..............................",
+        "........AA....................",
+        ".P............................",
+        "######SSSSSSSSSSSSSSSSSSSSSSSS",
+    ],
+    rules: (rising: (delay: 2.0, speed: 0.25)),
+    card: (
+        term: (
+            en: "Echo chamber",
+            de: "Echokammer",
+            es: "Cámara de eco",
+        ),
+        origin: (
+            en: "Media studies; popularised by Cass Sunstein, Republic.com (2001)",
+            de: "Medienforschung; bekannt gemacht von Cass Sunstein, Republic.com (2001)",
+            es: "Estudios de medios; popularizado por Cass Sunstein, Republic.com (2001)",
+        ),
+        definition: (
+            en: "A space where people mostly hear voices that repeat their own views, so those views grow stronger and outside information seems less credible.",
+            de: "Ein Raum, in dem man vor allem Stimmen hört, die die eigene Sicht wiederholen, sodass sie sich verstärkt und Informationen von außen weniger glaubwürdig wirken.",
+            es: "Un espacio donde se oyen sobre todo voces que repiten las propias ideas, de modo que se refuerzan y la información de fuera parece menos creíble.",
+        ),
+        example: (
+            en: "In the city's message group, the same warning is shared forty times, and the one reply asking for its source disappears under it.",
+            de: "In der Nachrichtengruppe der Stadt wird dieselbe Warnung vierzigmal geteilt, und die einzige Frage nach der Quelle geht darin unter.",
+            es: "En el grupo de mensajes de la ciudad, el mismo aviso se comparte cuarenta veces y la única respuesta que pregunta por la fuente queda enterrada.",
+        ),
+        practice: (
+            en: "This week, read one source you would not usually choose, and note one point it makes well.",
+            de: "Lies diese Woche eine Quelle, die du sonst nicht wählen würdest, und notiere einen Punkt, den sie gut macht.",
+            es: "Esta semana, lee una fuente que no elegirías normalmente y apunta una idea que plantee bien.",
+        ),
+        builds_on: ["09-signal-and-noise", "05-what-fits", "03-straw-men"],
+    ),
+)

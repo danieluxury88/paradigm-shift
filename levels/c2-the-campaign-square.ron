@@ -190,5 +190,6 @@
             de: "Wenn du hörst, wie eine Aussage angegriffen wird, frag dich: Würden die Gründe auch tragen, wenn jemand, dem ich vertraue, sie gesagt hätte?",
             es: "Cuando oigas atacar una afirmación, pregúntate: si la hubiera dicho alguien de mi confianza, ¿seguirían en pie sus razones?",
         ),
+        builds_on: ["03-straw-men", "04-either-or"],
     ),
 )

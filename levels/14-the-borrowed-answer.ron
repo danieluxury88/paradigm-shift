@@ -1,4 +1,6 @@
 // World 3: the traveler weighs expert testimony without surrendering judgment.
+// Level 1's crossing seen from the other bank (mirrored, lenses swapped): the
+// surveyor's outside view and the residents' inside view (emic and etic).
 (
     title: (
         en: "The borrowed answer",
@@ -29,12 +31,12 @@
         "..............................",
         "..............................",
         "..............................",
-        "...............A...........G..",
-        "...............A.......######.",
-        "...............A..............",
-        "...............A...BB.........",
-        ".P.............A..............",
-        "####AAAAAAAA##################",
+        "..G...........B...............",
+        ".######.......B...............",
+        "..............B...............",
+        ".........AA...B...............",
+        "..............B.............P.",
+        "##################BBBBBBBB####",
     ],
     card: (
         term: (
@@ -62,5 +64,6 @@
             de: "Respektiere Fachwissen und frag nach Belegen, Geltungsbereich und lokalem Wissen. Wer in {city} weiß, was die offiziellen Karten auslassen?",
             es: "Respeta la experiencia y pregunta qué evidencia, alcance y conocimiento local sostienen la afirmación. En {city}, ¿quién sabe lo que los mapas oficiales dejan fuera?",
         ),
+        builds_on: ["02-inside-and-outside", "01-two-ways-of-seeing"],
     ),
 )
