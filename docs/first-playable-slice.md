@@ -65,7 +65,7 @@ Use one short platform challenge as the first complete flow because the project 
 | Result | Show the outcome and a simple performance summary, then offer share, retry and continue choices. |
 | Progress | Save campaign completion and profile separately from temporary attempt state. |
 
-This candidate does not resolve the existing level 2 issue by making SHIFT mandatory everywhere. Each challenge should state what skill it tests; a later platform challenge may require a longer jump, while another mode may use no platform movement at all.
+This candidate does not resolve the existing level 2 issue by making SHIFT mandatory everywhere. The next level-design increment is specified in [Next Agent Handoff](next-agent-handoff.md): keep level 2 approachable and make level 5's jump a clear escalation without changing the global jump for every level. Another mode may use no platform movement at all.
 
 [Back to top](#toc)
 
@@ -109,7 +109,7 @@ The first slice should teach the framework through one visible feature at a time
 5. Show the result screen and retry without changing persistent campaign progress.
 6. Once this flow is understandable and fun, add the word-search mode behind the same challenge/result flow.
 
-The current code offers concrete starting points: [src/main.rs](../src/main.rs) for plugin composition and states, [src/level.rs](../src/level.rs) for level data, [src/controls.rs](../src/controls.rs) for device-independent actions, [src/player.rs](../src/player.rs) for movement and the pure `step` function, [src/campaign.rs](../src/campaign.rs) for persistent progress, and [src/save.rs](../src/save.rs) for storage.
+The current code offers concrete starting points: [src/main.rs](../src/main.rs) for plugin composition and states, [src/level.rs](../src/level.rs) for level data, [src/controls.rs](../src/controls.rs) for device-independent actions, [src/player.rs](../src/player.rs) for movement and the pure `step` function, [src/campaign.rs](../src/campaign.rs) for persistent progress, and [src/save.rs](../src/save.rs) for storage. The implementation-ready follow-up for levels 2 and 5 is in [Next Agent Handoff](next-agent-handoff.md).
 
 The proposed names and sequence describe a learning plan; they do not assert that a generic challenge runner or result screen already exists. Initial platform touch controls are implemented in [src/controls.rs](../src/controls.rs), but still need play on a real phone before their comfort is established.
 

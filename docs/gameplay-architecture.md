@@ -151,6 +151,7 @@ Follow one small challenge end to end: define its data, turn input into semantic
 
 - [Game design](design.md) describes the current premise, worlds, concepts and Game Off scope.
 - [First Playable Slice](first-playable-slice.md) proposes one complete challenge flow and a staged mode sequence.
+- [Next Agent Handoff](next-agent-handoff.md) defines the implementation-ready level 2 / level 5 jump escalation and the remaining project work.
 - [Learning Rust with Paradigm Shift](../LEARNING.md) maps the current code to Rust and Bevy concepts.
 - [README](../README.md) describes how to build and play the current prototype.
 

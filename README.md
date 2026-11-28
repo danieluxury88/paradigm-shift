@@ -67,7 +67,7 @@ Progress and the chosen language are saved automatically: in the browser's `loca
 | 11 | The Common Ground | The unassigned seat | The rule maker / The person affected | Veil of ignorance (Rawls) |
 | 12 | The Common Ground | The nearby need | The shared rule / The nearby need | Ethics of care |
 
-The planned concepts and the full design are in [docs/design.md](docs/design.md).
+The planned concepts and the full design are in [docs/design.md](docs/design.md). The next implementation task, including its acceptance criteria and Bevy code map, is in [docs/next-agent-handoff.md](docs/next-agent-handoff.md).
 
 ## Development
 
