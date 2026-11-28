@@ -1,6 +1,8 @@
-//! Languages: English, German and Spanish. Level texts carry all three in
-//! their `.ron` files; the few interface strings live in `ui()` below.
-//! L cycles the language at any time. Also installs the game font, which
+//! Languages: Spanish (the default), English and German. Level texts carry
+//! all three in their `.ron` files; the few interface strings live in `ui()`
+//! below. A first visit follows the browser's (or system's) language when it
+//! is English or German, and Spanish otherwise; a saved choice wins over
+//! that. L, or the language button on the title, cycles it at any time. Also installs the game font, which
 //! (unlike Bevy's built-in one) covers accents, umlauts and ß.
 
 use bevy::prelude::*;
@@ -12,9 +14,9 @@ const FONT_BOLD: &[u8] = include_bytes!("../assets/fonts/AtkinsonHyperlegible-Bo
 
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Language {
-    #[default]
     En,
     De,
+    #[default]
     Es,
 }
 
@@ -22,12 +24,36 @@ impl Language {
     #[cfg(test)]
     pub const ALL: [Language; 3] = [Language::En, Language::De, Language::Es];
 
-    fn next(self) -> Language {
+    pub fn next(self) -> Language {
         match self {
+            Language::Es => Language::En,
             Language::En => Language::De,
             Language::De => Language::Es,
-            Language::Es => Language::En,
         }
+    }
+
+    /// The language for a BCP 47 tag such as `en-US` or `de_AT.UTF-8`:
+    /// English or German when the tag names them, Spanish otherwise.
+    pub fn from_tag(tag: &str) -> Language {
+        let primary = tag
+            .split(['-', '_', '.'])
+            .next()
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        match primary.as_str() {
+            "en" => Language::En,
+            "de" => Language::De,
+            _ => Language::Es,
+        }
+    }
+
+    /// The player's preferred language on a first visit.
+    fn detect() -> Language {
+        #[cfg(target_arch = "wasm32")]
+        let tag = web_sys::window().and_then(|window| window.navigator().language());
+        #[cfg(not(target_arch = "wasm32"))]
+        let tag = std::env::var("LANG").ok();
+        tag.map_or(Language::Es, |tag| Language::from_tag(&tag))
     }
 
     pub fn code(self) -> &'static str {
@@ -110,6 +136,31 @@ pub enum Ui {
     RightControl,
     JumpControl,
     ShiftControl,
+    GadgetControl,
+    Sorted,
+    TooManyMistakes,
+    MistakesLeft,
+    Right,
+    NotQuite,
+    NextItem,
+    YourVote,
+    VotedAfterHearing,
+    VoicesHeard,
+    PickAVoice,
+    NextVoice,
+    GoVote,
+    ReadyToVote,
+    ListenMore,
+    SampleAssembly,
+    WordsFound,
+    OutOfTime,
+    WordsHowTo,
+    TimeLeft,
+    Share,
+    ShareCopied,
+    ShareText,
+    MoreWorlds,
+    Challenge,
 }
 
 pub fn ui(language: Language, key: Ui) -> &'static str {
@@ -226,6 +277,99 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::ShiftControl, En) => "SHIFT",
         (Ui::ShiftControl, De) => "SHIFT",
         (Ui::ShiftControl, Es) => "SHIFT",
+        (Ui::GadgetControl, En) => "STEEL",
+        (Ui::GadgetControl, De) => "STAHL",
+        (Ui::GadgetControl, Es) => "ACERO",
+        (Ui::Sorted, En) => "Sorted correctly",
+        (Ui::Sorted, De) => "Richtig eingeordnet",
+        (Ui::Sorted, Es) => "Bien clasificadas",
+        (Ui::TooManyMistakes, En) => {
+            "Too many mistakes this round. Read the full context, then try again."
+        }
+        (Ui::TooManyMistakes, De) => {
+            "Zu viele Fehler in dieser Runde. Lies den ganzen Zusammenhang und versuch es noch einmal."
+        }
+        (Ui::TooManyMistakes, Es) => {
+            "Demasiados errores en esta ronda. Lee el contexto completo y vuelve a intentarlo."
+        }
+        (Ui::MistakesLeft, En) => "mistakes left",
+        (Ui::MistakesLeft, De) => "Fehler übrig",
+        (Ui::MistakesLeft, Es) => "errores restantes",
+        (Ui::Right, En) => "Right.",
+        (Ui::Right, De) => "Richtig.",
+        (Ui::Right, Es) => "Correcto.",
+        (Ui::NotQuite, En) => "Not quite. It is:",
+        (Ui::NotQuite, De) => "Nicht ganz. Es ist:",
+        (Ui::NotQuite, Es) => "No del todo. Es:",
+        (Ui::NextItem, En) => "continue",
+        (Ui::NextItem, De) => "weiter",
+        (Ui::NextItem, Es) => "seguir",
+        (Ui::YourVote, En) => "Your vote",
+        (Ui::YourVote, De) => "Deine Stimme",
+        (Ui::YourVote, Es) => "Tu voto",
+        (Ui::VotedAfterHearing, En) => "Voices heard before voting:",
+        (Ui::VotedAfterHearing, De) => "Vor der Abstimmung gehörte Stimmen:",
+        (Ui::VotedAfterHearing, Es) => "Voces escuchadas antes de votar:",
+        (Ui::VoicesHeard, En) => "Voices heard:",
+        (Ui::VoicesHeard, De) => "Gehörte Stimmen:",
+        (Ui::VoicesHeard, Es) => "Voces escuchadas:",
+        (Ui::PickAVoice, En) => "Choose a person to hear their view, or vote right away.",
+        (Ui::PickAVoice, De) => "Wähle eine Person, um ihre Sicht zu hören, oder stimm gleich ab.",
+        (Ui::PickAVoice, Es) => "Elige a una persona para escuchar su mirada, o vota ya.",
+        (Ui::NextVoice, En) => "next voice",
+        (Ui::NextVoice, De) => "nächste Stimme",
+        (Ui::NextVoice, Es) => "siguiente voz",
+        (Ui::GoVote, En) => "vote",
+        (Ui::GoVote, De) => "abstimmen",
+        (Ui::GoVote, Es) => "votar",
+        (Ui::ReadyToVote, En) => "Are you ready to vote?",
+        (Ui::ReadyToVote, De) => "Bist du bereit abzustimmen?",
+        (Ui::ReadyToVote, Es) => "¿Estás listo para votar?",
+        (Ui::ListenMore, En) => "listen more",
+        (Ui::ListenMore, De) => "weiter zuhören",
+        (Ui::ListenMore, Es) => "escuchar más",
+        (Ui::SampleAssembly, En) => "How a sample assembly voted (sample data, not real results):",
+        (Ui::SampleAssembly, De) => {
+            "So stimmte eine Beispielversammlung ab (Beispieldaten, keine echten Ergebnisse):"
+        }
+        (Ui::SampleAssembly, Es) => {
+            "Así votó una asamblea de ejemplo (datos de muestra, no resultados reales):"
+        }
+        (Ui::WordsFound, En) => "Words found",
+        (Ui::WordsFound, De) => "Gefundene Wörter",
+        (Ui::WordsFound, Es) => "Palabras encontradas",
+        (Ui::OutOfTime, En) => "Time is up. The words are still there: try again.",
+        (Ui::OutOfTime, De) => "Die Zeit ist um. Die Wörter sind noch da: versuch es noch einmal.",
+        (Ui::OutOfTime, Es) => "Se acabó el tiempo. Las palabras siguen ahí: inténtalo de nuevo.",
+        (Ui::WordsHowTo, En) => "Touch the first and the last letter of a word, or drag across it.",
+        (Ui::WordsHowTo, De) => {
+            "Tippe auf den ersten und den letzten Buchstaben eines Wortes oder zieh darüber."
+        }
+        (Ui::WordsHowTo, Es) => {
+            "Toca la primera y la última letra de una palabra, o arrastra por encima."
+        }
+        (Ui::TimeLeft, En) => "Time left",
+        (Ui::TimeLeft, De) => "Restzeit",
+        (Ui::TimeLeft, Es) => "Tiempo restante",
+        (Ui::Share, En) => "share",
+        (Ui::Share, De) => "teilen",
+        (Ui::Share, Es) => "compartir",
+        (Ui::ShareCopied, En) => "Copied: paste it wherever you like.",
+        (Ui::ShareCopied, De) => "Kopiert: füg es ein, wo du willst.",
+        (Ui::ShareCopied, Es) => "Copiado: pégalo donde quieras.",
+        (Ui::ShareText, En) => "I just collected the concept",
+        (Ui::ShareText, De) => "Ich habe gerade das Konzept gesammelt:",
+        (Ui::ShareText, Es) => "Acabo de reunir el concepto",
+        (Ui::Challenge, En) => "Challenge",
+        (Ui::Challenge, De) => "Herausforderung",
+        (Ui::Challenge, Es) => "Reto",
+        (Ui::MoreWorlds, En) => {
+            "This is the end of the first three worlds. More worlds are on their way."
+        }
+        (Ui::MoreWorlds, De) => "Hier enden die ersten drei Welten. Weitere Welten sind unterwegs.",
+        (Ui::MoreWorlds, Es) => {
+            "Aquí terminan los tres primeros mundos. Vienen más mundos en camino."
+        }
     }
 }
 
@@ -247,7 +391,8 @@ impl Plugin for I18nPlugin {
         let bold = fonts.add(Font::from_bytes(FONT_BOLD.to_vec()));
 
         app.insert_resource(Fonts { bold })
-            .init_resource::<Language>()
+            // The save, loaded later by `SavePlugin`, replaces this.
+            .insert_resource(Language::detect())
             // While typing an answer, L is just a letter.
             .add_systems(
                 Update,
@@ -265,6 +410,15 @@ fn cycle_language(keys: Res<ButtonInput<KeyCode>>, mut language: ResMut<Language
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn browser_tags_pick_english_or_german_and_default_to_spanish() {
+        assert_eq!(Language::from_tag("en-US"), Language::En);
+        assert_eq!(Language::from_tag("de_AT.UTF-8"), Language::De);
+        assert_eq!(Language::from_tag("es-MX"), Language::Es);
+        assert_eq!(Language::from_tag("fr-FR"), Language::Es);
+        assert_eq!(Language::from_tag(""), Language::Es);
+    }
 
     #[test]
     fn missing_translation_falls_back_to_english() {

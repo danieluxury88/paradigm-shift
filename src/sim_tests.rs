@@ -4,6 +4,7 @@
 
 use std::time::Duration;
 
+use bevy::ecs::system::RunSystemOnce;
 use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
@@ -33,6 +34,9 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
     app.add_plugins((MinimalPlugins, StatesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
         .init_resource::<ButtonInput<KeyCode>>()
+        // The word search reads the mouse and touches directly.
+        .init_resource::<ButtonInput<MouseButton>>()
+        .init_resource::<bevy::input::touch::Touches>()
         .init_resource::<ClearColor>()
         // Screens need a language and a bold font; no text is rendered here.
         .init_resource::<crate::i18n::Language>()
@@ -49,17 +53,33 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
             crate::lens::LensPlugin,
             crate::player::PlayerPlugin,
             crate::straw::StrawPlugin,
+            crate::hazards::HazardsPlugin,
             crate::lives::LivesPlugin,
             crate::card::CardPlugin,
             crate::prompt::PromptPlugin,
             crate::timer::TimerPlugin,
             crate::journal::JournalPlugin,
             crate::gadgets::GadgetsPlugin,
+        ))
+        .add_plugins((
+            crate::minigame::MinigamePlugin,
+            crate::sort::SortPlugin,
+            crate::vote::VotePlugin,
+            crate::words::WordsPlugin,
         ));
     app.world_mut().resource_mut::<Progress>().level = level;
+    // Straight into the level, past any question it would ask first.
+    let platform = app.world().resource::<Campaign>().levels[level]
+        .data
+        .mode
+        .is_platform();
     app.world_mut()
         .resource_mut::<NextState<AppState>>()
-        .set(AppState::Playing);
+        .set(if platform {
+            AppState::Playing
+        } else {
+            AppState::Minigame
+        });
     app.update();
     app.update();
     app
@@ -141,7 +161,7 @@ fn jumping_into_the_level_one_wall_does_not_pass_through() {
 
 #[test]
 fn straw_collapses_under_the_player_and_returns_after_respawn() {
-    let mut app = game(2);
+    let mut app = game(level_index("03-straw-men"));
     let original = straw_cells(&app);
     assert!(original > 0, "level 3 has straw");
 
@@ -190,8 +210,13 @@ fn tap(app: &mut App, key: KeyCode) {
 /// Finds a route with the solver, then plays it in the real app: every
 /// plugin, every system order, the same fixed clock.
 fn assert_solvable(level: usize) -> App {
-    let (mut app, grid, start, delta) = landed_start(level);
-    let plan = solver::solve(&grid, start, delta)
+    let (mut app, problem, start) = landed_start(level);
+    let steel = app
+        .world()
+        .resource::<Campaign>()
+        .is_unlocked(crate::campaign::Feature::Steelman, level);
+    let options = solver::Options { shift: true, steel };
+    let plan = solver::solve(&problem, start, options)
         .unwrap_or_else(|| panic!("level {}: the solver found no route", level + 1));
 
     for (i, action) in plan.iter().enumerate() {
@@ -208,10 +233,14 @@ fn assert_solvable(level: usize) -> App {
         if action.shift {
             hold(&mut app, KeyCode::ShiftLeft);
         }
+        if action.steel {
+            hold(&mut app, KeyCode::KeyE);
+        }
         for _ in 0..solver::FRAMES_PER_ACTION {
             run(&mut app, 1);
             release(&mut app, KeyCode::Space);
             release(&mut app, KeyCode::ShiftLeft);
+            release(&mut app, KeyCode::KeyE);
             if in_card(&app) {
                 return app;
             }
@@ -231,10 +260,10 @@ fn assert_solvable(level: usize) -> App {
     app
 }
 
-/// The start state of a level after the player has landed.
 /// A level after the player has landed, with what the solver needs: the
-/// grid, the exact start state and the frame time the app uses.
-fn landed_start(level: usize) -> (App, LevelGrid, solver::State, f32) {
+/// grid, the level's physics, the frame time the app uses and the exact
+/// start state.
+fn landed_start(level: usize) -> (App, solver::Problem, solver::State) {
     let mut app = game(level);
     run(&mut app, 30);
     let mut query = app.world_mut().query::<(&Player, &Transform)>();
@@ -243,40 +272,79 @@ fn landed_start(level: usize) -> (App, LevelGrid, solver::State, f32) {
         position: transform.translation.truncate(),
         player: player.clone(),
         lens: app.world().resource::<ActiveLens>().0,
+        steel: None,
+        time: app.world().resource::<crate::hazards::Pressure>().0,
     };
-    let delta = app.world().resource::<Time>().delta_secs();
-    let grid = app.world().resource::<LevelGrid>().clone();
-    (app, grid, state, delta)
+    let campaign = app.world().resource::<Campaign>();
+    let problem = solver::Problem {
+        grid: app.world().resource::<LevelGrid>().clone(),
+        physics: *app.world().resource::<crate::player::Physics>(),
+        rules: campaign.levels[level].data.rules,
+        delta: app.world().resource::<Time>().delta_secs(),
+    };
+    (app, problem, state)
 }
 
-/// Levels (1-based) known to be solvable in one lens. Their maps still need a
-/// redesign; the list keeps new levels from breaking the promise while that
-/// is pending. Remove a level from here once its map needs SHIFT.
-const KNOWN_SINGLE_LENS: &[usize] = &[2, 5, 12];
+/// Levels solvable in one lens, by id. A level may leave SHIFT optional on
+/// purpose (level 2 is a gentle introduction); a new level only goes here
+/// when its design intends it.
+const SHIFT_OPTIONAL: &[&str] = &["02-inside-and-outside"];
 
-/// The core promise of the game: no single lens reaches the goal.
+/// Levels that cannot be solved without the Steelman, by id: the tests
+/// prove it, so the gadget is a real tool and not only a shortcut.
+const NEEDS_STEELMAN: &[&str] = &["12-the-nearby-need"];
+
+/// The core promise of the game: no single lens reaches the goal, except
+/// where the design says SHIFT is optional.
 #[test]
-fn no_level_is_solvable_in_one_lens() {
-    let count = game(0).world().resource::<Campaign>().levels.len();
+fn only_the_listed_levels_are_solvable_in_one_lens() {
+    let campaign = Campaign::load();
+    let one_lens = solver::Options {
+        shift: false,
+        steel: false,
+    };
     let mut single_lens = Vec::new();
-    for level in 0..count {
-        let (_, grid, start, delta) = landed_start(level);
-        if solver::solve_without_shift(&grid, start, delta).is_some() {
-            single_lens.push(level + 1);
+    for index in platform_levels() {
+        let level = &campaign.levels[index];
+        let (_, problem, start) = landed_start(index);
+        if solver::solve(&problem, start, one_lens).is_some() {
+            single_lens.push(level.id.as_str());
         }
     }
     assert_eq!(
-        single_lens, KNOWN_SINGLE_LENS,
-        "levels solvable without SHIFT (update KNOWN_SINGLE_LENS only after a map change)"
+        single_lens, SHIFT_OPTIONAL,
+        "levels solvable without SHIFT (update SHIFT_OPTIONAL only when that is the design)"
     );
 }
 
 #[test]
-fn every_level_is_solvable() {
-    let count = game(0).world().resource::<Campaign>().levels.len();
-    for level in 0..count {
+fn the_steelman_levels_cannot_be_solved_without_it() {
+    let shift_only = solver::Options {
+        shift: true,
+        steel: false,
+    };
+    for id in NEEDS_STEELMAN {
+        let (_, problem, start) = landed_start(level_index(id));
+        assert!(
+            solver::solve(&problem, start, shift_only).is_none(),
+            "{id} is solvable without the Steelman"
+        );
+    }
+}
+
+#[test]
+fn every_platform_level_is_solvable() {
+    for level in platform_levels() {
         let _ = assert_solvable(level);
     }
+}
+
+/// Indices of the platform levels: the ones the solver plays.
+fn platform_levels() -> Vec<usize> {
+    let campaign = Campaign::load();
+    (0..campaign.levels.len())
+        .filter(|&i| campaign.levels[i].data.mode.is_platform())
+        .collect()
 }
 
 fn state(app: &App) -> AppState {
@@ -299,13 +367,18 @@ fn go_to_level(app: &mut App, level: usize) {
 
 #[test]
 fn lives_unlock_at_level_4() {
-    assert_eq!(lives_left(&game(2)), None, "level 3 has no lives yet");
-    assert_eq!(lives_left(&game(3)), Some(5));
+    assert_eq!(
+        lives_left(&game(level_index("03-straw-men"))),
+        None,
+        "level 3 has no lives yet"
+    );
+    assert_eq!(lives_left(&game(level_index("04-either-or"))), Some(5));
 }
 
 #[test]
 fn restarting_costs_a_life_and_running_out_restarts_the_level_in_world_1() {
-    let mut app = game(3);
+    let level_4 = level_index("04-either-or");
+    let mut app = game(level_4);
     for expected in (1..5).rev() {
         tap(&mut app, KeyCode::KeyR);
         assert_eq!(lives_left(&app), Some(expected));
@@ -317,13 +390,13 @@ fn restarting_costs_a_life_and_running_out_restarts_the_level_in_world_1() {
     tap(&mut app, KeyCode::Enter);
     run(&mut app, 1);
     assert_eq!(state(&app), AppState::Playing);
-    assert_eq!(app.world().resource::<Progress>().level, 3);
+    assert_eq!(app.world().resource::<Progress>().level, level_4);
     assert_eq!(lives_left(&app), Some(5));
 }
 
 #[test]
 fn running_out_in_world_2_returns_to_its_first_level() {
-    let mut app = game(7);
+    let mut app = game(level_index("08-the-silent-reply"));
     assert_eq!(lives_left(&app), Some(4));
     for _ in 0..4 {
         tap(&mut app, KeyCode::KeyR);
@@ -332,17 +405,20 @@ fn running_out_in_world_2_returns_to_its_first_level() {
     assert_eq!(state(&app), AppState::GameOver);
     tap(&mut app, KeyCode::Enter);
     run(&mut app, 1);
-    assert_eq!(app.world().resource::<Progress>().level, 6);
+    assert_eq!(
+        app.world().resource::<Progress>().level,
+        level_index("07-signal-and-noise")
+    );
     assert_eq!(lives_left(&app), Some(4));
 }
 
 #[test]
 fn lives_carry_over_within_a_world_and_refill_in_the_next() {
-    let mut app = game(3);
+    let mut app = game(level_index("04-either-or"));
     tap(&mut app, KeyCode::KeyR);
-    go_to_level(&mut app, 4);
+    go_to_level(&mut app, level_index("05-the-unfitting-star"));
     assert_eq!(lives_left(&app), Some(4), "same world keeps the budget");
-    go_to_level(&mut app, 9);
+    go_to_level(&mut app, level_index("10-the-borrowed-answer"));
     assert_eq!(lives_left(&app), Some(3), "a new world refills it");
 }
 
@@ -382,7 +458,8 @@ fn type_keys(app: &mut App, keys: &[Key]) {
 
 #[test]
 fn level_5_asks_for_the_name_and_the_texts_use_it() {
-    let mut app = game(3);
+    let level_5 = level_index("05-the-unfitting-star");
+    let mut app = game(level_index("04-either-or"));
     app.world_mut()
         .resource_mut::<NextState<AppState>>()
         .set(AppState::Card);
@@ -409,17 +486,17 @@ fn level_5_asks_for_the_name_and_the_texts_use_it() {
     player_position(&mut app); // panics unless exactly one player exists
 
     let progress = app.world().resource::<Progress>().clone();
-    assert_eq!(progress.level, 4);
+    assert_eq!(progress.level, level_5);
     assert_eq!(progress.profile.name.as_deref(), Some("Ada"));
     let campaign = app.world().resource::<Campaign>();
-    let example = &campaign.levels[4].data.card.example;
+    let example = &campaign.levels[level_5].data.card.example;
     let text = crate::campaign::fill(example.get(Language::En), &progress.profile, Language::En);
     assert!(text.starts_with("Ada "), "{text}");
 }
 
 #[test]
 fn the_question_is_not_asked_again_once_answered() {
-    let mut app = game(3);
+    let mut app = game(level_index("04-either-or"));
     app.world_mut().resource_mut::<Progress>().profile.name = Some("Ada".into());
     app.world_mut()
         .resource_mut::<NextState<AppState>>()
@@ -441,11 +518,13 @@ fn best_time(app: &App, level: usize) -> Option<f32> {
 
 #[test]
 fn the_timer_records_best_times_once_unlocked() {
-    let app = assert_solvable(5);
-    assert_eq!(best_time(&app, 5), None, "level 6 has no timer yet");
+    let level_6 = level_index("06-the-shared-crossing");
+    let app = assert_solvable(level_6);
+    assert_eq!(best_time(&app, level_6), None, "level 6 has no timer yet");
 
-    let app = assert_solvable(6);
-    let time = best_time(&app, 6).expect("level 7 records a time");
+    let level_7 = level_index("07-signal-and-noise");
+    let app = assert_solvable(level_7);
+    let time = best_time(&app, level_7).expect("level 7 records a time");
     assert!(time > 1.0 && time < 60.0, "plausible time: {time}");
     let last = app
         .world()
@@ -465,7 +544,7 @@ fn solved_levels_go_into_the_journal_which_j_opens_from_the_card() {
     run(&mut app, 1);
     assert_eq!(state(&app), AppState::Card);
 
-    let mut app = assert_solvable(2);
+    let mut app = assert_solvable(level_index("03-straw-men"));
     run(&mut app, 1);
     tap(&mut app, KeyCode::KeyJ);
     run(&mut app, 1);
@@ -483,7 +562,7 @@ fn the_steelman_reinforces_the_other_lens_platform_once_per_level() {
         |app: &App, col: usize, row: usize| app.world().resource::<LevelGrid>().cells[row][col];
 
     // Level 8 has no gadget yet.
-    let mut app = game(7);
+    let mut app = game(level_index("08-the-silent-reply"));
     tap(&mut app, KeyCode::KeyE);
     assert_eq!(
         app.world().resource::<Charges>().0,
@@ -492,7 +571,7 @@ fn the_steelman_reinforces_the_other_lens_platform_once_per_level() {
     );
 
     // Level 9: walk under the "B" platform at row 9, columns 16-17.
-    let mut app = game(8);
+    let mut app = game(level_index("09-a-fair-reading"));
     run(&mut app, 30);
     hold(&mut app, KeyCode::ArrowRight);
     while player_position(&mut app).x < 16.0 {
@@ -529,4 +608,187 @@ fn the_steelman_reinforces_the_other_lens_platform_once_per_level() {
         1,
         "a respawn resets the level"
     );
+}
+
+/// The index of a level by its file name, so tests survive new levels.
+fn level_index(id: &str) -> usize {
+    Campaign::load()
+        .levels
+        .iter()
+        .position(|level| level.id == id)
+        .unwrap_or_else(|| panic!("no level {id}"))
+}
+
+#[test]
+fn level_5_jumps_farther_than_its_pit_and_the_ordinary_jump_does_not() {
+    use crate::player::Physics;
+    let campaign = Campaign::load();
+    let star = &campaign.levels[level_index("05-the-unfitting-star")];
+    let grid = LevelGrid::parse(&star.data.map).unwrap();
+    // The pit: the longest run of empty cells in the bottom row.
+    let bottom = &grid.cells[grid.height - 1];
+    let (mut pit, mut run) = (0, 0);
+    for cell in bottom {
+        run = if *cell == Cell::Empty { run + 1 } else { 0 };
+        pit = pit.max(run);
+    }
+    // A jump must carry the player's box from one edge to the other.
+    let needed = pit as f32 * crate::TILE - Player::HALF_SIZE.x * 2.0;
+    let ordinary = Physics::default().jump_distance();
+    let anomaly = Physics::for_rules(&star.data.rules).jump_distance();
+    assert!(
+        ordinary < needed,
+        "the ordinary jump ({ordinary}) must fall short of {needed}"
+    );
+    // A comfortable margin for a phone: about a fifth of a second of running.
+    assert!(
+        anomaly > needed + 40.0,
+        "level 5's jump ({anomaly}) must clear {needed} with room to spare"
+    );
+}
+
+#[test]
+fn only_level_5_changes_the_jump() {
+    for level in Campaign::load().levels {
+        if level.id != "05-the-unfitting-star" {
+            assert_eq!(
+                level.data.rules.jump, 1.0,
+                "level {} changes the jump; list it here if that is intended",
+                level.id
+            );
+        }
+    }
+}
+
+#[test]
+fn the_noise_catches_a_player_who_waits_and_restarts_the_level() {
+    let mut app = game(level_index("07-signal-and-noise"));
+    let start = player_position(&mut app);
+    let pressure = |app: &App| app.world().resource::<crate::hazards::Pressure>().0;
+    // Stand still on the ground: the noise reaches it after six seconds.
+    run(&mut app, 60 * 5);
+    assert!(pressure(&app) > 4.9, "no respawn yet");
+    run(&mut app, 60 * 2);
+    assert!(pressure(&app) < 2.0, "caught and restarted");
+    assert_eq!(player_position(&mut app).x, start.x);
+}
+
+#[test]
+fn the_countdown_sends_the_player_back_when_it_runs_out() {
+    let mut app = game(level_index("11-the-unassigned-seat"));
+    run(&mut app, 60 * 14);
+    let lives = lives_left(&app);
+    run(&mut app, 60 * 2);
+    assert_eq!(
+        lives_left(&app),
+        lives.map(|l| l - 1),
+        "running out of time costs a life"
+    );
+}
+
+fn sort_data(app: &App) -> crate::sort::SortData {
+    let campaign = app.world().resource::<Campaign>();
+    let level = &campaign.levels[app.world().resource::<Progress>().level];
+    match &level.data.mode {
+        crate::level::Mode::Sort(data) => data.clone(),
+        _ => panic!("not a sorting level"),
+    }
+}
+
+const DIGITS: [KeyCode; 4] = [
+    KeyCode::Digit1,
+    KeyCode::Digit2,
+    KeyCode::Digit3,
+    KeyCode::Digit4,
+];
+
+#[test]
+fn the_campaign_square_is_won_by_sorting_every_message() {
+    let id = "c2-the-campaign-square";
+    let mut app = game(level_index(id));
+    assert_eq!(state(&app), AppState::Minigame);
+    let data = sort_data(&app);
+    for item in &data.items {
+        if item.full.is_some() {
+            tap(&mut app, KeyCode::ShiftLeft);
+            assert!(app.world().resource::<crate::sort::SortRound>().full);
+        }
+        tap(&mut app, DIGITS[item.bin]);
+        tap(&mut app, KeyCode::Enter);
+    }
+    run(&mut app, 1);
+    assert_eq!(state(&app), AppState::Card);
+    assert!(app.world().resource::<Progress>().completed.contains(id));
+    let summary = &app.world().resource::<crate::minigame::RoundSummary>().0;
+    assert!(
+        summary[0].ends_with(&format!("{0} / {0}", data.items.len())),
+        "{summary:?}"
+    );
+}
+
+#[test]
+fn too_many_wrong_groups_lose_the_round_without_leaving_it() {
+    let mut app = game(level_index("c2-the-campaign-square"));
+    let data = sort_data(&app);
+    for item in data.items.iter().take(data.mistakes as usize + 1) {
+        tap(&mut app, DIGITS[(item.bin + 1) % data.bins.len()]);
+        tap(&mut app, KeyCode::Enter);
+    }
+    assert!(app.world().resource::<crate::sort::SortRound>().lost);
+    assert_eq!(state(&app), AppState::Minigame);
+    app.world_mut().write_message(crate::minigame::RetryRound);
+    run(&mut app, 1);
+    assert_eq!(
+        *app.world().resource::<crate::sort::SortRound>(),
+        crate::sort::SortRound::default(),
+        "retry starts the round over"
+    );
+}
+
+#[test]
+fn voting_records_how_many_voices_were_heard_not_a_right_answer() {
+    let id = "c3-ready-to-vote";
+    let mut app = game(level_index(id));
+    tap(&mut app, KeyCode::Digit1);
+    tap(&mut app, KeyCode::ShiftLeft);
+    tap(&mut app, KeyCode::KeyV);
+    tap(&mut app, KeyCode::Digit2);
+    tap(&mut app, KeyCode::Enter);
+    run(&mut app, 1);
+    assert_eq!(state(&app), AppState::Card);
+    assert!(app.world().resource::<Progress>().completed.contains(id));
+    let summary = &app.world().resource::<crate::minigame::RoundSummary>().0;
+    assert!(summary[1].ends_with("2 / 4"), "{summary:?}");
+}
+
+#[test]
+fn the_word_search_builds_its_grid_in_the_current_language() {
+    let mut app = game(level_index("c1-map-and-territory"));
+    let round = app.world().resource::<crate::words::WordsRound>().clone();
+    let grid = round.grid.expect("a grid");
+    assert!(
+        grid.words.contains(&"TERRENO".to_string()),
+        "{:?}",
+        grid.words
+    );
+    assert_eq!(round.found, vec![false; 6]);
+    run(&mut app, 5);
+    assert_eq!(state(&app), AppState::Minigame);
+}
+
+#[test]
+fn challenges_are_named_without_renumbering_the_levels() {
+    let mut app = game(level_index("05-the-unfitting-star"));
+    run(&mut app, 1);
+    let current = app
+        .world_mut()
+        .run_system_once(|current: crate::campaign::Current| current.number(Language::En))
+        .unwrap();
+    assert_eq!(current, "5");
+    let mut app = game(level_index("c1-map-and-territory"));
+    let current = app
+        .world_mut()
+        .run_system_once(|current: crate::campaign::Current| current.number(Language::Es))
+        .unwrap();
+    assert_eq!(current, "Reto");
 }

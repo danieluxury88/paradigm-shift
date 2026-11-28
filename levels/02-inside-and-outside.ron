@@ -8,9 +8,9 @@
         es: "Dentro y fuera",
     ),
     hint: (
-        en: "No single view crosses the pit. Jump, then SHIFT while in the air.",
-        de: "Keine Sichtweise allein überquert die Grube. Spring und drück SHIFT in der Luft.",
-        es: "Ninguna mirada sola cruza el foso. Salta y pulsa SHIFT en el aire.",
+        en: "Each view has its own stairway, and either one crosses the pit. SHIFT to see the other.",
+        de: "Jede Sichtweise hat ihre eigene Treppe, und jede führt über die Grube. SHIFT zeigt dir die andere.",
+        es: "Cada mirada tiene su propia escalera y cualquiera cruza el foso. Con SHIFT ves la otra.",
     ),
     lenses: (
         (

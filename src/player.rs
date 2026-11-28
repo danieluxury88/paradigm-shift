@@ -7,14 +7,54 @@
 use bevy::prelude::*;
 
 use crate::AppState;
+use crate::campaign::Current;
 use crate::controls::{PlatformActions, PlatformInputSet};
 use crate::lens::{ActiveLens, Lens};
-use crate::level::{Cell, LevelGrid};
+use crate::level::{Cell, LevelGrid, Rules};
 
 const RUN_SPEED: f32 = 220.0;
 const JUMP_SPEED: f32 = 520.0;
 const GRAVITY: f32 = 1400.0;
 const MAX_FALL_SPEED: f32 = 900.0;
+
+/// The movement physics of the level being played: the ordinary values,
+/// changed by the level's `rules` (see `level::Rules`). A resource set when
+/// a level starts, so `move_player` and the solver use the same numbers and
+/// a level that changes its jump never retunes the others.
+#[derive(Resource, Debug, Clone, Copy, PartialEq)]
+pub struct Physics {
+    pub run_speed: f32,
+    pub jump_speed: f32,
+    pub gravity: f32,
+    pub max_fall_speed: f32,
+}
+
+impl Default for Physics {
+    fn default() -> Self {
+        Physics {
+            run_speed: RUN_SPEED,
+            jump_speed: JUMP_SPEED,
+            gravity: GRAVITY,
+            max_fall_speed: MAX_FALL_SPEED,
+        }
+    }
+}
+
+impl Physics {
+    pub fn for_rules(rules: &Rules) -> Physics {
+        Physics {
+            jump_speed: JUMP_SPEED * rules.jump,
+            ..default()
+        }
+    }
+
+    /// Horizontal distance of a jump from flat ground back to the same
+    /// height, in world units: what a level designer compares gaps with.
+    #[cfg(test)]
+    pub fn jump_distance(&self) -> f32 {
+        self.run_speed * 2.0 * self.jump_speed / self.gravity
+    }
+}
 
 #[derive(Component, Default, Clone, Reflect)]
 #[reflect(Component)]
@@ -38,6 +78,11 @@ pub struct MoveInput {
 #[derive(Message)]
 pub struct Respawned;
 
+/// Asks for the player to be put back at the start, like a fall: sent by a
+/// level's hazards (a rising tide, a time limit running out).
+#[derive(Message)]
+pub struct SendBack;
+
 /// Sent when the player leaves the ground with a jump.
 #[derive(Message)]
 pub struct Jumped;
@@ -57,12 +102,14 @@ pub struct PlayerPlugin;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<Respawned>()
+            .add_message::<SendBack>()
             .add_message::<LevelCompleted>()
             .add_message::<Jumped>()
             .init_resource::<PlatformActions>()
+            .init_resource::<Physics>()
             .add_systems(
                 OnEnter(AppState::Playing),
-                spawn_player.after(crate::level::spawn_level),
+                (set_physics, spawn_player.after(crate::level::spawn_level)),
             )
             .add_systems(
                 Update,
@@ -77,6 +124,11 @@ impl Plugin for PlayerPlugin {
     }
 }
 
+/// Reads the level's rules into the `Physics` resource.
+fn set_physics(current: Current, mut physics: ResMut<Physics>) {
+    *physics = Physics::for_rules(&current.level().data.rules);
+}
+
 fn spawn_player(mut commands: Commands, grid: Res<LevelGrid>) {
     let start = grid.find(Cell::Start).expect("validated at startup");
     commands.spawn((
@@ -87,12 +139,14 @@ fn spawn_player(mut commands: Commands, grid: Res<LevelGrid>) {
     ));
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn move_player(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
     actions: Res<PlatformActions>,
     grid: Res<LevelGrid>,
     lens: Res<ActiveLens>,
+    physics: Res<Physics>,
     mut query: Query<(&mut Player, &mut Transform)>,
     mut jumped: MessageWriter<Jumped>,
 ) {
@@ -120,6 +174,7 @@ pub fn move_player(
         input,
         &grid,
         lens.0,
+        &physics,
         time.delta_secs(),
     );
     transform.translation = position.extend(transform.translation.z);
@@ -133,16 +188,17 @@ pub fn step(
     input: MoveInput,
     grid: &LevelGrid,
     lens: Lens,
+    physics: &Physics,
     delta: f32,
 ) {
     // Cap the time step so a slow frame cannot make the player skip through a tile.
     let dt = delta.min(1.0 / 30.0);
 
-    player.velocity.x = RUN_SPEED * f32::from(input.direction);
+    player.velocity.x = physics.run_speed * f32::from(input.direction);
     if input.jump && player.on_ground {
-        player.velocity.y = JUMP_SPEED;
+        player.velocity.y = physics.jump_speed;
     }
-    player.velocity.y = (player.velocity.y - GRAVITY * dt).max(-MAX_FALL_SPEED);
+    player.velocity.y = (player.velocity.y - physics.gravity * dt).max(-physics.max_fall_speed);
 
     // Horizontal pass.
     let horizontal_direction = player.velocity.x;
@@ -211,9 +267,11 @@ pub fn touches_goal(grid: &LevelGrid, position: Vec2) -> bool {
         .any(|&(_, _, cell)| cell == Cell::Goal)
 }
 
-/// Falling into the void, or pressing R, puts the player back at the start.
+/// Falling into the void, pressing R or a hazard's `SendBack` puts the
+/// player back at the start.
 pub fn respawn_if_fallen(
     keys: Res<ButtonInput<KeyCode>>,
+    mut send_back: MessageReader<SendBack>,
     grid: Res<LevelGrid>,
     mut query: Query<(&mut Player, &mut Transform)>,
     mut respawned: MessageWriter<Respawned>,
@@ -222,7 +280,8 @@ pub fn respawn_if_fallen(
         return;
     };
     let fell = transform.translation.y < grid.bottom() - crate::TILE * 2.0;
-    if fell || keys.just_pressed(KeyCode::KeyR) {
+    let sent_back = send_back.read().count() > 0;
+    if fell || sent_back || keys.just_pressed(KeyCode::KeyR) {
         let start = grid.find(Cell::Start).expect("validated at startup");
         transform.translation = start.extend(transform.translation.z);
         player.velocity = Vec2::ZERO;

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.0-preview.3 - 2026-11-28
+
+Gameplay:
+
+- Added three challenge modes between the platform levels: a word search after level 3 (Map and territory), a sorting round of fictional campaign messages after level 9 (The campaign square, where SHIFT reveals the full quote) and a vote after level 12 (Ready to vote?). Challenges are named "Challenge" instead of numbered, so the platform levels keep their numbers.
+- Levels can change their own rules: level 5 jumps about 40% farther across a new six-tile pit, with two lens gates after it; level 7's noise rises from the bottom; level 11 has a 15-second countdown. The ordinary jump is unchanged everywhere else.
+- Level 12 now needs both SHIFT and the Steelman; the Steelman has an on-screen STEEL button.
+- Level 2's hint now says that either view's stairway crosses the pit and SHIFT shows the other one (English, German, Spanish).
+- Level 5 shows a twinkling star, the first presentation-only level effect.
+- The concept card has continue, journal and share buttons; the last card says more worlds are coming. Sharing copies a short text and opens the phone's share sheet where the browser offers it; it never includes the player's name or city.
+- Every screen works by touch: title (start, continue, new game, language), journal, the name and city questions (the browser's text box opens the phone keyboard) and the challenges. On-screen controls are easier to see, and the level hint no longer overlaps them.
+- Spanish is the default language; a first visit uses English or German when the browser asks for them.
+- Reviewed every `{name}` / `{city}` text with both a typed answer and the neutral fallback: three German sentences were rewritten so the fallback ("die reisende Person", "deiner Stadt") stays grammatical and no sentence assumes the player's gender.
+
+Development:
+
+- The solver models each level's rules, the time-based hazards and the Steelman, and the tests prove that level 12 cannot be finished without the Steelman. Level 2 is the only level intentionally solvable without SHIFT.
+- `make web` builds into its own folders, removes absolute local paths from the WebAssembly and checks that none is left.
+- New documents: [Submission](docs/submission.md); architecture, design, README and learning guide updated.
+
+Validation: `make check` passes (62 tests). The web preview was checked in headless Chromium with software WebGL, on a 1280 × 720 desktop viewport and a 390 × 844 phone viewport at device pixel ratio 1 (levels 2, 5 and 12 and the three challenges). The word search was played with a mouse drag, two mouse clicks and two touch taps; the sorting and voting challenges were played through to the concept card. Emulated high-density screens gave inconsistent canvas sizes in that browser, so touch on a real phone (device pixel ratio 2–3) is still unverified. The German and Spanish texts have not been reviewed by native speakers.
+
 ## 0.2.0-preview.2 - 2026-11-28
 
 - Added a large touch and mouse retry button to the out-of-lives screen; keyboard retry remains available with Enter.

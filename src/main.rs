@@ -8,24 +8,32 @@ mod camera;
 mod campaign;
 mod card;
 mod controls;
+mod effects;
 mod gadgets;
+mod hazards;
 mod hud;
 mod i18n;
 mod journal;
 mod lens;
 mod level;
 mod lives;
+mod minigame;
 mod player;
 mod prompt;
 mod save;
+mod share;
 #[cfg(test)]
 mod sim_tests;
 #[cfg(test)]
 mod solver;
+mod sort;
 mod straw;
 mod synth;
 mod timer;
 mod title;
+mod ui_kit;
+mod vote;
+mod words;
 
 use bevy::prelude::*;
 
@@ -46,6 +54,9 @@ pub enum AppState {
     Prompt,
     /// The concepts collected so far, opened from the card or the title.
     Journal,
+    /// A level played in another mode than platforming: sorting, voting,
+    /// word search (`mode:` in the level file).
+    Minigame,
 }
 
 fn main() {
@@ -66,19 +77,34 @@ fn main() {
     .add_plugins((
         // First: it replaces the default font that the other plugins' texts use.
         i18n::I18nPlugin,
+        ui_kit::UiKitPlugin,
         camera::CameraPlugin,
         campaign::CampaignPlugin,
         // After the campaign and the language: the save restores both.
         save::SavePlugin,
         title::TitlePlugin,
         level::LevelPlugin,
+        // Presentation only: decorations a level lists under `effects:`.
+        effects::EffectsPlugin,
         controls::ControlsPlugin,
         lens::LensPlugin,
+    ))
+    // The platform mode: the player, its mechanics and its screens.
+    .add_plugins((
         player::PlayerPlugin,
         straw::StrawPlugin,
+        // Time-based rules: a rising tide, a countdown.
+        hazards::HazardsPlugin,
         hud::HudPlugin,
         card::CardPlugin,
         prompt::PromptPlugin,
+    ))
+    // The minigame modes: levels played another way than platforming.
+    .add_plugins((
+        minigame::MinigamePlugin,
+        sort::SortPlugin,
+        vote::VotePlugin,
+        words::WordsPlugin,
     ))
     // Features the campaign unlocks level by level (`unlocks:` in
     // levels/worlds.ron); each fills its own HUD or card slot.
@@ -88,6 +114,7 @@ fn main() {
         lives::LivesPlugin,
         timer::TimerPlugin,
         gadgets::GadgetsPlugin,
+        share::SharePlugin,
     ));
 
     #[cfg(feature = "brp")]

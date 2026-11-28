@@ -1,4 +1,9 @@
 // World 3 finale: the traveler balances shared rules with the needs of a person nearby.
+// It needs both SHIFT and the Steelman: the stairs alternate lenses, and the
+// last crossing is a floor that exists only for the nearby need, under a wall
+// of that same view six tiles wide (too wide to pass with a mid-air SHIFT).
+// Reinforced from the plateau's edge, the floor holds in the shared rule too,
+// where the wall is not there.
 (
     title: (
         en: "The nearby need",
@@ -6,9 +11,9 @@
         es: "La necesidad cercana",
     ),
     hint: (
-        en: "The same rule reaches everyone. Its effects do not. Enter both perspectives before crossing.",
-        de: "Dieselbe Regel gilt für alle, doch ihre Folgen sind verschieden. Wechsle vor dem Übergang in beide Perspektiven.",
-        es: "La misma regla se aplica a todos, pero sus efectos no son iguales. Entra en ambas perspectivas antes de cruzar.",
+        en: "The rule alone does not hold everyone up. At the edge, make the nearby need solid with STEEL (E), then cross under the rule.",
+        de: "Die Regel allein trägt nicht alle. Mach am Rand das konkrete Bedürfnis mit STAHL (E) fest und geh dann mit der Regel hinüber.",
+        es: "La regla sola no sostiene a todos. En el borde, vuelve sólida la necesidad cercana con ACERO (E) y cruza con la regla.",
     ),
     lenses: (
         (
@@ -23,18 +28,18 @@
         ),
     ),
     map: [
-        "......................#.......",
-        "......................#.......",
-        "......................#.......",
-        "...............BBBBBBB#.......",
-        "......................#.......",
-        "...........BB.........#.......",
+        "..................BBBBBB......",
+        "..................BBBBBB......",
+        "..................BBBBBB......",
+        "..................BBBBBB......",
+        "..................BBBBBB....G.",
+        "............###BBBBBBBBBBBB###",
         "..............................",
-        "........BB.................G..",
-        "...................AAA########",
-        ".....BB.........AA....#.......",
-        ".P....................#.......",
-        "##################....########",
+        "..........AA..................",
+        "..............................",
+        ".......BB.....................",
+        ".P............................",
+        "##########....................",
     ],
     card: (
         term: (
@@ -59,7 +64,7 @@
         ),
         practice: (
             en: "Ask both what rule should apply and who will need help living under it. Who near you in {city} might that be?",
-            de: "Frag sowohl, welche Regel gelten soll, als auch, wer Unterstützung braucht, um mit ihr zu leben. Wer könnte das in {city} in deiner Nähe sein?",
+            de: "Frag sowohl, welche Regel gelten soll, als auch, wer Unterstützung braucht, um mit ihr zu leben. Wer könnte das in deiner Nähe sein, in {city}?",
             es: "Pregunta tanto qué regla debería aplicarse como quién necesitará apoyo para vivir con ella. ¿Quién podría ser en {city}, cerca de ti?",
         ),
     ),

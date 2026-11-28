@@ -25,11 +25,19 @@ pub enum Slot {
     Traveler,
     Lives,
     Timer,
+    /// A level's countdown (`rules: (time_limit: ...)`).
+    Pressure,
     Gadgets,
 }
 
 impl Slot {
-    const ALL: [Slot; 4] = [Slot::Traveler, Slot::Lives, Slot::Timer, Slot::Gadgets];
+    const ALL: [Slot; 5] = [
+        Slot::Traveler,
+        Slot::Lives,
+        Slot::Timer,
+        Slot::Pressure,
+        Slot::Gadgets,
+    ];
 }
 
 /// Marks the UI node of a slot. Widgets spawn as its children.
@@ -113,7 +121,7 @@ fn spawn_hud(mut commands: Commands, current: Current, language: Res<Language>, 
                             (
                                 Text::new(format!(
                                     "{} · {}",
-                                    current.number(),
+                                    current.number(lang),
                                     current.text(&level.title, lang)
                                 )),
                                 TextFont {
@@ -122,6 +130,16 @@ fn spawn_hud(mut commands: Commands, current: Current, language: Res<Language>, 
                                 },
                             ),
                             (Text::new(""), size(19.0), LensLabel),
+                            (
+                                Text::new(current.text(&level.hint, lang)),
+                                size(16.0),
+                                TextColor(Color::srgb(0.75, 0.75, 0.72)),
+                                Node {
+                                    max_width: Val::Px(620.0),
+                                    margin: UiRect::top(Val::Px(4.0)),
+                                    ..default()
+                                },
+                            ),
                         ]
                     ),
                     (
@@ -145,28 +163,22 @@ fn spawn_hud(mut commands: Commands, current: Current, language: Res<Language>, 
                 ],
             ),
             (
+                // The keys line sits at the bottom, centred between the
+                // on-screen controls; the hint is under the title.
                 Node {
-                    justify_content: JustifyContent::SpaceBetween,
-                    column_gap: Val::Px(24.0),
+                    justify_content: JustifyContent::Center,
                     ..default()
                 },
-                children![
-                    (
-                        Text::new(current.text(&level.hint, lang)),
-                        size(17.0),
-                        TextColor(Color::srgb(0.75, 0.75, 0.72))
-                    ),
-                    (
-                        Text::new(format!(
-                            "[L] {} · {}   [M] {}",
-                            ui(lang, Ui::LanguageKey),
-                            lang.code(),
-                            ui(lang, Ui::Sound)
-                        )),
-                        size(15.0),
-                        TextColor(Color::srgb(0.55, 0.57, 0.55)),
-                    ),
-                ]
+                children![(
+                    Text::new(format!(
+                        "[L] {} · {}   [M] {}",
+                        ui(lang, Ui::LanguageKey),
+                        lang.code(),
+                        ui(lang, Ui::Sound)
+                    )),
+                    size(15.0),
+                    TextColor(Color::srgb(0.55, 0.57, 0.55)),
+                ),]
             ),
         ],
     ));

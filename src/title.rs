@@ -4,20 +4,26 @@
 //! may play.
 
 use bevy::prelude::*;
-use bevy::ui::Pressed;
 use bevy::window::PrimaryWindow;
-use bevy_ui_widgets::{Activate, ActivateOnPress, Button};
+use bevy_ui_widgets::Activate;
 
 use crate::AppState;
 use crate::campaign::{Campaign, Current, Progress};
 use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::save::SaveFound;
+use crate::ui_kit::{big_button, button_row, quiet_button};
 
 #[derive(Component)]
 struct TitleRoot;
 
 #[derive(Component)]
 struct StartGameButton;
+
+#[derive(Component)]
+struct NewGameButton;
+
+#[derive(Component)]
+struct LanguageButton;
 
 pub struct TitlePlugin;
 
@@ -26,16 +32,11 @@ impl Plugin for TitlePlugin {
         app.add_systems(OnEnter(AppState::Title), spawn_title)
             .add_systems(
                 Update,
-                (
-                    rebuild_on_language_change,
-                    rebuild_on_window_resize,
-                    choose,
-                    paint_start_button,
-                )
+                (rebuild_on_language_change, rebuild_on_window_resize, choose)
                     .chain()
                     .run_if(in_state(AppState::Title)),
             )
-            .add_observer(activate_start_button);
+            .add_observer(activate_title_buttons);
     }
 }
 
@@ -71,10 +72,9 @@ fn spawn_title_with_width(
     let size = crate::hud::text_size;
     let start = if can_continue(*found, &current.progress) {
         format!(
-            "ENTER: {} · {} {} · {}\nBACKSPACE: {}",
+            "ENTER: {} · {} · {}\nBACKSPACE: {}",
             ui(lang, Ui::Continue),
-            ui(lang, Ui::Level),
-            current.number(),
+            current.label(lang),
             current.text(&current.level().data.title, lang),
             ui(lang, Ui::NewGame),
         )
@@ -138,29 +138,22 @@ fn spawn_title_with_width(
                 TextLayout::justify(Justify::Center),
                 TextColor(Color::srgb(0.88, 0.89, 0.86)),
             ),
-            (
-                Button,
-                ActivateOnPress,
-                StartGameButton,
-                Node {
-                    width: Val::Px((window_width * 0.72).clamp(220.0, 260.0)),
-                    min_height: Val::Px(60.0),
-                    padding: UiRect::horizontal(Val::Px(24.0)),
-                    justify_content: JustifyContent::Center,
-                    align_items: AlignItems::Center,
-                    border_radius: BorderRadius::all(Val::Px(14.0)),
-                    ..default()
-                },
-                BackgroundColor(Color::srgb(0.16, 0.48, 0.52)),
-                children![(
-                    Text::new(button_label),
-                    TextFont {
-                        font: fonts.bold.clone().into(),
-                        ..size(if compact { 20.0 } else { 22.0 })
-                    },
-                    TextColor(Color::srgb(0.98, 0.98, 0.95)),
-                )],
-            ),
+            (button_row(), {
+                let continuing = can_continue(*found, &current.progress);
+                Children::spawn((
+                    Spawn(big_button(button_label, &fonts, StartGameButton)),
+                    SpawnIter(
+                        continuing
+                            .then(|| quiet_button(ui(lang, Ui::NewGame), &fonts, NewGameButton))
+                            .into_iter(),
+                    ),
+                    Spawn(quiet_button(
+                        format!("{} · {}", ui(lang, Ui::LanguageKey), lang.code()),
+                        &fonts,
+                        LanguageButton,
+                    )),
+                ))
+            }),
             (
                 Text::new(start),
                 Node {
@@ -185,25 +178,25 @@ fn spawn_title_with_width(
     ));
 }
 
-fn activate_start_button(
+#[allow(clippy::too_many_arguments)]
+fn activate_title_buttons(
     activate: On<Activate>,
-    buttons: Query<(), With<StartGameButton>>,
+    start: Query<(), With<StartGameButton>>,
+    new_game: Query<(), With<NewGameButton>>,
+    language_button: Query<(), With<LanguageButton>>,
     campaign: Res<Campaign>,
-    progress: ResMut<Progress>,
+    mut progress: ResMut<Progress>,
+    mut language: ResMut<Language>,
     mut next: ResMut<NextState<AppState>>,
 ) {
-    if buttons.get(activate.entity).is_ok() {
+    let entity = activate.entity;
+    if start.get(entity).is_ok() {
         next.set(progress.level_entry(&campaign));
-    }
-}
-
-fn paint_start_button(mut buttons: Query<(&StartGameButton, Has<Pressed>, &mut BackgroundColor)>) {
-    for (_, pressed, mut background) in &mut buttons {
-        background.0 = if pressed {
-            Color::srgb(0.20, 0.58, 0.62)
-        } else {
-            Color::srgb(0.16, 0.48, 0.52)
-        };
+    } else if new_game.get(entity).is_ok() {
+        *progress = Progress::default();
+        next.set(progress.level_entry(&campaign));
+    } else if language_button.get(entity).is_ok() {
+        *language = language.next();
     }
 }
 

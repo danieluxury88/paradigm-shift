@@ -21,39 +21,156 @@ pub struct ConceptCard {
     pub practice: Tr,
 }
 
+/// Per-level changes to the platform rules: the modifiers layer. Every field
+/// has a default, so a level only writes what it changes, e.g.
+/// `rules: (jump: 1.4)`. Gameplay and the solver read the same values.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(default)]
+pub struct Rules {
+    /// Multiplies the jump speed: 1.0 is the ordinary jump, 1.4 jumps
+    /// higher and about 40% farther.
+    pub jump: f32,
+    /// A hazard that rises from the bottom of the map; touching it is a fall.
+    pub rising: Option<Rising>,
+    /// Seconds to reach the goal; when they run out the player starts over,
+    /// as after a fall.
+    pub time_limit: Option<f32>,
+}
+
+impl Default for Rules {
+    fn default() -> Self {
+        Rules {
+            jump: 1.0,
+            rising: None,
+            time_limit: None,
+        }
+    }
+}
+
+/// How a rising hazard moves: still for `delay` seconds after the player
+/// (re)starts, then up at `speed` tiles per second from the map's bottom.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct Rising {
+    pub delay: f32,
+    pub speed: f32,
+}
+
+impl Rising {
+    /// World y of the hazard's top after `elapsed` seconds.
+    pub fn top(&self, grid: &LevelGrid, elapsed: f32) -> f32 {
+        grid.bottom() + (elapsed - self.delay).max(0.0) * self.speed * TILE
+    }
+
+    /// Whether a player at `position` is caught: their feet are under the
+    /// hazard's top. The game and the solver both decide with this.
+    pub fn catches(&self, grid: &LevelGrid, elapsed: f32, position: Vec2) -> bool {
+        position.y - crate::player::Player::HALF_SIZE.y < self.top(grid, elapsed)
+    }
+}
+
+/// How a level is played. Platform levels use `map` and `lenses`; every
+/// other mode carries its own content and runs in `AppState::Minigame`.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub enum Mode {
+    #[default]
+    Platform,
+    /// Classify statements into groups (see `sort.rs`).
+    Sort(crate::sort::SortData),
+    /// Hear several voices, then cast a vote (see `vote.rs`).
+    Vote(crate::vote::VoteData),
+    /// Find words in a grid of letters (see `words.rs`).
+    Words(crate::words::WordsData),
+}
+
+impl Mode {
+    pub fn is_platform(&self) -> bool {
+        matches!(self, Mode::Platform)
+    }
+
+    /// Every translatable text of the mode's content.
+    #[cfg(test)]
+    pub fn texts(&self) -> Vec<&Tr> {
+        match self {
+            Mode::Platform => Vec::new(),
+            Mode::Sort(data) => data.texts(),
+            Mode::Vote(data) => data.texts(),
+            Mode::Words(data) => data.texts(),
+        }
+    }
+
+    /// Checks the content; errors explain what is wrong.
+    pub fn validate(&self) -> Result<(), String> {
+        match self {
+            Mode::Platform => Ok(()),
+            Mode::Sort(data) => data.validate(),
+            Mode::Vote(data) => data.validate(),
+            Mode::Words(data) => data.validate(),
+        }
+    }
+}
+
 /// One level exactly as written in its `.ron` file.
 #[derive(Debug, Clone, Deserialize)]
 pub struct LevelData {
     pub title: Tr,
     pub hint: Tr,
-    pub lenses: (Tr, Tr),
+    /// How the level is played; a platform level when left out.
+    #[serde(default)]
+    pub mode: Mode,
+    /// The two perspectives. Platform levels need them; a minigame may use
+    /// them for its own two views (the sorting mode's SHIFT).
+    #[serde(default)]
+    pub lenses: Option<(Tr, Tr)>,
+    #[serde(default)]
     pub map: Vec<String>,
+    /// Changes to the platform rules for this level only.
+    #[serde(default)]
+    pub rules: Rules,
+    /// Presentation-only decorations (see `effects.rs`); never collide.
+    #[serde(default)]
+    pub effects: Vec<crate::effects::VisualEffect>,
     pub card: ConceptCard,
 }
 
 impl LevelData {
     pub fn lens_name(&self, lens: Lens, language: Language) -> &str {
-        match lens {
-            Lens::First => self.lenses.0.get(language),
-            Lens::Second => self.lenses.1.get(language),
+        match (&self.lenses, lens) {
+            (Some(lenses), Lens::First) => lenses.0.get(language),
+            (Some(lenses), Lens::Second) => lenses.1.get(language),
+            (None, _) => "",
         }
+    }
+
+    /// Checks what the level's mode needs: a valid map and two lenses for a
+    /// platform level, valid content for a minigame.
+    pub fn validate(&self) -> Result<(), String> {
+        if self.mode.is_platform() {
+            if self.lenses.is_none() {
+                return Err("a platform level needs `lenses`".into());
+            }
+            LevelGrid::parse(&self.map)?;
+        }
+        self.mode.validate()
     }
 
     /// Every translatable text of the level, for the completeness test.
     #[cfg(test)]
-    pub fn texts(&self) -> [&Tr; 9] {
+    pub fn texts(&self) -> Vec<&Tr> {
         let c = &self.card;
-        [
+        let mut texts = vec![
             &self.title,
             &self.hint,
-            &self.lenses.0,
-            &self.lenses.1,
             &c.term,
             &c.origin,
             &c.definition,
             &c.example,
             &c.practice,
-        ]
+        ];
+        if let Some(lenses) = &self.lenses {
+            texts.extend([&lenses.0, &lenses.1]);
+        }
+        texts.extend(self.mode.texts());
+        texts
     }
 }
 
@@ -228,6 +345,9 @@ impl Plugin for LevelPlugin {
 }
 
 pub fn spawn_level(mut commands: Commands, current: Current, mut grid: ResMut<LevelGrid>) {
+    if !current.level().data.mode.is_platform() {
+        return;
+    }
     // Already validated when the campaign loaded, so this cannot fail here.
     *grid = LevelGrid::parse(&current.level().data.map).expect("validated at startup");
 

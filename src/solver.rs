@@ -5,26 +5,51 @@
 //!
 //! Straw is treated as empty ground: it collapses a quarter of a second after
 //! the player lands on it, so a route must never depend on it.
+//!
+//! The search also models what the level's `rules` add: its physics, a
+//! rising hazard and a time limit (states caught by the hazard or past the
+//! limit are dropped), and optionally the Steelman's one charge.
 
 use std::collections::{BinaryHeap, HashSet};
 
 use bevy::prelude::*;
 
+use crate::gadgets::steelman_target;
 use crate::lens::{Lens, try_shift};
-use crate::level::{Cell, LevelGrid};
-use crate::player::{MoveInput, Player, step, touches_goal};
+use crate::level::{Cell, LevelGrid, Rules};
+use crate::player::{MoveInput, Physics, Player, step, touches_goal};
 
 /// Frames each search action is held for. Shorter finds tighter routes but
 /// searches more states.
 pub const FRAMES_PER_ACTION: usize = 4;
 
-/// One search action, held for `FRAMES_PER_ACTION` frames. Jump and SHIFT
-/// act on the first of those frames only, like a key tap.
+/// One search action, held for `FRAMES_PER_ACTION` frames. Jump, SHIFT and
+/// the Steelman act on the first of those frames only, like a key tap.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Action {
     pub direction: i8,
     pub jump: bool,
     pub shift: bool,
+    pub steel: bool,
+}
+
+/// What the solver may use: proving that a level *needs* SHIFT or the
+/// Steelman means failing without it and succeeding with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Options {
+    pub shift: bool,
+    pub steel: bool,
+}
+
+/// A level as the game would play it: its map, the physics its rules give
+/// and the frame time the replay will use.
+#[derive(Clone)]
+pub struct Problem {
+    pub grid: LevelGrid,
+    pub physics: Physics,
+    /// For the time-based rules: the rising hazard and the time limit.
+    pub rules: Rules,
+    pub delta: f32,
 }
 
 /// The state the search explores: exactly what the game would have.
@@ -33,30 +58,90 @@ pub struct State {
     pub position: Vec2,
     pub player: Player,
     pub lens: Lens,
+    /// Which platform run the Steelman reinforced, as an index into the
+    /// search's precomputed runs. One charge per level, so at most one.
+    pub steel: Option<usize>,
+    /// Seconds since the player (re)started, for the time-based rules.
+    pub time: f32,
 }
 
 /// Coarse key for the visited set. Two states with the same key are treated
 /// as equivalent; the plan itself always uses exact positions.
-fn key(state: &State) -> (i32, i32, i32, bool, bool) {
+fn key(state: &State) -> (i32, i32, i32, bool, bool, Option<usize>) {
     (
         (state.position.x / 3.0).round() as i32,
         (state.position.y / 3.0).round() as i32,
         (state.player.velocity.y / 60.0).round() as i32,
         state.player.on_ground,
         state.lens == Lens::First,
+        state.steel,
     )
 }
 
-/// Applies one action. Returns `None` when the player fell out of the map.
+/// The level's grid, and one copy per platform run the Steelman could
+/// reinforce, so a state only stores which copy it is in.
+struct Grids {
+    plain: LevelGrid,
+    /// Each lens-only platform run (first cell, all cells) and the grid with
+    /// that run turned to steel.
+    steeled: Vec<((usize, usize), LevelGrid)>,
+}
+
+impl Grids {
+    fn new(grid: &LevelGrid, steel: bool) -> Grids {
+        let mut steeled = Vec::new();
+        if steel {
+            for row in 0..grid.height {
+                let mut col = 0;
+                while col < grid.width {
+                    let cell = grid.cells[row][col];
+                    if !matches!(cell, Cell::LensOnly(_)) {
+                        col += 1;
+                        continue;
+                    }
+                    let first = col;
+                    let mut copy = grid.clone();
+                    while col < grid.width && grid.cells[row][col] == cell {
+                        copy.cells[row][col] = Cell::Steel;
+                        col += 1;
+                    }
+                    steeled.push(((first, row), copy));
+                }
+            }
+        }
+        Grids {
+            plain: grid.clone(),
+            steeled,
+        }
+    }
+
+    fn get(&self, steel: Option<usize>) -> &LevelGrid {
+        steel.map_or(&self.plain, |index| &self.steeled[index].1)
+    }
+}
+
+/// Applies one action. Returns `None` when the player fell out of the map,
+/// or the action changes nothing (a Steelman with no target).
 /// Sets `reached` if the goal was touched on any of the frames.
 fn apply(
-    grid: &LevelGrid,
+    grids: &Grids,
+    problem: &Problem,
     state: &State,
     action: Action,
-    delta: f32,
     reached: &mut bool,
 ) -> Option<State> {
     let mut next = state.clone();
+    if action.steel {
+        if next.steel.is_some() {
+            return None;
+        }
+        // The same target the game would pick, mapped to its run.
+        let target = steelman_target(grids.get(None), next.position, next.lens);
+        let first = *target.first()?;
+        next.steel = grids.steeled.iter().position(|(start, _)| *start == first);
+        next.steel?;
+    }
+    let grid = grids.get(next.steel);
     for frame in 0..FRAMES_PER_ACTION {
         let first = frame == 0;
         if first && action.shift {
@@ -75,9 +160,19 @@ fn apply(
             input,
             grid,
             next.lens,
-            delta,
+            &problem.physics,
+            problem.delta,
         );
+        next.time += problem.delta;
         if next.position.y < grid.bottom() {
+            return None;
+        }
+        let rules = &problem.rules;
+        if rules
+            .rising
+            .is_some_and(|rising| rising.catches(grid, next.time, next.position))
+            || rules.time_limit.is_some_and(|limit| next.time > limit)
+        {
             return None;
         }
         if touches_goal(grid, next.position) {
@@ -118,41 +213,42 @@ impl Ord for Node {
     }
 }
 
-/// Finds a plan from `start` to the goal, or `None` if the search space is
-/// exhausted. `delta` is the frame time the replay will use.
-pub fn solve(grid: &LevelGrid, start: State, delta: f32) -> Option<Vec<Action>> {
-    search(grid, start, delta, true)
-}
-
-/// Like `solve`, but never pressing SHIFT: proves a level needs both lenses.
-pub fn solve_without_shift(grid: &LevelGrid, start: State, delta: f32) -> Option<Vec<Action>> {
-    search(grid, start, delta, false)
-}
-
-fn search(grid: &LevelGrid, start: State, delta: f32, allow_shift: bool) -> Option<Vec<Action>> {
+/// Finds a plan from `start` to the goal using what `options` allows, or
+/// `None` if the search space is exhausted.
+pub fn solve(problem: &Problem, start: State, options: Options) -> Option<Vec<Action>> {
     // A copy with straw removed: a route must not depend on straw.
-    let mut grid = grid.clone();
+    let mut grid = problem.grid.clone();
     for cell in grid.cells.iter_mut().flatten() {
         if *cell == Cell::Straw {
             *cell = Cell::Empty;
         }
     }
     let goal = grid.find(Cell::Goal).expect("validated at startup");
+    let grids = Grids::new(&grid, options.steel);
 
     let mut actions = Vec::new();
     for direction in [1, 0, -1] {
         for jump in [false, true] {
-            for shift in [false, allow_shift] {
+            for shift in [false, options.shift] {
                 let action = Action {
                     direction,
                     jump,
                     shift,
+                    steel: false,
                 };
                 if !actions.contains(&action) {
                     actions.push(action);
                 }
             }
         }
+    }
+    if options.steel {
+        actions.push(Action {
+            direction: 0,
+            jump: false,
+            shift: false,
+            steel: true,
+        });
     }
 
     // Visits are stored once; the heap holds indices into them.
@@ -170,7 +266,8 @@ fn search(grid: &LevelGrid, start: State, delta: f32, allow_shift: bool) -> Opti
         let depth = states[index].depth;
         for &action in &actions {
             let mut reached = false;
-            let Some(next) = apply(&grid, &states[index].state, action, delta, &mut reached) else {
+            let Some(next) = apply(&grids, problem, &states[index].state, action, &mut reached)
+            else {
                 continue;
             };
             if reached {
@@ -211,15 +308,34 @@ fn search(grid: &LevelGrid, start: State, delta: f32, allow_shift: bool) -> Opti
 mod tests {
     use super::*;
 
-    #[test]
-    fn solves_a_flat_walk() {
-        let grid = LevelGrid::parse(&["P...G".to_string(), "#####".to_string()]).unwrap();
-        let start = State {
+    const ALL: Options = Options {
+        shift: true,
+        steel: true,
+    };
+
+    fn problem(grid: LevelGrid) -> Problem {
+        Problem {
+            grid,
+            physics: Physics::default(),
+            rules: Rules::default(),
+            delta: 1.0 / 60.0,
+        }
+    }
+
+    fn start(grid: &LevelGrid) -> State {
+        State {
             position: grid.find(Cell::Start).unwrap(),
             player: Player::default(),
             lens: Lens::First,
-        };
-        let plan = solve(&grid, start, 1.0 / 60.0).expect("a plan");
+            steel: None,
+            time: 0.0,
+        }
+    }
+
+    #[test]
+    fn solves_a_flat_walk() {
+        let grid = LevelGrid::parse(&["P...G".to_string(), "#####".to_string()]).unwrap();
+        let plan = solve(&problem(grid.clone()), start(&grid), ALL).expect("a plan");
         assert!(plan.iter().all(|a| a.direction >= 0));
     }
 
@@ -230,11 +346,6 @@ mod tests {
         map.push("P.....#.G".to_string());
         map.push("#########".to_string());
         let grid = LevelGrid::parse(&map).unwrap();
-        let start = State {
-            position: grid.find(Cell::Start).unwrap(),
-            player: Player::default(),
-            lens: Lens::First,
-        };
-        assert!(solve(&grid, start, 1.0 / 60.0).is_none());
+        assert!(solve(&problem(grid.clone()), start(&grid), ALL).is_none());
     }
 }

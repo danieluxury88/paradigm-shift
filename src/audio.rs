@@ -68,7 +68,11 @@ pub struct AudioPlugin;
 impl Plugin for AudioPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, setup_bank)
-            .add_systems(Update, play_effects.run_if(in_state(AppState::Playing)))
+            .add_systems(
+                Update,
+                play_effects
+                    .run_if(in_state(AppState::Playing).or_else(in_state(AppState::Minigame))),
+            )
             .add_systems(
                 OnEnter(AppState::Playing),
                 start_world_music.run_if(unlocked(Feature::Music)),
@@ -95,11 +99,20 @@ struct SoundCues<'w, 's> {
     completed: MessageReader<'w, 's, LevelCompleted>,
     reinforced: MessageReader<'w, 's, Reinforced>,
     reinforce_failed: MessageReader<'w, 's, ReinforceFailed>,
+    feedback: MessageReader<'w, 's, crate::minigame::Feedback>,
 }
 
 impl SoundCues<'_, '_> {
     /// The effects due this frame.
     fn effects(&mut self) -> Vec<Effect> {
+        use crate::minigame::Feedback;
+        let (mut right, mut wrong) = (0, 0);
+        for feedback in self.feedback.read() {
+            match feedback {
+                Feedback::Right => right += 1,
+                Feedback::Wrong => wrong += 1,
+            }
+        }
         [
             (Effect::Jump, self.jumped.read().count()),
             (Effect::Shift, self.shifted.read().count()),
@@ -107,7 +120,8 @@ impl SoundCues<'_, '_> {
                 Effect::Blocked,
                 self.blocked.read().count() + self.reinforce_failed.read().count(),
             ),
-            (Effect::Reinforce, self.reinforced.read().count()),
+            (Effect::Reinforce, self.reinforced.read().count() + right),
+            (Effect::Blocked, wrong),
             (Effect::Fall, self.respawned.read().count()),
             (Effect::Goal, self.completed.read().count()),
         ]

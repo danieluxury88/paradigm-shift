@@ -1,5 +1,6 @@
 //! The concept card shown after a level: it names the idea the level made the
-//! player experience. ENTER continues to the next level; L changes language.
+//! player experience. The continue button or ENTER goes to the next level;
+//! L changes language.
 //! Like the HUD, the card has an empty `CardSlot` where features add a line
 //! (the level time, for example) from an `Added<CardSlot>` query.
 
@@ -8,9 +9,13 @@ use bevy::prelude::*;
 use crate::AppState;
 use crate::campaign::{Campaign, Current, Progress};
 use crate::i18n::{Fonts, Language, Ui, ui};
+use crate::ui_kit::{big_button, button_row};
 
 #[derive(Component)]
 struct CardRoot;
+
+#[derive(Component)]
+struct ContinueButton;
 
 /// Marks the node on the concept card where features add their lines.
 #[derive(Component)]
@@ -24,7 +29,8 @@ impl Plugin for CardPlugin {
             .add_systems(
                 Update,
                 (rebuild_on_language_change, continue_on_enter).run_if(in_state(AppState::Card)),
-            );
+            )
+            .add_observer(continue_on_button);
     }
 }
 
@@ -42,14 +48,10 @@ fn spawn_card(
         ..default()
     };
     let soft = TextColor(Color::srgb(0.72, 0.74, 0.70));
-    let next = ui(
-        lang,
-        if current.progress.is_last(&current.campaign) {
-            Ui::PlayAgain
-        } else {
-            Ui::NextLevel
-        },
-    );
+    let last = current.progress.is_last(&current.campaign);
+    let next = ui(lang, if last { Ui::PlayAgain } else { Ui::NextLevel });
+    // The end of the content so far says that more is coming.
+    let closing = if last { ui(lang, Ui::MoreWorlds) } else { "" };
 
     commands.spawn((
         CardRoot,
@@ -127,6 +129,18 @@ fn spawn_card(
                     },
                 ),
                 (
+                    Text::new(closing),
+                    size(17.0),
+                    TextColor(Color::srgb(0.95, 0.85, 0.30)),
+                ),
+                (
+                    // Features (the journal, sharing) add their own buttons
+                    // here, next to the main one.
+                    CardButtons,
+                    button_row(),
+                    children![big_button(next, &fonts, ContinueButton)],
+                ),
+                (
                     Text::new(format!(
                         "ENTER: {next}   ·   [L] {} · {}",
                         ui(lang, Ui::LanguageKey),
@@ -156,6 +170,11 @@ fn rebuild_on_language_change(
     spawn_card(commands, current, language, fonts);
 }
 
+/// Marks the row of buttons on the card; features add theirs as children
+/// from an `Added<CardButtons>` query.
+#[derive(Component)]
+pub struct CardButtons;
+
 fn continue_on_enter(
     keys: Res<ButtonInput<KeyCode>>,
     campaign: Res<Campaign>,
@@ -163,7 +182,24 @@ fn continue_on_enter(
     mut next: ResMut<NextState<AppState>>,
 ) {
     if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter]) {
-        progress.advance(&campaign);
-        next.set(progress.level_entry(&campaign));
+        advance(&campaign, &mut progress, &mut next);
     }
+}
+
+fn continue_on_button(
+    activate: On<bevy_ui_widgets::Activate>,
+    buttons: Query<(), With<ContinueButton>>,
+    state: Res<State<AppState>>,
+    campaign: Res<Campaign>,
+    mut progress: ResMut<Progress>,
+    mut next: ResMut<NextState<AppState>>,
+) {
+    if buttons.get(activate.entity).is_ok() && *state.get() == AppState::Card {
+        advance(&campaign, &mut progress, &mut next);
+    }
+}
+
+fn advance(campaign: &Campaign, progress: &mut Progress, next: &mut NextState<AppState>) {
+    progress.advance(campaign);
+    next.set(progress.level_entry(campaign));
 }

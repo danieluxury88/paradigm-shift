@@ -1,0 +1,54 @@
+// Challenge after level 3: a word search. The words are what a map is made
+// of; the concept is that no map is the place it describes. Each language
+// has its own words, and the grid is built from them and the seed.
+(
+    title: (
+        en: "Map and territory",
+        de: "Karte und Gebiet",
+        es: "Mapa y territorio",
+    ),
+    hint: (
+        en: "Find the words a map is made of. No map is the ground it describes.",
+        de: "Finde die Wörter, aus denen eine Karte besteht. Keine Karte ist der Boden, den sie beschreibt.",
+        es: "Encuentra las palabras con las que se hace un mapa. Ningún mapa es el terreno que describe.",
+    ),
+    mode: Words((
+        size: 8,
+        seed: 11,
+        words: [
+            (en: "map", de: "Karte", es: "mapa"),
+            (en: "terrain", de: "Gelände", es: "terreno"),
+            (en: "model", de: "Modell", es: "modelo"),
+            (en: "scale", de: "Maßstab", es: "escala"),
+            (en: "legend", de: "Legende", es: "leyenda"),
+            (en: "lens", de: "Linse", es: "lente"),
+        ],
+    )),
+    card: (
+        term: (
+            en: "The map is not the territory",
+            de: "Die Karte ist nicht das Gebiet",
+            es: "El mapa no es el territorio",
+        ),
+        origin: (
+            en: "Alfred Korzybski, Science and Sanity (1933)",
+            de: "Alfred Korzybski, Science and Sanity (1933)",
+            es: "Alfred Korzybski, Science and Sanity (1933)",
+        ),
+        definition: (
+            en: "Every map, model or description leaves things out in order to be useful. Taking it for the place itself hides what it never showed.",
+            de: "Jede Karte, jedes Modell und jede Beschreibung lässt etwas weg, um nützlich zu sein. Wer sie für den Ort selbst hält, übersieht, was sie nie gezeigt hat.",
+            es: "Todo mapa, modelo o descripción deja cosas fuera para ser útil. Tomarlo por el lugar mismo oculta lo que nunca mostró.",
+        ),
+        example: (
+            en: "Both lenses are maps of the same crossing. Neither shows the wind, the mud or who walks there at night.",
+            de: "Beide Linsen sind Karten desselben Übergangs. Keine zeigt den Wind, den Schlamm oder wer dort nachts unterwegs ist.",
+            es: "Las dos lentes son mapas del mismo cruce. Ninguna muestra el viento, el barro ni quién pasa por allí de noche.",
+        ),
+        practice: (
+            en: "The next time a summary convinces you, ask: what would I see if I went there myself?",
+            de: "Wenn dich das nächste Mal eine Zusammenfassung überzeugt, frag dich: Was würde ich sehen, wenn ich selbst hinginge?",
+            es: "La próxima vez que un resumen te convenza, pregúntate: ¿qué vería si fuera allí en persona?",
+        ),
+    ),
+)

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::AppState;
 use crate::i18n::{Language, Tr, Ui, ui};
-use crate::level::{LevelData, LevelGrid};
+use crate::level::LevelData;
 
 // `LEVEL_FILES`: every `levels/*.ron` except the manifest, embedded by build.rs.
 include!(concat!(env!("OUT_DIR"), "/level_files.rs"));
@@ -165,9 +165,14 @@ impl Campaign {
                     .iter()
                     .find(|(stem, _)| *stem == level.file)
                     .ok_or_else(|| format!("worlds.ron: no file levels/{}.ron", level.file))?;
-                let data: LevelData =
-                    ron::from_str(source).map_err(|e| format!("level {}: {e}", level.file))?;
-                LevelGrid::parse(&data.map).map_err(|e| format!("level {}: {e}", level.file))?;
+                // Implicit `Some`: optional fields are written plainly, e.g.
+                // `lenses: (...)` or `rising: (delay: 2.0, speed: 0.25)`.
+                let data: LevelData = ron::Options::default()
+                    .with_default_extension(ron::extensions::Extensions::IMPLICIT_SOME)
+                    .from_str(source)
+                    .map_err(|e| format!("level {}: {e}", level.file))?;
+                data.validate()
+                    .map_err(|e| format!("level {}: {e}", level.file))?;
                 levels.push(Level {
                     id: level.file,
                     world: world_index,
@@ -247,8 +252,10 @@ impl Progress {
     pub fn level_entry(&self, campaign: &Campaign) -> AppState {
         if self.pending_question(campaign).is_some() {
             AppState::Prompt
-        } else {
+        } else if campaign.levels[self.level].data.mode.is_platform() {
             AppState::Playing
+        } else {
+            AppState::Minigame
         }
     }
 }
@@ -270,9 +277,29 @@ impl Current<'_> {
         self.campaign.world_of(self.progress.level)
     }
 
-    /// 1-based number shown to the player.
-    pub fn number(&self) -> usize {
-        self.progress.level + 1
+    /// How the level is named to the player: its number among the platform
+    /// levels ("5"), or "Challenge" for a minigame between them, so adding a
+    /// challenge never renumbers the levels around it.
+    pub fn number(&self, language: Language) -> String {
+        let levels = &self.campaign.levels[..=self.progress.level];
+        if levels.last().is_some_and(|l| l.data.mode.is_platform()) {
+            levels
+                .iter()
+                .filter(|l| l.data.mode.is_platform())
+                .count()
+                .to_string()
+        } else {
+            ui(language, Ui::Challenge).to_string()
+        }
+    }
+
+    /// "level 5", or "Challenge" between levels.
+    pub fn label(&self, language: Language) -> String {
+        if self.level().data.mode.is_platform() {
+            format!("{} {}", ui(language, Ui::Level), self.number(language))
+        } else {
+            self.number(language)
+        }
     }
 
     /// A level text in the given language, with `{name}` and `{city}` filled
@@ -311,7 +338,7 @@ pub fn fill(text: &str, profile: &Profile, language: Language) -> String {
 const PLACEHOLDERS: [&str; 2] = ["{name}", "{city}"];
 
 /// Remembers every solved level: its concept goes into the journal.
-fn record_completion(
+pub fn record_completion(
     mut completed: MessageReader<crate::player::LevelCompleted>,
     campaign: Res<Campaign>,
     mut progress: ResMut<Progress>,
@@ -341,7 +368,7 @@ impl Plugin for CampaignPlugin {
                 Update,
                 record_completion
                     .after(crate::player::reach_goal)
-                    .run_if(in_state(AppState::Playing)),
+                    .run_if(in_state(AppState::Playing).or_else(in_state(AppState::Minigame))),
             );
     }
 }

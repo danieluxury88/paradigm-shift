@@ -1,0 +1,112 @@
+// Challenge closing world 3: a vote. A fictional river community decides
+// what to do with its old bridge. The player may hear each voice first
+// (SHIFT moves between them) and vote at any time. No option is right: the
+// result shows what the chosen one changes and for whom, a mock assembly
+// labelled as sample data, and how many voices were heard first.
+(
+    title: (
+        en: "Ready to vote?",
+        de: "Bereit zur Abstimmung?",
+        es: "¿Estás listo para votar?",
+    ),
+    hint: (
+        en: "The river community decides about the old bridge. Vote whenever you like; every voice you hear shows you something more.",
+        de: "Die Gemeinschaft am Fluss entscheidet über die alte Brücke. Stimm ab, wann du willst; jede Stimme, die du hörst, zeigt dir mehr.",
+        es: "La comunidad del río decide qué hacer con el puente viejo. Vota cuando quieras; cada voz que escuches te muestra algo más.",
+    ),
+    mode: Vote((
+        question: (
+            en: "The old bridge creaks. The assembly votes: what should we do with it?",
+            de: "Die alte Brücke knarrt. Die Versammlung stimmt ab: Was machen wir mit ihr?",
+            es: "El puente viejo cruje. La asamblea vota: ¿qué hacemos con él?",
+        ),
+        voices: [
+            (
+                name: (en: "Amara, the ferry pilot", de: "Amara, die Fährfrau", es: "Amara, que lleva la barca"),
+                says: (
+                    en: "If the bridge closes, my boat can carry people for a while. But I can't take wheelchairs or carts across safely.",
+                    de: "Wenn die Brücke schließt, kann mein Boot eine Weile Leute übersetzen. Aber Rollstühle oder Karren kann ich nicht sicher hinüberbringen.",
+                    es: "Si cierran el puente, mi barca puede llevar gente un tiempo. Pero no puedo cruzar sillas de ruedas ni carros con seguridad.",
+                ),
+            ),
+            (
+                name: (en: "Joel, the engineer", de: "Joel, der Ingenieur", es: "Joel, el ingeniero"),
+                says: (
+                    en: "It is safe for walking for two more years; heavy carts are the problem. Repairing it now costs half of building a new one later.",
+                    de: "Zu Fuß ist sie noch zwei Jahre sicher; das Problem sind schwere Karren. Eine Reparatur jetzt kostet die Hälfte eines Neubaus später.",
+                    es: "Para caminar es seguro dos años más; el problema son los carros pesados. Repararlo ahora cuesta la mitad que construir uno nuevo después.",
+                ),
+            ),
+            (
+                name: (en: "Nora, from the island", de: "Nora, von der Insel", es: "Nora, que vive en la isla"),
+                says: (
+                    en: "My mother goes to the clinic on the other bank every week. A plan that closes the bridge for months closes her life too.",
+                    de: "Meine Mutter muss jede Woche zur Klinik am anderen Ufer. Ein Plan, der die Brücke monatelang sperrt, sperrt auch ihr Leben.",
+                    es: "Mi madre va cada semana a la clínica de la otra orilla. Un plan que cierre el puente durante meses también le cierra la vida.",
+                ),
+            ),
+            (
+                name: (en: "Pim, the shopkeeper", de: "Pim, der Ladenbesitzer", es: "Pim, que tiene la tienda"),
+                says: (
+                    en: "Every month the bridge is closed I lose customers. I would pay a toll if it meant the bridge stayed open.",
+                    de: "Jeden Monat, den die Brücke gesperrt ist, verliere ich Kundschaft. Ich würde eine Maut zahlen, wenn sie dafür offen bliebe.",
+                    es: "Cada mes que el puente está cerrado pierdo clientela. Pagaría un peaje si así siguiera abierto.",
+                ),
+            ),
+        ],
+        options: [
+            (
+                label: (en: "Repair it now", de: "Jetzt reparieren", es: "Repararlo ya"),
+                outcome: (
+                    en: "The bridge lasts twenty more years. For six weeks it is closed: Amara's ferry carries whoever it can, Nora's mother takes the long road by the dam, and Pim loses some customers.",
+                    de: "Die Brücke hält zwanzig weitere Jahre. Sechs Wochen lang ist sie gesperrt: Amaras Fähre bringt hinüber, wen sie kann, Noras Mutter nimmt den langen Weg über den Damm, und Pim verliert etwas Kundschaft.",
+                    es: "El puente dura veinte años más. Durante seis semanas está cerrado: la barca de Amara lleva a quien puede, la madre de Nora da la vuelta larga por la presa y Pim pierde algo de clientela.",
+                ),
+            ),
+            (
+                label: (en: "Walkers only, for now", de: "Vorerst nur zu Fuß", es: "Solo a pie, de momento"),
+                outcome: (
+                    en: "Nothing closes and nobody pays now. Carts and Pim's deliveries take the long road, and in two years the question returns, at a higher price.",
+                    de: "Nichts wird gesperrt, und niemand zahlt jetzt. Karren und Pims Lieferungen nehmen den langen Weg, und in zwei Jahren kommt die Frage zurück, teurer.",
+                    es: "No se cierra nada y nadie paga ahora. Los carros y los repartos de Pim dan la vuelta larga, y dentro de dos años la pregunta vuelve, más cara.",
+                ),
+            ),
+            (
+                label: (en: "A new bridge with a toll", de: "Neue Brücke mit Maut", es: "Puente nuevo con peaje"),
+                outcome: (
+                    en: "A wide, step-free bridge in three years, paid for by those who cross. Pim is glad to pay; Amara's ferry loses its work, and the toll weighs most on those who have least.",
+                    de: "In drei Jahren eine breite, stufenlose Brücke, bezahlt von allen, die sie nutzen. Pim zahlt gern; Amaras Fähre verliert ihre Arbeit, und die Maut belastet am meisten, wer am wenigsten hat.",
+                    es: "En tres años, un puente ancho y sin escalones, pagado por quienes lo cruzan. A Pim no le importa pagar; la barca de Amara se queda sin trabajo y el peaje pesa más a quien menos tiene.",
+                ),
+            ),
+        ],
+        sample: [41, 35, 24],
+    )),
+    card: (
+        term: (
+            en: "Deliberative democracy",
+            de: "Deliberative Demokratie",
+            es: "Democracia deliberativa",
+        ),
+        origin: (
+            en: "Joseph M. Bessette (1980); developed by Jürgen Habermas, and tested in James Fishkin's deliberative polls",
+            de: "Joseph M. Bessette (1980); weiterentwickelt von Jürgen Habermas und erprobt in James Fishkins deliberativen Umfragen",
+            es: "Joseph M. Bessette (1980); desarrollada por Jürgen Habermas y puesta a prueba en las encuestas deliberativas de James Fishkin",
+        ),
+        definition: (
+            en: "A vote counts preferences. Deliberation asks people to weigh reasons first, including those of the people a decision will affect.",
+            de: "Eine Abstimmung zählt Vorlieben. Deliberation verlangt, zuerst Gründe abzuwägen, auch die der Menschen, die eine Entscheidung betreffen wird.",
+            es: "Una votación cuenta preferencias. La deliberación pide sopesar antes las razones, también las de quienes se verán afectados por la decisión.",
+        ),
+        example: (
+            en: "Joel's numbers, Nora's weekly trip and Pim's shop were all true at once. Hearing them did not choose {name}'s vote, but it changed what that vote knew.",
+            de: "Joels Zahlen, Noras wöchentlicher Weg und Pims Laden waren alle zugleich wahr. Nachdem {name} sie gehört hatte, stand die Stimme nicht fest, aber sie wusste mehr.",
+            es: "Los números de Joel, el viaje semanal de Nora y la tienda de Pim eran ciertos a la vez. Escucharlos no decidió el voto de {name}, pero cambió lo que ese voto sabía.",
+        ),
+        practice: (
+            en: "Before your next vote in {city}, find one person who would lose if your option won, and listen until you can say their reason in your own words.",
+            de: "Such dir vor deiner nächsten Abstimmung in {city} eine Person, die verlieren würde, wenn deine Option gewinnt, und hör zu, bis du ihren Grund mit eigenen Worten sagen kannst.",
+            es: "Antes de tu próximo voto en {city}, busca a una persona que perdería si ganara tu opción y escúchala hasta poder decir su razón con tus palabras.",
+        ),
+    ),
+)

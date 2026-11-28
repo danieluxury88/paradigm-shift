@@ -7,7 +7,7 @@
     ),
     hint: (
         en: "No one answered the bell. The empty windows still told {name} something.",
-        de: "Niemand antwortete auf die Glocke. Die leeren Fenster erzählten {name} trotzdem etwas.",
+        de: "Niemand antwortete auf die Glocke. Doch {name} las aus den leeren Fenstern trotzdem etwas heraus.",
         es: "Nadie respondió a la campana. Aun así, las ventanas vacías le dijeron algo a {name}.",
     ),
     lenses: (

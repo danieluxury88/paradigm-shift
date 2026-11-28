@@ -1,4 +1,7 @@
 // World 1: the traveler finds evidence that neither current map can explain.
+// The anomaly is felt: here the jump carries about 40% farther (`rules`), so
+// the six-tile pit that the ordinary jump cannot cross becomes the way on.
+// The star (`effects`) marks the arc; it is decoration and never collides.
 (
     title: (
         en: "The unfitting star",
@@ -6,9 +9,9 @@
         es: "La estrella que no encaja",
     ),
     hint: (
-        en: "The two maps disagree about the route. One small mark disagrees with both.",
-        de: "Die beiden Karten widersprechen sich über den Weg. Eine kleine Markierung widerspricht beiden.",
-        es: "Los dos mapas discrepan sobre la ruta. Una pequeña marca contradice a ambos.",
+        en: "Here you jump farther than either map predicts. Follow the star, then let each map open its own gate.",
+        de: "Hier springst du weiter, als beide Karten vorhersagen. Folge dem Stern und lass jede Karte ihr eigenes Tor öffnen.",
+        es: "Aquí saltas más lejos de lo que dicen los mapas. Sigue la estrella y deja que cada mapa abra su puerta.",
     ),
     lenses: (
         (
@@ -23,19 +26,21 @@
         ),
     ),
     map: [
-        "..............................",
-        "..............................",
-        "..............................",
-        "..............................",
-        "..............................",
-        "..............................",
-        "..............................",
-        "................AA............",
-        ".............BB....BB.........",
-        "..........AA..........AA......",
-        ".P.....BB..................G..",
-        "######..................######",
+        "..................A....B......",
+        "..................A....B......",
+        "..................A....B......",
+        "..................A....B......",
+        "..................A....B......",
+        "..................A....B......",
+        "..................A....B......",
+        "..................A....B......",
+        "..................A....B......",
+        "..................A....B......",
+        ".P................A....B...G..",
+        "######......##################",
     ],
+    rules: (jump: 1.4),
+    effects: [Star((8, 6))],
     card: (
         term: (
             en: "Anomaly",

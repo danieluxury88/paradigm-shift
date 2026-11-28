@@ -9,6 +9,11 @@
 //! keyboard layout produced, so accents and ñ work, on the web too. While
 //! this screen is open the letter keys only type (L does not switch the
 //! language).
+//!
+//! A phone has no keyboard until a text field asks for one, and the game's
+//! canvas is not a text field. So the confirm button, pressed with an empty
+//! answer on the web, opens the browser's own text dialog (`window.prompt`),
+//! which brings up the phone's keyboard.
 
 use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput};
@@ -18,6 +23,10 @@ use crate::AppState;
 use crate::campaign::{Campaign, ProfileField, Progress};
 use crate::hud::{HudSlot, Slot, new_slot};
 use crate::i18n::{Fonts, Language, Ui, ui};
+use crate::ui_kit::big_button;
+
+#[derive(Component)]
+struct ConfirmButton;
 
 /// Longest answer, in characters. Long enough for "Ciudad de México".
 pub const MAX_CHARS: usize = 24;
@@ -41,7 +50,8 @@ impl Plugin for PromptPlugin {
                     .chain()
                     .run_if(in_state(AppState::Prompt)),
             )
-            .add_systems(Update, spawn_traveler_widget);
+            .add_systems(Update, spawn_traveler_widget)
+            .add_observer(confirm_on_button);
     }
 }
 
@@ -101,6 +111,7 @@ fn spawn_prompt(
                 BorderColor::all(Color::srgb(0.25, 0.70, 0.75)),
                 children![(Text::new("_"), size(30.0), AnswerText)],
             ),
+            big_button(ui(lang, Ui::Confirm), &fonts, ConfirmButton),
             (
                 Text::new(format!("ENTER: {}", ui(lang, Ui::Confirm))),
                 size(15.0),
@@ -156,15 +167,65 @@ fn type_answer(
             continue;
         }
         if apply_key(&mut answer.0, input.key_code, &input.logical_key) {
-            let Some(field) = progress.pending_question(&campaign) else {
-                return;
-            };
-            let value = answer.0.trim().to_string();
-            progress.profile.set(field, value);
-            next.set(progress.level_entry(&campaign));
+            save_answer(&answer.0, &campaign, &mut progress, &mut next);
             return;
         }
     }
+}
+
+/// Stores a confirmed answer and moves on to the level.
+fn save_answer(
+    answer: &str,
+    campaign: &Campaign,
+    progress: &mut Progress,
+    next: &mut NextState<AppState>,
+) {
+    let Some(field) = progress.pending_question(campaign) else {
+        return;
+    };
+    progress.profile.set(field, answer.trim().to_string());
+    next.set(progress.level_entry(campaign));
+}
+
+fn confirm_on_button(
+    activate: On<bevy_ui_widgets::Activate>,
+    buttons: Query<(), With<ConfirmButton>>,
+    language: Res<Language>,
+    mut answer: ResMut<Answer>,
+    campaign: Res<Campaign>,
+    mut progress: ResMut<Progress>,
+    mut next: ResMut<NextState<AppState>>,
+) {
+    if buttons.get(activate.entity).is_err() {
+        return;
+    }
+    if answer.0.trim().is_empty() {
+        let question = match progress.pending_question(&campaign) {
+            Some(ProfileField::City) => Ui::AskCity,
+            _ => Ui::AskName,
+        };
+        let Some(typed) = ask_browser(ui(*language, question)) else {
+            return;
+        };
+        answer.0.clear();
+        push(&mut answer.0, &typed);
+    }
+    if !answer.0.trim().is_empty() {
+        let typed = answer.0.clone();
+        save_answer(&typed, &campaign, &mut progress, &mut next);
+    }
+}
+
+/// The browser's text dialog, which opens a phone's keyboard.
+#[cfg(target_arch = "wasm32")]
+fn ask_browser(question: &str) -> Option<String> {
+    web_sys::window()?.prompt_with_message(question).ok()?
+}
+
+/// Natively there is always a keyboard: the player types on the screen.
+#[cfg(not(target_arch = "wasm32"))]
+fn ask_browser(_question: &str) -> Option<String> {
+    None
 }
 
 fn show_answer(answer: Res<Answer>, mut text: Query<&mut Text, With<AnswerText>>) {

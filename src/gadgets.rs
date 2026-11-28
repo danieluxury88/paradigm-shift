@@ -5,8 +5,9 @@
 //! platform of the other lens, so it holds in both. It is the principle of
 //! charity as a mechanic: take the other view at its strongest. It has one
 //! charge per level; respawning resets the level, which brings back both the
-//! charge and the platform's original state. Gadgets are optional, so the
-//! solver tests never use them and still prove every level needs SHIFT.
+//! charge and the platform's original state. E or the on-screen STEEL
+//! button use it. The solver can use it too (`solver::Options::steel`), which
+//! is how the tests prove that a level needs it.
 
 use bevy::prelude::*;
 
@@ -51,6 +52,7 @@ impl Plugin for GadgetsPlugin {
                 (restore_on_respawn, use_steelman, spawn_widget, show_charges)
                     .chain()
                     .after(crate::player::respawn_if_fallen)
+                    .after(crate::controls::PlatformInputSet)
                     .run_if(in_state(AppState::Playing))
                     .run_if(unlocked(Feature::Steelman)),
             );
@@ -100,8 +102,10 @@ struct Outcome<'w> {
     failed: MessageWriter<'w, ReinforceFailed>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn use_steelman(
     keys: Res<ButtonInput<KeyCode>>,
+    actions: Res<crate::controls::PlatformActions>,
     mut lens: ResMut<ActiveLens>,
     player: Query<&Transform, With<Player>>,
     mut grid: ResMut<LevelGrid>,
@@ -109,7 +113,7 @@ fn use_steelman(
     mut charges: ResMut<Charges>,
     mut outcome: Outcome,
 ) {
-    if !keys.just_pressed(KeyCode::KeyE) {
+    if !actions.gadget_just_pressed && !keys.just_pressed(KeyCode::KeyE) {
         return;
     }
     let Ok(transform) = player.single() else {

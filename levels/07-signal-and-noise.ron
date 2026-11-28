@@ -6,9 +6,9 @@
         es: "Señal y ruido",
     ),
     hint: (
-        en: "A warning crossed the city, but every listener heard it through a different kind of noise.",
-        de: "Eine Warnung durchquerte die Stadt, doch jede Person hörte sie durch anderes Rauschen.",
-        es: "Una advertencia cruzó la ciudad, pero cada persona la oyó entre un ruido distinto.",
+        en: "A warning crossed the city through every kind of noise. Climb before the noise covers you.",
+        de: "Eine Warnung durchquerte die Stadt durch allerlei Rauschen. Steig hinauf, bevor das Rauschen dich verschluckt.",
+        es: "Una advertencia cruzó la ciudad entre todo tipo de ruido. Sube antes de que el ruido te tape.",
     ),
     lenses: (
         (
@@ -36,6 +36,9 @@
         ".P.............B..............",
         "####BBBBBBBB##################",
     ],
+    // The noise rises from the bottom after two seconds, a quarter of a
+    // tile per second: it reaches the ground at six seconds.
+    rules: (rising: (delay: 2.0, speed: 0.25)),
     card: (
         term: (
             en: "Signal and noise",

@@ -11,8 +11,9 @@ use bevy::prelude::*;
 
 use crate::AppState;
 use crate::campaign::{Campaign, Feature, Progress, fill};
-use crate::card::CardSlot;
+use crate::card::CardButtons;
 use crate::i18n::{Fonts, Language, Ui, ui};
+use crate::ui_kit::{button_row, quiet_button};
 
 /// The screen to go back to, and the entry being read.
 #[derive(Resource, Debug)]
@@ -33,6 +34,18 @@ impl Default for JournalView {
 #[derive(Component)]
 struct JournalRoot;
 
+/// The card's button that opens the journal.
+#[derive(Component)]
+struct OpenJournalButton;
+
+/// The journal's back button.
+#[derive(Component)]
+struct CloseJournalButton;
+
+/// A concept in the journal's list; `.0` is its position in `entries`.
+#[derive(Component)]
+struct EntryButton(usize);
+
 pub struct JournalPlugin;
 
 impl Plugin for JournalPlugin {
@@ -43,6 +56,8 @@ impl Plugin for JournalPlugin {
                 (open_journal, show_hint_on_card)
                     .run_if(in_state(AppState::Card).or_else(in_state(AppState::Title))),
             )
+            .add_observer(open_on_button)
+            .add_observer(journal_buttons)
             .add_systems(OnEnter(AppState::Journal), spawn_journal)
             .add_systems(
                 Update,
@@ -75,41 +90,75 @@ fn open_journal(
     mut next: ResMut<NextState<AppState>>,
 ) {
     if keys.just_pressed(KeyCode::KeyJ) && available(&campaign, &progress) {
-        // Open on the newest concept: the one just collected on the card.
-        *view = JournalView {
-            back_to: *state.get(),
-            selected: entries(&campaign, &progress).len().saturating_sub(1),
-        };
-        next.set(AppState::Journal);
+        open(*state.get(), &campaign, &progress, &mut view, &mut next);
     }
 }
 
-/// Adds "J: journal" to the concept card once the journal is available.
+fn open(
+    from: AppState,
+    campaign: &Campaign,
+    progress: &Progress,
+    view: &mut JournalView,
+    next: &mut NextState<AppState>,
+) {
+    // Open on the newest concept: the one just collected on the card.
+    *view = JournalView {
+        back_to: from,
+        selected: entries(campaign, progress).len().saturating_sub(1),
+    };
+    next.set(AppState::Journal);
+}
+
+fn open_on_button(
+    activate: On<bevy_ui_widgets::Activate>,
+    buttons: Query<(), With<OpenJournalButton>>,
+    state: Res<State<AppState>>,
+    campaign: Res<Campaign>,
+    progress: Res<Progress>,
+    mut view: ResMut<JournalView>,
+    mut next: ResMut<NextState<AppState>>,
+) {
+    if buttons.get(activate.entity).is_ok() && available(&campaign, &progress) {
+        open(*state.get(), &campaign, &progress, &mut view, &mut next);
+    }
+}
+
+/// Adds a "journal · N concepts" button to the concept card once the
+/// journal is available.
 fn show_hint_on_card(
     mut commands: Commands,
-    slots: Query<Entity, Added<CardSlot>>,
+    rows: Query<Entity, Added<CardButtons>>,
     campaign: Res<Campaign>,
     progress: Res<Progress>,
     language: Res<Language>,
+    fonts: Res<Fonts>,
 ) {
-    let Ok(slot) = slots.single() else {
+    let Ok(row) = rows.single() else {
         return;
     };
     if !available(&campaign, &progress) {
         return;
     }
     let count = entries(&campaign, &progress).len();
-    commands.entity(slot).with_children(|parent| {
-        parent.spawn((
-            Text::new(format!(
-                "J: {} · {count} {}",
-                ui(*language, Ui::Journal),
-                ui(*language, Ui::Concepts)
-            )),
-            crate::hud::text_size(15.0),
-            TextColor(Color::srgb(0.95, 0.85, 0.30)),
-        ));
-    });
+    let label = format!("{} · {count}", ui(*language, Ui::Journal));
+    commands
+        .entity(row)
+        .with_child(quiet_button(label, &fonts, OpenJournalButton));
+}
+
+/// Tapping a concept shows it; the back button returns.
+fn journal_buttons(
+    activate: On<bevy_ui_widgets::Activate>,
+    entries: Query<&EntryButton>,
+    close: Query<(), With<CloseJournalButton>>,
+    mut view: ResMut<JournalView>,
+    mut next: ResMut<NextState<AppState>>,
+) {
+    if let Ok(entry) = entries.get(activate.entity) {
+        view.selected = entry.0;
+    } else if close.get(activate.entity).is_ok() {
+        next.set(view.back_to);
+    }
 }
 
 fn spawn_journal(
@@ -134,8 +183,9 @@ fn spawn_journal(
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
                 flex_direction: FlexDirection::Column,
-                padding: UiRect::all(Val::Px(32.0)),
-                row_gap: Val::Px(20.0),
+                padding: UiRect::all(Val::Px(20.0)),
+                row_gap: Val::Px(16.0),
+                overflow: Overflow::scroll_y(),
                 ..default()
             },
             BackgroundColor(Color::srgb(0.07, 0.08, 0.10)),
@@ -155,8 +205,16 @@ fn spawn_journal(
                 },
                 TextColor(accent),
             ));
+            root.spawn((
+                button_row(),
+                children![quiet_button(ui(lang, Ui::Back), &fonts, CloseJournalButton)],
+            ));
+            // Two columns on a wide screen; on a phone the card wraps below
+            // the list.
             root.spawn(Node {
                 column_gap: Val::Px(40.0),
+                row_gap: Val::Px(20.0),
+                flex_wrap: FlexWrap::Wrap,
                 flex_grow: 1.0,
                 ..default()
             })
@@ -166,7 +224,7 @@ fn spawn_journal(
                     .spawn(Node {
                         flex_direction: FlexDirection::Column,
                         row_gap: Val::Px(6.0),
-                        min_width: Val::Px(260.0),
+                        min_width: Val::Px(240.0),
                         ..default()
                     })
                     .with_children(|left| {
@@ -190,13 +248,23 @@ fn spawn_journal(
                             }
                             let chosen = position == view.selected;
                             left.spawn((
-                                Text::new(format!(
-                                    "{} {}",
-                                    if chosen { ">" } else { " " },
-                                    text(&entry.data.card.term)
-                                )),
-                                size(18.0),
-                                TextColor(if chosen { accent } else { Color::WHITE }),
+                                bevy_ui_widgets::Button,
+                                bevy_ui_widgets::ActivateOnPress,
+                                EntryButton(position),
+                                Node {
+                                    min_height: Val::Px(36.0),
+                                    align_items: AlignItems::Center,
+                                    ..default()
+                                },
+                                children![(
+                                    Text::new(format!(
+                                        "{} {}",
+                                        if chosen { ">" } else { " " },
+                                        text(&entry.data.card.term)
+                                    )),
+                                    size(18.0),
+                                    TextColor(if chosen { accent } else { Color::WHITE }),
+                                )],
                             ));
                         }
                     });

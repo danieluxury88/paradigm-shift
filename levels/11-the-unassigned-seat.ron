@@ -6,9 +6,9 @@
         es: "El lugar sin asignar",
     ),
     hint: (
-        en: "Choose a crossing before learning whose home lies on each bank.",
-        de: "Wähle einen Übergang, bevor du weißt, wessen Zuhause an welchem Ufer liegt.",
-        es: "Elige un cruce antes de saber de quién es cada hogar en las orillas.",
+        en: "Choose a crossing before learning whose home lies on each bank, and before the time runs out.",
+        de: "Wähle einen Übergang, bevor du weißt, wessen Zuhause an welchem Ufer liegt, und bevor die Zeit abläuft.",
+        es: "Elige un cruce antes de saber de quién es cada hogar en las orillas, y antes de que se acabe el tiempo.",
     ),
     lenses: (
         (
@@ -36,6 +36,8 @@
         "..P..................AA.....G.",
         "######..................######",
     ],
+    // A countdown: the seats are assigned in 15 seconds.
+    rules: (time_limit: 15.0),
     card: (
         term: (
             en: "The veil of ignorance",
@@ -54,7 +56,7 @@
         ),
         example: (
             en: "{name} agrees on bridge rules before learning whether they will live upstream, downstream or on the island between.",
-            de: "{name} einigt sich auf Brückenregeln, bevor sie weiß, ob sie flussaufwärts, flussabwärts oder auf der Insel dazwischen leben wird.",
+            de: "{name} einigt sich auf Brückenregeln, bevor feststeht, wo das eigene Zuhause liegen wird: flussaufwärts, flussabwärts oder auf der Insel dazwischen.",
             es: "{name} acuerda las reglas del puente sin saber si vivirá río arriba, río abajo o en la isla intermedia.",
         ),
         practice: (

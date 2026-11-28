@@ -4366,11 +4366,12 @@ dependencies = [
 
 [[package]]
 name = "paradigm-shift"
-version = "0.2.0-preview.2"
+version = "0.2.0-preview.3"
 dependencies = [
  "bevy",
  "bevy_brp_extras",
  "bevy_ui_widgets",
+ "js-sys",
  "ron",
  "serde",
  "web-sys",
