@@ -9,6 +9,7 @@ Last verified: 2026-11-28
 ## Contents
 
 - [Purpose](#purpose)
+- [What is implemented](#what-is-implemented)
 - [Architecture at a glance](#architecture-at-a-glance)
 - [Layers and ownership](#layers-and-ownership)
 - [Challenge design brief](#challenge-design-brief)
@@ -22,11 +23,48 @@ Last verified: 2026-11-28
 
 ## Purpose
 
-This document records the proposed direction beyond the current Game Off prototype. It is a design target, not a description of features already implemented.
+This document records the direction of the game's architecture. [What is implemented](#what-is-implemented) describes the code as it is; the later sections describe the target, which is larger.
 
 The game should make each play session interesting enough to repeat and share. Its campaign can be long, while individual challenges stay short and gradually unlock more mechanics, minigame modes, worlds and presentation options. SHIFT remains available as one reusable mechanic, but a level or minigame does not need to use it.
 
-The current implementation is one platformer with keyboard and on-screen controls. [src/main.rs](../src/main.rs) wires its Bevy plugins, [src/level.rs](../src/level.rs) parses platform maps and level text, [src/controls.rs](../src/controls.rs) maps keyboard, touch and mouse input to platform actions, [src/camera.rs](../src/camera.rs) fits the whole level to the window, and [src/player.rs](../src/player.rs) applies platform movement.
+[Back to top](#toc)
+
+<a id="what-is-implemented"></a>
+
+## What is implemented
+
+The game has four modes: platforming and three challenge modes. A level file chooses its mode with `mode:` (platforming when left out). There is no generic challenge runner: each mode is a Bevy plugin with its own rules, and only what all of them really share is common code.
+
+```mermaid
+flowchart LR
+    RON[levels/*.ron] --> LevelData[LevelData: mode, rules, effects, card]
+    LevelData --> Entry[Progress::level_entry]
+    Entry -->|Platform| Playing[AppState::Playing]
+    Entry -->|Sort, Vote, Words| Minigame[AppState::Minigame]
+    Playing --> Physics[Physics resource from rules]
+    Playing --> Hazards[hazards.rs: rising noise, countdown]
+    Playing --> Effects[effects.rs: decorations]
+    Minigame --> Modes[sort.rs, vote.rs, words.rs]
+    Modes --> Shared[minigame.rs: frame, feedback, retry, finish]
+    Playing -->|goal reached| Card[Concept card: continue, journal, share]
+    Shared -->|round won| Card
+```
+
+| Proposed layer | Where it is now |
+|---|---|
+| Game | `Campaign` and `Progress` in [src/campaign.rs](../src/campaign.rs), saved by [src/save.rs](../src/save.rs) |
+| World | `levels/worlds.ron`: name, lives budget, out-of-lives rule, levels in order |
+| Level / challenge | One `levels/*.ron` file each; `Mode` in [src/level.rs](../src/level.rs) selects platforming, sorting, voting or word search |
+| Minigame mode | [src/sort.rs](../src/sort.rs), [src/vote.rs](../src/vote.rs), [src/words.rs](../src/words.rs), sharing [src/minigame.rs](../src/minigame.rs) |
+| Modifiers | `Rules` in [src/level.rs](../src/level.rs): `jump`, `rising`, `time_limit`; applied by [src/player.rs](../src/player.rs) (`Physics`) and [src/hazards.rs](../src/hazards.rs), modelled by [src/solver.rs](../src/solver.rs) |
+| Presentation | [src/effects.rs](../src/effects.rs) for level decorations; synthesized audio in [src/audio.rs](../src/audio.rs) |
+| Attempt | Each mode's round resource (`SortRound`, `VoteRound`, `WordsRound`); `Pressure` for the platform hazards |
+| Input | [src/controls.rs](../src/controls.rs) for platform actions (keyboard, touch, mouse, STEEL button); challenge buttons use [src/ui_kit.rs](../src/ui_kit.rs) |
+| Result and sharing | The concept card ([src/card.rs](../src/card.rs)) shows the round summary and offers continue, journal and share ([src/share.rs](../src/share.rs)); a lost sorting or word round offers retry without leaving the challenge |
+
+Challenge screens are drawn "immediate mode": the round lives in a resource, and the whole screen is rebuilt when that resource or the language changes. The word search is the exception for its grid, which is only rebuilt when a word is found, so a drag in progress keeps its letter cells.
+
+Not yet implemented: reproducible random variation beyond the word search's seeded grid, sharing a challenge so a friend plays the same one, scores beyond the round summary, a points economy, and the further modes catalogued in [First Playable Slice](first-playable-slice.md).
 
 [Back to top](#toc)
 
@@ -151,7 +189,8 @@ Follow one small challenge end to end: define its data, turn input into semantic
 
 - [Game design](design.md) describes the current premise, worlds, concepts and Game Off scope.
 - [First Playable Slice](first-playable-slice.md) proposes one complete challenge flow and a staged mode sequence.
-- [Next Agent Handoff](next-agent-handoff.md) defines the implementation-ready level 2 / level 5 jump escalation and the remaining project work.
+- [Next Agent Handoff](next-agent-handoff.md) records the current state and the remaining work.
+- [Submission](submission.md) explains how to build, check and upload the itch.io package.
 - [Learning Rust with Paradigm Shift](../LEARNING.md) maps the current code to Rust and Bevy concepts.
 - [README](../README.md) describes how to build and play the current prototype.
 

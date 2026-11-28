@@ -20,7 +20,7 @@ Last verified: 2026-11-28
 
 ## Status and goal
 
-This is a proposal for review, not an implementation commitment. It aims to test whether a short challenge feels engaging on a phone and whether the game makes a loss, retry and sharing feel like part of play.
+This began as a proposal for review. Since then the game has gained three challenge modes (word search, sorting, voting) between its platform levels, a shared concept card with continue, journal and share buttons, and retry for lost challenge rounds; see [Gameplay Architecture](gameplay-architecture.md#what-is-implemented). It aims to test whether a short challenge feels engaging on a phone and whether the game makes a loss, retry and sharing feel like part of play.
 
 The slice should be small enough to finish and learn from. It should validate one complete loop before the project adds several minigames, a long level catalog or an economy.
 
@@ -65,7 +65,7 @@ Use one short platform challenge as the first complete flow because the project 
 | Result | Show the outcome and a simple performance summary, then offer share, retry and continue choices. |
 | Progress | Save campaign completion and profile separately from temporary attempt state. |
 
-This candidate does not resolve the existing level 2 issue by making SHIFT mandatory everywhere. The next level-design increment is specified in [Next Agent Handoff](next-agent-handoff.md): keep level 2 approachable and make level 5's jump a clear escalation without changing the global jump for every level. Another mode may use no platform movement at all.
+SHIFT is not mandatory everywhere: level 2 can be finished without it, and level 5's longer jump is a rule of that level only (`rules: (jump: 1.4)`), so the global jump is unchanged. The challenges use no platform movement at all.
 
 [Back to top](#toc)
 
@@ -75,9 +75,11 @@ This candidate does not resolve the existing level 2 issue by making SHIFT manda
 
 | Order | Mode | Why it belongs | Status |
 |---|---|---|---|
-| 1 | Platforming | Reuses the working prototype and tests touch movement, jumping, failure and retry. | Candidate for the first slice |
-| 2 | Word search by tracing | Uses a different action vocabulary and fits touch naturally; words can introduce concepts without judging a personal opinion. | Candidate to validate the multi-mode boundary |
-| Later | Opinion and classification challenges | Can explore virtues, flaws and trade-offs, but personal or moral opinions need feedback that does not pretend there is one objectively correct answer. | Design after the first two modes |
+| 1 | Platforming | Reuses the working prototype and tests touch movement, jumping, failure and retry. | Implemented; variants with a longer jump, rising noise, a countdown and a required gadget |
+| 2 | Word search by tracing | Uses a different action vocabulary and fits touch naturally; words can introduce concepts without judging a personal opinion. | Implemented (challenge after level 3) |
+| 3 | Sorting | Fallacies can be identified; SHIFT reveals the full quote. | Implemented (challenge after level 9) |
+| 4 | Reflective vote | A question without a right answer; the result shows trade-offs and how many voices were heard. | Implemented (challenge after level 12) |
+| Later | Hangman, crossword, classifying virtues and flaws | Catalogued for after the jam. | Not started |
 
 For freshness, begin with authored challenge templates and a small set of controlled variations. Do not promise unlimited procedural content in the first slice. A shared challenge must reproduce its rules and layout exactly.
 
@@ -92,7 +94,7 @@ The options below are alternatives to compare, not a committed feature list.
 | Sort or classify | Drag or tap items into groups | Directly uses the player's reasoning and works with lists of virtues, flaws or ideas | Avoid scoring a personal or moral view as universally right; define feedback and failure carefully |
 | Reflective choice | Select one option and see its trade-offs | Supports personal, moral and civic questions without requiring a single correct answer | Needs a satisfying result loop even when the answer cannot be graded right or wrong |
 
-The best initial pair is likely platforming plus one word interaction: it tests both the existing movement game and a distinct touch action. Whether that second interaction should be word search or hangman remains open; choose based on which feels more inviting to replay, not only on implementation effort.
+The jam build implements platforming, word search, sorting and voting. Hangman, crossword and the classification of virtues and flaws stay in the catalogue until a level needs them.
 
 [Back to top](#toc)
 
@@ -109,9 +111,9 @@ The first slice should teach the framework through one visible feature at a time
 5. Show the result screen and retry without changing persistent campaign progress.
 6. Once this flow is understandable and fun, add the word-search mode behind the same challenge/result flow.
 
-The current code offers concrete starting points: [src/main.rs](../src/main.rs) for plugin composition and states, [src/level.rs](../src/level.rs) for level data, [src/controls.rs](../src/controls.rs) for device-independent actions, [src/player.rs](../src/player.rs) for movement and the pure `step` function, [src/campaign.rs](../src/campaign.rs) for persistent progress, and [src/save.rs](../src/save.rs) for storage. The implementation-ready follow-up for levels 2 and 5 is in [Next Agent Handoff](next-agent-handoff.md).
+The current code offers concrete starting points: [src/main.rs](../src/main.rs) for plugin composition and states, [src/level.rs](../src/level.rs) for level data and modes, [src/controls.rs](../src/controls.rs) for device-independent actions, [src/player.rs](../src/player.rs) for movement and the pure `step` function, [src/minigame.rs](../src/minigame.rs) and the three mode plugins for challenges, [src/campaign.rs](../src/campaign.rs) for persistent progress, and [src/save.rs](../src/save.rs) for storage.
 
-The proposed names and sequence describe a learning plan; they do not assert that a generic challenge runner or result screen already exists. Initial platform touch controls are implemented in [src/controls.rs](../src/controls.rs), but still need play on a real phone before their comfort is established.
+There is no generic challenge runner; the concept card is the shared result screen. Touch controls exist for every screen, but still need play on a real phone before their comfort is established.
 
 [Back to top](#toc)
 
@@ -134,7 +136,6 @@ The proposed names and sequence describe a learning plan; they do not assert tha
 ## Review questions
 
 - Does the platform challenge sound like a good first slice, or should the first complete loop use a word challenge instead?
-- Should the first release include two modes, or should the second mode wait until the first loop is proven fun?
 - What should a player see in a shared challenge or result, and what should stay private?
 - What should the first score measure: completion, time, mistakes, collected items or a combination?
 

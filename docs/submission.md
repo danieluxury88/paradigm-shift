@@ -1,0 +1,41 @@
+# Submission
+
+How to build, check and upload Paradigm Shift to itch.io for GitHub Game Off 2026.
+
+Last verified: 2026-11-28
+
+The jam closes on 2026-12-01 at 13:37 PST (21:37 UTC on the same day). Uploading and submitting are manual steps that the author does; nothing in this repository publishes the game.
+
+## 1. Build the package
+
+```bash
+SHARE_URL=https://<your-itch-user>.itch.io/paradigm-shift make web
+```
+
+- `SHARE_URL` is optional. When set, the concept card's share button includes that link; without it, the shared text has no link. Use the final itch.io page address.
+- `make web` builds into `build/web` with its own Cargo target folder (`target/web`), so it does not disturb `make serve` on port 4173. The first run compiles Bevy for the web from scratch and takes several minutes.
+- The build replaces absolute local paths in the WebAssembly with neutral names (`--remap-path-prefix`) and fails if any path under your home folder is left.
+- The result is `build/paradigm-shift-web.zip` with `index.html`, one `.js` and one `.wasm` file at the top level.
+
+## 2. Check it before uploading
+
+```bash
+unzip -l build/paradigm-shift-web.zip           # index.html at the top level, no .stage or .trunk-lock
+grep -c "$HOME" build/web/*.wasm                # 0
+cd build/web && python3 -m http.server 4180     # then open http://localhost:4180
+```
+
+Play the title screen, level 2, level 5 and one challenge. On a phone, open the same page over the local network or use the itch.io draft page in step 3.
+
+## 3. Upload to itch.io
+
+1. Create a new project (or open the existing one) with **Kind of project: HTML**.
+2. Upload `build/paradigm-shift-web.zip` and tick **This file will be played in the browser**.
+3. Embed options: viewport **960 × 600**, tick **Mobile friendly** (orientation: Default), tick **Fullscreen button**, and leave **Automatically start on page load** off so the first tap also allows sound.
+4. Leave the project as **Draft** or **Restricted**, open its page, and play it on a desktop browser and on a real phone.
+5. In the description, include the AI disclosure from the README and note that the German and Spanish texts have not been reviewed by native speakers.
+6. Make the page public, then submit it on the jam page: <https://itch.io/jam/game-off-2026>. The repository must be public on GitHub as well.
+
+## 4. After submitting
+
+Record the version, the itch.io address and the validation results in `CHANGELOG.md`, tag the submitted commit as `v0.2.0` (annotated), and push only when you decide to.

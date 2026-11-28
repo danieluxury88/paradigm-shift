@@ -1,66 +1,48 @@
 # Next Agent Handoff
 
-Implementation brief for the next gameplay increment in Paradigm Shift.
+Where Paradigm Shift stands, what was verified and what remains before and after the Game Off submission.
 
 Last verified: 2026-11-28
 
 ## Current snapshot
 
-- Repository: `/home/daniel24/Projects/hackathons/paradigm-shift`, branch `main`.
-- Preview: `http://localhost:4173` (the local Trunk server is already running).
-- Latest playable tag: `v0.2.0-preview.2` at commit `366d963`.
-- The worktree was clean at that snapshot. Local `main` is two commits ahead of `origin/main`; neither commit has been pushed.
-- The current Bevy version is 0.20.1. The project is a data-driven platformer; it does not yet have a generic challenge runner or multiple minigame modes.
-- SD App task #665, “Game Off 2026: concept and playable prototype for the SHIFT theme”, remains open. The Game Off submission deadline is 2026-12-01 13:37 PST.
+- Repository: `/home/daniel24/Projects/hackathons/paradigm-shift`, branch `main`. Nothing has been pushed; local `main` is ahead of `origin/main`.
+- Version `0.2.0-preview.3`, tagged `v0.2.0-preview.3`. The submission tag `v0.2.0` is reserved for the build the author validates and uploads.
+- Preview: `make serve` on `http://localhost:4173`. Trunk's server owns `dist/` and `target/wasm32-unknown-unknown`; `make web` uses `build/web` and `target/web`, so both can coexist (avoid editing sources while `make web` runs, or the server starts a rebuild that competes for CPU).
+- Bevy 0.20.1. Game Off closes 2026-12-01 13:37 PST. SD App task #665 stays open until the submission is made.
 
-## Next assignment: make the later jump feel like an escalation
+## What the game has now
 
-The player asked to keep level 2 approachable even if it can be completed without SHIFT, then make a later, similar level ask for a longer jump. Use level 5, “The unfitting star”, as that follow-up.
-
-1. Keep level 2 as a low-pressure introduction. Do not make SHIFT mandatory there just to satisfy the old test expectation.
-2. Correct level 2's hint in English, German and Spanish: it currently says no single lens crosses the pit and instructs an in-air SHIFT, while the solver confirms the level is completable without SHIFT. Describe SHIFT as an optional alternate route if the final map still permits that.
-3. Make level 5's jump travel farther than level 2's, so the escalation is perceptible in play. Prefer a per-level jump parameter with the current jump as its default; do not raise the global jump strength and accidentally retune every level.
-4. Tune level 5's map around the longer jump while preserving its “anomaly” story and its two-perspective mechanic. SHIFT may be useful, but is not a requirement unless the authored route clearly benefits from it.
-5. Keep touch play first: the existing mobile Jump control is a tap action, so the longer jump must not depend on a keyboard-only input or an unimplemented hold gesture.
-
-### Acceptance criteria
-
-- Level 2 remains completable without SHIFT, and its three language hints no longer claim otherwise.
-- Level 5 has a visibly longer jump than level 2, with a fair landing area and a readable reason to try the new route.
-- The ordinary jump remains unchanged in levels that do not opt into the new value.
-- All campaign levels remain solvable with the game's solver and simulation; level 5's actual SHIFT requirement, if any, is reflected accurately in the single-lens expectation.
-- The level works with keyboard and with the on-screen controls at a phone viewport.
-- Update the gameplay/design documentation and `CHANGELOG.md`; bump the next preview version, build the web preview on port 4173, and tag the playable stage after validation.
-
-## Code map and Bevy constraints
-
-| Concern | Existing code | Guidance |
+| Area | State | Where |
 |---|---|---|
-| Level content | [`levels/02-inside-and-outside.ron`](../levels/02-inside-and-outside.ron), [`levels/05-the-unfitting-star.ron`](../levels/05-the-unfitting-star.ron) | Maps and localized narrative live in RON files. The level 5 map currently mirrors level 2's obstacle pattern. |
-| Level data | [`src/level.rs`](../src/level.rs) | `LevelData` currently has title, hint, lens names, map and concept card; there is no per-level physics setting yet. |
-| Active campaign level | [`src/campaign.rs`](../src/campaign.rs) | `Current` exposes the active level and its `LevelData`. Keep authored settings attached to the current level rather than adding a world-wide mutable setting. |
-| Jump physics | [`src/player.rs`](../src/player.rs) | `JUMP_SPEED`, `GRAVITY` and `RUN_SPEED` are global constants. `step` is pure and is shared by gameplay and simulation. |
-| Touch and keyboard | [`src/controls.rs`](../src/controls.rs) | Device input becomes `PlatformActions`; Jump is currently edge-triggered. Do not make this task require holding a key. |
-| Solvability | [`src/solver.rs`](../src/solver.rs), [`src/sim_tests.rs`](../src/sim_tests.rs) | Solver calls the same `player::step` as gameplay. `KNOWN_SINGLE_LENS` currently lists levels 2, 5 and 12; update it only to match the authored map and design intent. |
-| Version and local preview | [`Cargo.toml`](../Cargo.toml), [`CHANGELOG.md`](../CHANGELOG.md), [`Makefile`](../Makefile) | Keep the fixed preview port 4173. Build once at a time because Trunk shares the WASM target and distribution directories with its running server. |
+| Campaign | 3 worlds, 12 platform levels, 3 challenges named "Challenge" | `levels/worlds.ron` |
+| Modes | Platform, word search, sorting, voting; one plugin each, a shared frame | `src/level.rs` (`Mode`), `src/minigame.rs`, `src/sort.rs`, `src/vote.rs`, `src/words.rs` |
+| Level rules | `jump` (level 5), `rising` (level 7), `time_limit` (level 11) | `src/level.rs` (`Rules`), `src/player.rs` (`Physics`), `src/hazards.rs` |
+| Effects | Presentation-only decorations (level 5's star) | `src/effects.rs` |
+| SHIFT | Optional in level 2 by design; required in every other platform level | `SHIFT_OPTIONAL` in `src/sim_tests.rs` |
+| Steelman | Required in level 12; STEEL touch button | `NEEDS_STEELMAN` in `src/sim_tests.rs`, `src/controls.rs` |
+| Touch | Every screen has buttons: title, card, journal, questions, challenges | `src/ui_kit.rs` |
+| Sharing | Concept card: clipboard plus share sheet; link from `SHARE_URL` at build time | `src/share.rs` |
+| Language | Spanish default, browser language for English/German, saved choice wins | `src/i18n.rs` |
+| Submission build | Path-free WebAssembly, zip in `build/` | `Makefile`, [Submission](submission.md) |
 
-The main learning goal is to follow one level setting through Bevy's data and resource flow: parse it with `LevelData`, make it available to the movement system, and ensure the headless solver receives the same physics. Avoid a general modifier framework until a second real use case needs it.
+## How it was validated
 
-## Remaining project work
+- `make check`: format, clippy with warnings as errors, 62 tests. The solver plays every platform level with its rules; the replay runs in the headless app; level 12 fails without the Steelman; the challenges are won through simulated input; the noise and countdown send the player back.
+- Web preview in headless Chromium with software WebGL (SwiftShader): desktop 1280 × 720 and phone viewport 390 × 844 at device pixel ratio 1, for levels 2, 5 and 12 and the three challenges.
+- Not verified: play on a real phone. In headless Chromium, both ways of emulating a high-density screen (device pixel ratio 2) gave a canvas size inconsistent with the reported ratio, and taps then missed the buttons. This may be an emulation artifact, but it must be checked on a real phone before the submission: open the preview or the itch.io draft, and tap Continue on the title screen, the touch controls in a level, and a challenge button.
 
-These are separate from the next assignment; do not silently expand its scope to all of them.
+## Remaining work
 
-- Redesign level 12, which is still listed as completable without SHIFT.
-- Design a level that needs the Steelman gadget; it is currently only a shortcut.
-- Review the `{name}` / `{city}` copy and obtain native-speaker review of German and Spanish UI text.
-- Check native WSL audio if that environment is part of the final validation; it needs `libasound2-plugins` installed.
-- Strip absolute local paths from the WASM build with `--remap-path-prefix`.
-- Produce and upload `build/paradigm-shift-web.zip` to itch.io, then submit before the Game Off deadline.
+Before submitting:
 
-## How to continue
+1. Play the whole campaign on a real phone and a desktop browser (see above). If taps miss on a high-density phone, investigate the canvas size and `Window` scale factor in Bevy's web backend before anything else.
+2. Build with `SHARE_URL=... make web`, check and upload as described in [Submission](submission.md); the author uploads and submits.
 
-1. Read this handoff, [`docs/gameplay-architecture.md`](gameplay-architecture.md) and [`docs/first-playable-slice.md`](first-playable-slice.md).
-2. Confirm the branch, worktree, tag and preview before editing; preserve the two local commits ahead of `origin/main`.
-3. Implement only this level 2 / level 5 increment, keeping level data, gameplay and solver behavior consistent.
-4. Run `make test` and `make check`, then verify the web build and play level 2 and level 5 at desktop and phone sizes.
-5. Record the result and any unresolved playtest issue in the changelog and final handoff. Do not push unless the user asks.
+After the jam, or if time allows:
+
+- Native-speaker review of the German and Spanish texts (not done).
+- Real playtests of difficulty: level 5's 1.4 jump, level 7's noise speed, level 11's 15 seconds, the sorting round's two allowed mistakes.
+- More challenge modes from the catalogue (hangman, crossword, classifying virtues and flaws) when a level needs them; sharing a challenge so a friend plays the same one.
+- Native sound on WSL needs `sudo apt install libasound2-plugins`; it only affects `make run` in WSL, never the web build, so it is not needed for the submission.
+- The web WebAssembly is about 30 MB uncompressed (about 8 MB zipped); check whether `wasm-opt` runs, and consider trimming Bevy features.

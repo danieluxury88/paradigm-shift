@@ -11,15 +11,16 @@ The same world looks different depending on whose experience you enter. In Parad
 - **Play first, name later.** Each level makes the player experience one idea through the mechanic; only after solving it does a concept card name the idea, with its origin, a real-world example and a "try it" habit.
 - **Perspectives are situated.** A perspective reflects a person's experiences, needs and knowledge. It reveals real things while leaving other things out; it is never a simple good-side/bad-side label. Use fictional people, not stand-ins for real political parties, flags or public figures.
 - **Keep the traveler, change the world.** The protagonist recurs across worlds. Each world brings new people, a new setting and its own visual language.
-- **Data, not code.** Level maps and text live in `levels/*.ron`; the world manifest `levels/worlds.ron` sets the worlds, their order and what each level unlocks. `build.rs` embeds every level file, and [src/campaign.rs](../src/campaign.rs) validates the whole campaign at startup.
+- **Varied play, one journey.** Platform levels carry the SHIFT mechanic; every few levels a challenge plays another way (word search, sorting, voting). SHIFT appears where it adds something, not everywhere: level 2 can be finished without it, and the sorting challenge uses it to reveal a full quote.
+- **Data, not code.** Level maps, challenge content and text live in `levels/*.ron`; the world manifest `levels/worlds.ron` sets the worlds, their order and what each level unlocks. `build.rs` embeds every level file, and [src/campaign.rs](../src/campaign.rs) validates the whole campaign at startup.
 - **The game grows as you play.** Features such as lives, a timer or music are unlocked by levels in the manifest. Each feature is its own plugin gated with `run_if(unlocked(Feature::X))`, so it does not need to know which level turns it on (see [Progression](#progression)).
 
 ## Core loop
 
 1. A level starts with a hint and two named perspectives.
 2. The traveler moves, jumps and shifts between them. In the current prototype, SHIFT changes which tiles are solid; switching is refused if the other view has a wall where the player stands, as implemented in [src/lens.rs](../src/lens.rs).
-3. Touching the goal opens the concept card.
-4. ENTER loads the next level.
+3. Touching the goal (or winning a challenge) opens the concept card.
+4. The continue button (or ENTER) loads the next level or challenge.
 
 This is the playable foundation. The longer-term story makes each shift an encounter with a person's point of view: what they notice, what they fear or value, and what their surroundings mean to them. The player remains the traveler rather than becoming a different protagonist in each world.
 
@@ -44,10 +45,30 @@ Current schedule:
 | 4 | Lives | Per-world budget (5, 4, 3 in the three worlds). Out of lives: restart the level in world 1, back to the world's first level in worlds 2 and 3 (`out_of_lives` in the manifest). Every respawn, fall or R, costs a life. |
 | 5 | Asks the player's name (`ask: Name`) | Fills `{name}` in level texts from then on: the traveler becomes the player. Shown in the HUD's traveler slot. |
 | 7 | Timer | A clock per level, shown in the HUD's timer slot; respawns do not stop it. Only reaching the goal (`LevelCompleted`) records a run, so the development skip key never sets a record. Best times are kept per level id in `Progress::best_times` and shown on the concept card through its `CardSlot`. |
-| 9 | Steelman gadget | E turns the nearest platform of the other lens (within 3 tiles, the whole run) into steel, solid in both lenses; one charge per level, restored with the platform on respawn. Unlocked on the principle-of-charity level, whose idea it puts into play. No map depends on it yet, and the solver never uses it. The current no-Shift solver records levels 2, 5 and 12 as single-lens exceptions in [src/sim_tests.rs](../src/sim_tests.rs). |
+| 9 | Steelman gadget | E or the on-screen STEEL button turns the nearest platform of the other lens (within 3 tiles, the whole run) into steel, solid in both lenses; one charge per level, restored with the platform on respawn. Unlocked on the principle-of-charity level, whose idea it puts into play. Level 12 cannot be finished without it, which the solver proves (`NEEDS_STEELMAN` in [src/sim_tests.rs](../src/sim_tests.rs)). |
 | 10 | Asks the player's city (`ask: City`) | Fills `{city}`; used in the "Try it" habits of levels 10 and 12, which tie the concept to the player's own surroundings. |
 
-Every screen that leads into a level (card, title, game over) goes through `Progress::level_entry`, which opens the question first when the level asks something the profile does not have yet.
+Every screen that leads into a level (card, title, game over) goes through `Progress::level_entry`, which opens the question first when the level asks something the profile does not have yet, and otherwise the platform level (`AppState::Playing`) or the challenge (`AppState::Minigame`).
+
+### Level rules and challenges
+
+A level can change its own rules without retuning the rest (`rules:` in its file, read into the `Physics` resource and by the hazards plugin):
+
+| Level | Rule | Why |
+|---|---|---|
+| 5 | `jump: 1.4` | The anomaly is felt: the jump carries about 40% farther, across a six-tile pit the ordinary jump cannot cross. A star (a presentation-only effect) marks the arc. Two full-height gates, one per lens, keep SHIFT necessary. |
+| 7 | `rising: (delay: 2.0, speed: 0.25)` | Noise rises from the bottom; staying low too long is a fall. |
+| 11 | `time_limit: 15.0` | Choose before the seats are assigned: a countdown in the HUD. |
+
+Challenges come every few levels and are named "Challenge" rather than numbered:
+
+| After | Challenge | Mode | Idea |
+|---|---|---|---|
+| Level 3 | Map and territory | Word search: touch the first and last letter, or drag | No map is the ground it describes (Korzybski) |
+| Level 9 | The campaign square | Sorting: put fictional campaign messages into fallacy groups; SHIFT shows the full quote | Ad hominem, with straw man and false dilemma revisited |
+| Level 12 | Ready to vote? | Voting: hear fictional residents, then vote; "are you ready to vote?" comes before the ballot | Deliberative democracy |
+
+The sorting challenge has right answers because fallacies can be identified; both fictional candidacies commit the same number and each makes one fair argument. The vote has no right answer: the result shows what the chosen option changes and for whom, a mock assembly labelled as sample data, and how many voices were heard first.
 
 ## Worlds and levels
 
@@ -86,26 +107,28 @@ For every level, keep a small design brief: the question it raises, whose perspe
 | Area | Concept | Mechanic | Status |
 |---|---|---|---|
 | Philosophy of science | Paradigm (Kuhn) | Ground and walls exist in only one perspective | Level 1 |
-| Anthropology | Emic and etic (Pike, Harris) | Alternate between an insider's and an outsider's view to cross a gap | Level 2 |
-| Philosophy of science | Anomaly and paradigm shifts | Notice details that do not fit either current perspective; the odd route suggests the map needs revisiting | Level 5 |
+| Anthropology | Emic and etic (Pike, Harris) | Each view has its own stairway; SHIFT shows the other one, but either crosses | Level 2 |
+| Philosophy of science | Anomaly and paradigm shifts | The jump carries farther than either map predicts; a star marks it, then each map opens its own gate | Level 5 |
 | Fallacies | Straw man | A bridge built from a distorted account of another person's view collapses; understanding what they mean reveals a route | Level 3 |
 | Fallacies | False dilemma | Two obvious routes fail; another appears when the traveler questions the framing | Level 4 |
 | Dialectics | Synthesis | The traveler carries useful parts of conflicting views into a route neither map showed alone | Level 6 |
+| Semantics | The map is not the territory (Korzybski) | Word search for what a map is made of | Challenge after level 3 |
+| Fallacies | Ad hominem | Sort campaign messages; a person is attacked instead of a proposal | Challenge after level 9 |
+| Political philosophy | Deliberative democracy (Bessette, Habermas, Fishkin) | Hear the people a decision affects, then vote | Challenge after level 12 |
 | Communication | Signal and noise (Shannon) | Follow a warning through sender and listener perspectives | Level 7 |
 | Communication | One cannot not communicate (Watzlawick et al.) | Read silence while checking how much of its meaning is inferred | Level 8 |
 | Argumentation | Principle of charity | Restate a claim in its strongest reasonable form before challenging it | Level 9 |
 | Epistemology | Appeal to authority | Weigh expertise alongside method, scope and local knowledge | Level 10 |
 | Political philosophy | Veil of ignorance (Rawls) | Choose a rule before learning which position in the community will be yours | Level 11 |
 | Ethics | Ethics of care (Gilligan and later care ethicists) | Consider relationships and concrete needs alongside shared rules | Level 12 |
-| Useful tools | Steelmanning | Unlockable ability: "strengthen" a platform of the other view so it holds | Gadget from level 9 |
+| Useful tools | Steelmanning | Unlockable ability: "strengthen" a platform of the other view so it holds | Gadget from level 9; required in level 12 |
 | Useful tools | Socratic questions | Unlockable ability, e.g. reveal a route no lens shows | Idea |
 | Fallacies | Slippery slope | A literal slope that drags the player to the bottom unless they stop in time | Idea |
-| Fallacies | Ad hominem | A route blocked by attacks on a person's character instead of their reasoning | Idea |
 | Philosophy | Plato's cave | A shadow level where what you see is not what is there | Idea |
 
 ## Scope for the jam
 
-Submission closes 2026-12-01 13:37 PST. The jam's opening-world target remains six levels (paradigm, emic/etic, straw man, false dilemma, anomalies, synthesis), a web build on itch.io, and a public GitHub repository. The Listening City and The Common Ground are expansion drafts for play and review; concepts marked "Idea" remain outside the jam target.
+Submission closes 2026-12-01 13:37 PST. The jam build has three worlds: twelve platform levels and three challenges in three modes, a web build on itch.io (see [Submission](submission.md)) and a public GitHub repository. Concepts marked "Idea" remain outside the jam target; the last concept card says more worlds are on their way.
 
 ## Direction beyond the jam prototype
 
@@ -115,4 +138,5 @@ The longer-term game should offer short, varied challenges that make players cur
 
 - Art direction: flat shapes and colour for the current prototype. For the larger game, each world should have a visual identity, and perspectives should change details, composition and meaning as well as colour.
 - Sound: synthesized for now (`src/synth.rs`), behind `build_bank` in `src/audio.rs` so recorded audio can replace it without touching the rest of the game. The music's two lens versions are an idea worth keeping when real tracks arrive.
-- Languages: English, German and Spanish are built in (L switches). The German and Spanish texts need a native review before the submission.
+- Languages: Spanish (default), English and German are built in; a first visit follows the browser's language when it is English or German, and L or the title's button switches. The German and Spanish texts have not been reviewed by native speakers.
+- More challenge modes are catalogued for after the jam (hangman, crossword, reflective choice, classification of virtues and flaws; see [First Playable Slice](first-playable-slice.md)). Add them when a level needs them.
