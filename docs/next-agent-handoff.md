@@ -9,6 +9,7 @@ Last verified: 2026-11-28
 - Repository: `/home/daniel24/Projects/hackathons/paradigm-shift`, branch `main`. Nothing has been pushed; local `main` is ahead of `origin/main`.
 - Version `0.2.0-preview.3`, tagged `v0.2.0-preview.3`. The submission tag `v0.2.0` is reserved for the build the author validates and uploads.
 - Preview: `make serve` on `http://localhost:4173`. Trunk's server owns `dist/` and `target/wasm32-unknown-unknown`; `make web` uses `build/web` and `target/web`, so both can coexist (avoid editing sources while `make web` runs, or the server starts a rebuild that competes for CPU).
+- Submission package: `build/paradigm-shift-web.zip` (7.8 MB; `index.html`, one `.js`, one `.wasm`) was built with `make web` from the `v0.2.0-preview.3` code, without `SHARE_URL`, and smoke-tested by serving `build/web` locally (title, level 5 on desktop, the sorting challenge in a phone viewport). No `/home/` path is left in it. Rebuild it with `SHARE_URL` once the itch.io address exists. Nothing has been uploaded.
 - Bevy 0.20.1. Game Off closes 2026-12-01 13:37 PST. SD App task #665 stays open until the submission is made.
 
 ## What the game has now
@@ -45,4 +46,4 @@ After the jam, or if time allows:
 - Real playtests of difficulty: level 5's 1.4 jump, level 7's noise speed, level 11's 15 seconds, the sorting round's two allowed mistakes.
 - More challenge modes from the catalogue (hangman, crossword, classifying virtues and flaws) when a level needs them; sharing a challenge so a friend plays the same one.
 - Native sound on WSL needs `sudo apt install libasound2-plugins`; it only affects `make run` in WSL, never the web build, so it is not needed for the submission.
-- The web WebAssembly is about 30 MB uncompressed (about 8 MB zipped); check whether `wasm-opt` runs, and consider trimming Bevy features.
+- The web WebAssembly is about 30 MB uncompressed (about 8 MB zipped). `make web` warns that `strip = true` removes the `target_features` section wasm-bindgen reads; consider stripping after `wasm-opt` instead, check whether `wasm-opt` runs, and trim Bevy features.
