@@ -13,7 +13,12 @@ WEB_TARGET := target/web
 # machine. `make web` checks that none is left.
 WEB_RUSTFLAGS := --remap-path-prefix=$(CURDIR)=paradigm-shift --remap-path-prefix=$(HOME)/.cargo=cargo --remap-path-prefix=$(HOME)/.rustup=rustup
 
-.PHONY: help run brp test check web serve itch clean
+.PHONY: help run brp test check web serve itch deploy clean
+
+# Our own server: the same build as itch.io, served at its own subdomain.
+DEPLOY_HOST := vps-daniel
+DEPLOY_DIR := /var/www/sites/paradigm-shift/public
+DEPLOY_URL := https://paradigm-shift.seriousdesign.net
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
@@ -42,6 +47,12 @@ web: ## Build the optimized web version and zip it for itch.io (set SHARE_URL to
 	cd $(WEB_DIST) && zip -qr ../../$(ZIP) . -x '.stage/*' '.trunk-lock'
 	@echo "Upload $(ZIP) to itch.io as an HTML game (\"This file will be played in the browser\")."
 	@du -h $(ZIP)
+
+deploy: ## Upload the last `make web` build to the server (build with SHARE_URL=https://paradigm-shift.seriousdesign.net)
+	@test -f $(WEB_DIST)/index.html || { echo "error: run make web first"; exit 1; }
+	ssh $(DEPLOY_HOST) 'cp -a $(DEPLOY_DIR) $(DEPLOY_DIR).previous.new && rm -rf $(DEPLOY_DIR).previous && mv $(DEPLOY_DIR).previous.new $(DEPLOY_DIR).previous'
+	rsync -rlptz --no-owner --no-group --chmod=D2755,F644 --exclude '.trunk-lock' --exclude '.stage' --delete $(WEB_DIST)/ $(DEPLOY_HOST):$(DEPLOY_DIR)/
+	@echo "Deployed to $(DEPLOY_URL) (the previous version is in $(DEPLOY_DIR).previous)."
 
 clean: ## Remove build output
 	cargo clean

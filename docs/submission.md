@@ -36,6 +36,17 @@ Play the title screen, level 2, level 5 and one challenge. On a phone, open the 
 5. In the description, include the AI disclosure from the README and note that the German and Spanish texts have not been reviewed by native speakers.
 6. Make the page public, then submit it on the jam page: <https://itch.io/jam/game-off-2026>. The repository must be public on GitHub as well.
 
+## Our own server
+
+The same build is served at https://paradigm-shift.seriousdesign.net, to test on phones without itch.io. Build with that address as the share link, then upload:
+
+```bash
+SHARE_URL=https://paradigm-shift.seriousdesign.net make web
+make deploy   # rsync to vps-daniel:/var/www/sites/paradigm-shift/public, keeping the previous version in public.previous
+```
+
+To roll back, on the server: `mv public public.bad && mv public.previous public`. The Apache vhost (`/etc/apache2/sites-available/paradigm-shift.seriousdesign.net.conf`) serves `.wasm` as `application/wasm`, compresses it (about 30 MB raw, 8 MB sent) and caches the hashed `.js` and `.wasm` for a year while `index.html` is always revalidated, so a new deploy shows up on the next reload. Add `?dev=1` to the address to turn on development mode on a phone, `?dev=0` to turn it off.
+
 ## 4. After submitting
 
 Record the version, the itch.io address and the validation results in `CHANGELOG.md`, tag the submitted commit as `v0.2.0` (annotated), and push only when you decide to.

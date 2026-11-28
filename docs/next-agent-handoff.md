@@ -10,6 +10,7 @@ Last verified: 2026-11-28
 - Version `0.2.0-preview.4`, tagged `v0.2.0-preview.4` (presentation, route map, development mode); `v0.2.0-preview.3` is the previous stage. The submission tag `v0.2.0` is reserved for the build the author validates and uploads.
 - Preview: `make serve` on `http://localhost:4173`. Trunk's server owns `dist/` and `target/wasm32-unknown-unknown`; `make web` uses `build/web` and `target/web`, so both can coexist (avoid editing sources while `make web` runs, or the server starts a rebuild that competes for CPU).
 - Submission package: `build/paradigm-shift-web.zip` (7.8 MB; `index.html`, one `.js`, one `.wasm`) was built with `make web` from the `v0.2.0-preview.3` code (rebuild it for preview 4), without `SHARE_URL`, and smoke-tested by serving `build/web` locally (title, level 5 on desktop, the sorting challenge in a phone viewport). No `/home/` path is left in it. Rebuild it with `SHARE_URL` once the itch.io address exists. Nothing has been uploaded.
+- Server: https://paradigm-shift.seriousdesign.net serves the `make web` build from `vps-daniel:/var/www/sites/paradigm-shift/public` (`make deploy`; see [Submission](submission.md#our-own-server)).
 - Bevy 0.20.1. Game Off closes 2026-12-01 13:37 PST. SD App task #665 stays open until the submission is made.
 
 ## What the game has now
