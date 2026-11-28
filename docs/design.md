@@ -1,6 +1,6 @@
 # Design
 
-Last verified: 2026-11-25
+Last verified: 2026-11-28
 
 ## Pitch
 
@@ -44,7 +44,7 @@ Current schedule:
 | 4 | Lives | Per-world budget (5, 4, 3 in the three worlds). Out of lives: restart the level in world 1, back to the world's first level in worlds 2 and 3 (`out_of_lives` in the manifest). Every respawn, fall or R, costs a life. |
 | 5 | Asks the player's name (`ask: Name`) | Fills `{name}` in level texts from then on: the traveler becomes the player. Shown in the HUD's traveler slot. |
 | 7 | Timer | A clock per level, shown in the HUD's timer slot; respawns do not stop it. Only reaching the goal (`LevelCompleted`) records a run, so the development skip key never sets a record. Best times are kept per level id in `Progress::best_times` and shown on the concept card through its `CardSlot`. |
-| 9 | Steelman gadget | E turns the nearest platform of the other lens (within 3 tiles, the whole run) into steel, solid in both lenses; one charge per level, restored with the platform on respawn. Unlocked on the principle-of-charity level, whose idea it puts into play. No map depends on it yet, and the solver never uses it, so every level still needs SHIFT. |
+| 9 | Steelman gadget | E turns the nearest platform of the other lens (within 3 tiles, the whole run) into steel, solid in both lenses; one charge per level, restored with the platform on respawn. Unlocked on the principle-of-charity level, whose idea it puts into play. No map depends on it yet, and the solver never uses it. The current no-Shift solver records levels 2, 5 and 12 as single-lens exceptions in [src/sim_tests.rs](../src/sim_tests.rs). |
 | 10 | Asks the player's city (`ask: City`) | Fills `{city}`; used in the "Try it" habits of levels 10 and 12, which tie the concept to the player's own surroundings. |
 
 Every screen that leads into a level (card, title, game over) goes through `Progress::level_entry`, which opens the question first when the level asks something the profile does not have yet.
@@ -106,6 +106,10 @@ For every level, keep a small design brief: the question it raises, whose perspe
 ## Scope for the jam
 
 Submission closes 2026-12-01 13:37 PST. The jam's opening-world target remains six levels (paradigm, emic/etic, straw man, false dilemma, anomalies, synthesis), a web build on itch.io, and a public GitHub repository. The Listening City and The Common Ground are expansion drafts for play and review; concepts marked "Idea" remain outside the jam target.
+
+## Direction beyond the jam prototype
+
+The longer-term game should offer short, varied challenges that make players curious enough to try another one and share it. The traveler keeps learning across worlds, but SHIFT is a reusable mechanic rather than a requirement for every level or minigame. This is a design target beyond the current platformer, which now has keyboard and on-screen controls. See [Gameplay architecture](gameplay-architecture.md) for the proposed layers, first-release boundary and challenge brief.
 
 ## Open questions
 

@@ -105,6 +105,11 @@ pub enum Ui {
     Concepts,
     Back,
     Steelman,
+    IntroLine,
+    LeftControl,
+    RightControl,
+    JumpControl,
+    ShiftControl,
 }
 
 pub fn ui(language: Language, key: Ui) -> &'static str {
@@ -149,6 +154,9 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Tagline, En) => "The same world, seen through different eyes.",
         (Ui::Tagline, De) => "Dieselbe Welt, mit anderen Augen gesehen.",
         (Ui::Tagline, Es) => "El mismo mundo, visto con otros ojos.",
+        (Ui::IntroLine, En) => "Change perspective. Find a way forward.",
+        (Ui::IntroLine, De) => "Wechsle die Perspektive. Finde einen Weg.",
+        (Ui::IntroLine, Es) => "Cambia de perspectiva. Encuentra el camino.",
         (Ui::Start, En) => "start",
         (Ui::Start, De) => "starten",
         (Ui::Start, Es) => "empezar",
@@ -206,6 +214,18 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Steelman, En) => "Steelman",
         (Ui::Steelman, De) => "Steelman",
         (Ui::Steelman, Es) => "Hombre de acero",
+        (Ui::LeftControl, En) => "LEFT",
+        (Ui::LeftControl, De) => "LINKS",
+        (Ui::LeftControl, Es) => "IZQ.",
+        (Ui::RightControl, En) => "RIGHT",
+        (Ui::RightControl, De) => "RECHTS",
+        (Ui::RightControl, Es) => "DER.",
+        (Ui::JumpControl, En) => "JUMP",
+        (Ui::JumpControl, De) => "SPRUNG",
+        (Ui::JumpControl, Es) => "SALTO",
+        (Ui::ShiftControl, En) => "SHIFT",
+        (Ui::ShiftControl, De) => "SHIFT",
+        (Ui::ShiftControl, Es) => "SHIFT",
     }
 }
 

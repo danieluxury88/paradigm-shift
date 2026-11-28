@@ -7,6 +7,7 @@
 use bevy::prelude::*;
 
 use crate::AppState;
+use crate::controls::{PlatformActions, PlatformInputSet};
 use crate::lens::{ActiveLens, Lens};
 use crate::level::{Cell, LevelGrid};
 
@@ -22,8 +23,8 @@ pub struct Player {
     pub on_ground: bool,
 }
 
-/// What the player is asking for during one frame. Kept separate from the
-/// keyboard so the same physics can be driven by tests and the solver.
+/// What the player is asking for during one frame. Kept separate from device
+/// input so the same physics can be driven by keyboard, touch, tests and solver.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MoveInput {
     /// -1 left, 0 none, 1 right.
@@ -58,13 +59,18 @@ impl Plugin for PlayerPlugin {
         app.add_message::<Respawned>()
             .add_message::<LevelCompleted>()
             .add_message::<Jumped>()
+            .init_resource::<PlatformActions>()
             .add_systems(
                 OnEnter(AppState::Playing),
                 spawn_player.after(crate::level::spawn_level),
             )
             .add_systems(
                 Update,
-                (move_player, respawn_if_fallen, reach_goal)
+                (
+                    move_player.after(PlatformInputSet),
+                    respawn_if_fallen,
+                    reach_goal,
+                )
                     .chain()
                     .run_if(in_state(AppState::Playing)),
             );
@@ -84,6 +90,7 @@ fn spawn_player(mut commands: Commands, grid: Res<LevelGrid>) {
 pub fn move_player(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
+    actions: Res<PlatformActions>,
     grid: Res<LevelGrid>,
     lens: Res<ActiveLens>,
     mut query: Query<(&mut Player, &mut Transform)>,
@@ -92,15 +99,16 @@ pub fn move_player(
     let Ok((mut player, mut transform)) = query.single_mut() else {
         return;
     };
-    let left = keys.any_pressed([KeyCode::ArrowLeft, KeyCode::KeyA]);
-    let right = keys.any_pressed([KeyCode::ArrowRight, KeyCode::KeyD]);
+    let left = keys.any_pressed([KeyCode::ArrowLeft, KeyCode::KeyA]) || actions.direction < 0;
+    let right = keys.any_pressed([KeyCode::ArrowRight, KeyCode::KeyD]) || actions.direction > 0;
     let input = MoveInput {
         direction: match (left, right) {
             (true, false) => -1,
             (false, true) => 1,
             _ => 0,
         },
-        jump: keys.any_just_pressed([KeyCode::Space, KeyCode::ArrowUp, KeyCode::KeyW]),
+        jump: actions.jump_just_pressed
+            || keys.any_just_pressed([KeyCode::Space, KeyCode::ArrowUp, KeyCode::KeyW]),
     };
     if input.jump && player.on_ground {
         jumped.write(Jumped);

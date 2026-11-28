@@ -4,8 +4,10 @@
 mod audio;
 #[cfg(feature = "brp")]
 mod brp;
+mod camera;
 mod campaign;
 mod card;
+mod controls;
 mod gadgets;
 mod hud;
 mod i18n;
@@ -64,11 +66,13 @@ fn main() {
     .add_plugins((
         // First: it replaces the default font that the other plugins' texts use.
         i18n::I18nPlugin,
+        camera::CameraPlugin,
         campaign::CampaignPlugin,
         // After the campaign and the language: the save restores both.
         save::SavePlugin,
         title::TitlePlugin,
         level::LevelPlugin,
+        controls::ControlsPlugin,
         lens::LensPlugin,
         player::PlayerPlugin,
         straw::StrawPlugin,
@@ -84,8 +88,7 @@ fn main() {
         lives::LivesPlugin,
         timer::TimerPlugin,
         gadgets::GadgetsPlugin,
-    ))
-    .add_systems(Startup, spawn_camera);
+    ));
 
     #[cfg(feature = "brp")]
     app.add_plugins(brp::BrpPlugin);
@@ -102,8 +105,4 @@ fn skip_level(keys: Res<ButtonInput<KeyCode>>, mut next: ResMut<NextState<AppSta
     if keys.just_pressed(KeyCode::KeyN) {
         next.set(AppState::Card);
     }
-}
-
-fn spawn_camera(mut commands: Commands) {
-    commands.spawn(Camera2d);
 }

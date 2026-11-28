@@ -6,7 +6,7 @@ The longer-term story follows one traveler across multiple worlds, entering the 
 
 Made in Rust with [Bevy](https://bevyengine.org) for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026) (theme: SHIFT). Playable in English, German and Spanish.
 
-Last verified: 2026-11-25
+Last verified: 2026-11-28
 
 ## Controls
 
@@ -23,6 +23,8 @@ Last verified: 2026-11-25
 | ENTER | Continue after a concept card |
 | N | Skip the level (development builds only) |
 | BACKSPACE | On the title screen: start a new game instead of continuing |
+
+On the title screen, tap Start or Continue to begin; Enter works on a keyboard. On-screen controls are available while playing: hold the left and right buttons to move, and tap Jump or Shift. They work with touch and mouse; keyboard controls remain available at the same time.
 
 ## The game grows as you play
 
@@ -75,7 +77,7 @@ Requirements: Rust (stable, via rustup) with the `wasm32-unknown-unknown` target
 make run     # play natively in a window
 make test    # unit and simulation tests: maps, translations, and a solver that plays every level
 make check   # fmt, clippy and tests
-make serve   # web build with live reload at http://127.0.0.1:8080
+make serve   # web build with live reload at http://localhost:4173
 make web     # optimized web build zipped in build/ for itch.io
 ```
 

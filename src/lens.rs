@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 
 use crate::AppState;
+use crate::controls::{PlatformActions, PlatformInputSet};
 use crate::level::{Cell, LevelGrid, Tile};
 use crate::player::Player;
 
@@ -63,6 +64,7 @@ pub struct LensPlugin;
 impl Plugin for LensPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ActiveLens>()
+            .init_resource::<PlatformActions>()
             .add_message::<ShiftBlocked>()
             .add_message::<Shifted>()
             .add_systems(OnEnter(AppState::Playing), reset_lens)
@@ -71,7 +73,12 @@ impl Plugin for LensPlugin {
                 // SHIFT is applied before movement, so the frame's physics
                 // always uses the lens the player asked for; the solver
                 // relies on this order.
-                (switch_lens.before(crate::player::move_player), paint_tiles)
+                (
+                    switch_lens
+                        .after(PlatformInputSet)
+                        .before(crate::player::move_player),
+                    paint_tiles,
+                )
                     .chain()
                     .run_if(in_state(AppState::Playing)),
             );
@@ -84,13 +91,16 @@ fn reset_lens(mut lens: ResMut<ActiveLens>) {
 
 fn switch_lens(
     keys: Res<ButtonInput<KeyCode>>,
+    actions: Res<PlatformActions>,
     grid: Res<LevelGrid>,
     mut lens: ResMut<ActiveLens>,
     player: Query<&Transform, With<Player>>,
     mut blocked: MessageWriter<ShiftBlocked>,
     mut shifted: MessageWriter<Shifted>,
 ) {
-    if !(keys.just_pressed(KeyCode::ShiftLeft) || keys.just_pressed(KeyCode::ShiftRight)) {
+    if !actions.shift_just_pressed
+        && !keys.any_just_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight])
+    {
         return;
     }
     let Ok(transform) = player.single() else {

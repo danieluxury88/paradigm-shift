@@ -2,7 +2,7 @@
 
 A reading guide to the code: where each Rust and Bevy concept appears, in a sensible order. Read the file, find the concept, then change something small and run `make run` to see what happens.
 
-Last verified: 2026-11-25
+Last verified: 2026-11-28
 
 ## Suggested reading order
 
@@ -12,7 +12,9 @@ Last verified: 2026-11-25
 | 2 | `src/lens.rs` | `enum`, `impl` blocks, `match`, `Copy` types, match guards (`if owner == lens.0`) | resources (`ActiveLens`), messages (`ShiftBlocked`), change detection (`is_changed`), run conditions (`in_state`) |
 | 3 | `src/level.rs` | structs, `Result<T, String>` and `?`, iterators (`map`, `filter`, `find_map`, `collect`), `Option` and `let … else`, `include_str!`, `serde` + RON, unit tests (`#[cfg(test)]`) | spawning entities, components (`Tile`), `OnEnter`, `DespawnOnExit` |
 | 3b | `src/campaign.rs`, `build.rs` | `include!` of generated code, `Result` with `map_err` and `ok_or_else`, closures returned from functions (`impl Fn`), slices (`levels[..=level]`) | custom `SystemParam` (`Current`), run conditions you write yourself (`unlocked`) |
-| 4 | `src/player.rs` | mutable borrows (`&mut`), a pure function separated from its system (`step` vs `move_player`), `f32::from`, associated constants (`Player::HALF_SIZE`) | queries (`Query`, `single_mut`), `Time`, keyboard input (`ButtonInput<KeyCode>`), system ordering (`.chain()`, `.after()`), `NextState` |
+| 3c | `src/controls.rs` | enums, resources and component markers for device-independent actions | UI buttons, held state (`Pressed`), touch and mouse picking, system sets for input ordering |
+| 3d | `src/title.rs` | state transitions and observer-driven button activation | a touch-friendly title screen with a localized start/continue action |
+| 4 | `src/player.rs` | mutable borrows (`&mut`), a pure function separated from its system (`step` vs `move_player`), `f32::from`, associated constants (`Player::HALF_SIZE`) | queries (`Query`, `single_mut`), `Time`, semantic player actions, system ordering (`.chain()`, `.after()`), `NextState` |
 | 5 | `src/hud.rs` | `format!`, `String` vs `&str` | UI (`Node`, `Text`, `TextFont`, `TextColor`), `children!`, marker components, `MessageReader` |
 | 6 | `src/card.rs` | borrowing data from a resource | a second state's screen, built from level data |
 | 7 | `src/i18n.rs` | `match` on a tuple `(key, language)`, `&'static str`, `#[serde(default)]`, `include_bytes!` | replacing the default font asset, rebuilding UI when a resource changes (`is_changed`, `is_added`) |

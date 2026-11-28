@@ -23,8 +23,8 @@ check: ## Format check, lints and tests
 	cargo clippy --features dev --all-targets -- -D warnings
 	cargo test --features dev
 
-serve: ## Play the web build locally with live reload (http://127.0.0.1:8080)
-	trunk serve
+serve: ## Play the optimized web build locally with live reload (http://localhost:4173)
+	trunk serve --release --address 0.0.0.0 --port 4173
 
 web: ## Build the optimized web version and zip it for itch.io
 	trunk build --release --public-url ./

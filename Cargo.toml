@@ -1,15 +1,16 @@
 [package]
 name = "paradigm-shift"
-version = "0.1.0"
+version = "0.2.0-preview.1"
 edition = "2024"
 description = "A puzzle platformer about seeing the same world through different paradigms. GitHub Game Off 2026 (theme: SHIFT)."
 license = "MIT"
 
 [dependencies]
-# Only the 2D and UI profiles: no 3D renderer, which keeps builds and the web bundle smaller.
+# Only 2D, UI, pointer picking and audio: no 3D renderer, which keeps builds and the web bundle smaller.
 # Audio with WAV only: the game synthesizes its sounds (src/synth.rs), so no compressed
 # format decoder is needed. Add "vorbis" here when recorded .ogg files replace them.
-bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui", "bevy_audio", "wav"] }
+bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui", "ui_picking", "bevy_audio", "wav"] }
+bevy_ui_widgets = { version = "0.20.1", default-features = false }
 ron = "0.12.3"
 serde = { version = "1.0.229", features = ["derive"] }
 # Remote control for coding agents (BRP), only with the `brp` feature. No gamepad support needed.
