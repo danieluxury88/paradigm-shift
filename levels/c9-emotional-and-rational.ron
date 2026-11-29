@@ -1,0 +1,58 @@
+// A short preparation round before the fictional vote: understand a human stake, then examine the plan.
+(
+    title: (
+        en: "Feel the stakes, check the plan",
+        de: "Die Betroffenheit verstehen, den Plan prüfen",
+        es: "Comprender lo que importa y revisar el plan",
+    ),
+    hint: (
+        en: "SHIFT between the emotional and rational planes. Listen to who is affected, then check what the proposal would change.",
+        de: "Wechsle mit SHIFT zwischen der emotionalen und rationalen Ebene. Hör, wer betroffen ist, und prüfe dann, was der Vorschlag ändern würde.",
+        es: "Usa SHIFT para alternar entre el plano emocional y el racional. Escucha a quién afecta y luego examina qué cambiaría la propuesta.",
+    ),
+    mode: Planes((
+        emotional: (
+            en: "Marta depends on the late bus after her evening shift. She is worried that a cheaper schedule will leave her waiting alone; her concern tells the town what is at stake for her.",
+            de: "Marta ist nach ihrer Spätschicht auf den Nachtbus angewiesen. Sie befürchtet, dass ein günstigerer Fahrplan sie allein warten lässt; ihre Sorge zeigt der Stadt, was für sie auf dem Spiel steht.",
+            es: "Marta depende del bus nocturno al salir de su turno. Le preocupa que un horario más barato la deje esperando sola; su preocupación muestra qué está en juego para ella.",
+        ),
+        rational: (
+            en: "Check the count: the late route carries three people on ordinary weekdays and fourteen on Fridays. The proposed replacement costs half as much but would not run on Fridays.",
+            de: "Prüf die Zahlen: Die Nachtlinie befördert an normalen Wochentagen drei Personen, freitags aber vierzehn. Der Ersatzplan kostet halb so viel, würde freitags jedoch nicht fahren.",
+            es: "Revisa el recuento: la ruta nocturna lleva a tres personas entre semana y a catorce los viernes. La alternativa cuesta la mitad, pero no funcionaría los viernes.",
+        ),
+        integration: (
+            en: "For a vote, take people's concerns seriously and use reasons to compare evidence, costs, alternatives and consequences. Emotion helps reveal what matters; reason helps judge what a proposal may do.",
+            de: "Nimm vor einer Abstimmung die Anliegen der Menschen ernst und vergleiche mit Gründen Belege, Kosten, Alternativen und Folgen. Gefühle zeigen, was wichtig ist; Vernunft hilft einzuschätzen, was ein Vorschlag bewirken könnte.",
+            es: "Para votar, toma en serio las preocupaciones de las personas y usa razones para comparar pruebas, costes, alternativas y consecuencias. Las emociones revelan qué importa; la razón ayuda a evaluar qué puede lograr una propuesta.",
+        ),
+    )),
+    card: (
+        term: (
+            en: "Emotional and rational planes",
+            de: "Emotionale und rationale Ebenen",
+            es: "Planos emocional y racional",
+        ),
+        origin: (
+            en: "Two complementary ways to understand a public decision",
+            de: "Zwei ergänzende Wege, eine öffentliche Entscheidung zu verstehen",
+            es: "Dos formas complementarias de comprender una decisión pública",
+        ),
+        definition: (
+            en: "Emotions can show whose needs are at stake. Reason helps test claims and compare likely outcomes. Deliberation uses both, with evidence guiding the vote.",
+            de: "Gefühle können zeigen, wessen Bedürfnisse auf dem Spiel stehen. Vernunft hilft, Aussagen zu prüfen und mögliche Folgen zu vergleichen. Gute Beratung nutzt beides; Belege leiten die Abstimmung.",
+            es: "Las emociones pueden mostrar qué necesidades están en juego. La razón ayuda a comprobar afirmaciones y comparar consecuencias posibles. Deliberar requiere ambas; las pruebas orientan el voto.",
+        ),
+        example: (
+            en: "A resident's fear about losing a bus matters. Timetables, costs and other routes help decide which response will work.",
+            de: "Die Angst einer Anwohnerin, den Bus zu verlieren, zählt. Fahrpläne, Kosten und andere Routen helfen zu entscheiden, welche Lösung funktioniert.",
+            es: "Importa el temor de una vecina a perder el bus. Los horarios, costes y rutas alternativas ayudan a decidir qué solución funcionaría.",
+        ),
+        practice: (
+            en: "Before voting, ask both: who is affected, and what evidence helps compare the options?",
+            de: "Frag vor der Abstimmung beides: Wer ist betroffen, und welche Belege helfen, die Möglichkeiten zu vergleichen?",
+            es: "Antes de votar, pregunta ambas cosas: ¿a quién afecta y qué pruebas ayudan a comparar las opciones?",
+        ),
+        builds_on: ["13-thinking-together", "14-the-borrowed-answer"],
+    ),
+)

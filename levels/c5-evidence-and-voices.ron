@@ -1,0 +1,54 @@
+// After the campaign-message challenge: a larger all-directions grid makes
+// the player revisit the evidence vocabulary before the final vote.
+(
+    title: (
+        en: "Evidence and voices",
+        de: "Belege und Stimmen",
+        es: "Evidencia y voces",
+    ),
+    hint: (
+        en: "Find the words hidden in every direction, then bring them to the vote.",
+        de: "Finde die Wörter in allen Richtungen und nimm sie mit zur Abstimmung.",
+        es: "Encuentra las palabras en todas las direcciones y llévalas a la votación.",
+    ),
+    mode: Words((
+        size: 9,
+        seed: 53,
+        reversed: true,
+        words: [
+            (en: "voice", de: "Stimme", es: "voz"),
+            (en: "source", de: "Quelle", es: "fuente"),
+            (en: "proof", de: "Beleg", es: "prueba"),
+            (en: "listen", de: "hören", es: "escucha"),
+            (en: "needs", de: "Bedarf", es: "necesidad"),
+        ],
+    )),
+    card: (
+        term: (
+            en: "Evidence and listening",
+            de: "Belege und Zuhören",
+            es: "Evidencia y escucha",
+        ),
+        origin: (
+            en: "A practical habit of public reasoning",
+            de: "Eine praktische Gewohnheit öffentlichen Begründens",
+            es: "Un hábito práctico del razonamiento público",
+        ),
+        definition: (
+            en: "A fair decision makes room for the people affected, the reasons they offer and the evidence that can be checked.",
+            de: "Eine faire Entscheidung berücksichtigt die Betroffenen, ihre Gründe und überprüfbare Belege.",
+            es: "Una decisión justa escucha a quienes afecta, considera sus razones y examina la evidencia que puede comprobarse.",
+        ),
+        example: (
+            en: "Two residents may describe the same bus route differently because they travel at different hours.",
+            de: "Zwei Anwohner können dieselbe Buslinie unterschiedlich beschreiben, weil sie zu verschiedenen Zeiten fahren.",
+            es: "Dos vecinos pueden describir de manera distinta la misma ruta de bus porque viajan a horas diferentes.",
+        ),
+        practice: (
+            en: "Before choosing, ask who has not been heard and which claim could be checked.",
+            de: "Frag vor einer Entscheidung, wer noch nicht gehört wurde und welche Aussage überprüfbar ist.",
+            es: "Antes de elegir, pregunta quién aún no ha sido escuchado y qué afirmación se puede comprobar.",
+        ),
+        builds_on: ["c2-the-campaign-square", "13-thinking-together"],
+    ),
+)

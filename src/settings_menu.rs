@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use bevy_ui_widgets::Activate;
 
 use crate::AppState;
+use crate::audio::AudioTestButton;
 use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::save::Settings;
 use crate::ui_kit::{KeyHint, big_button, quiet_button};
@@ -18,7 +19,7 @@ struct SettingsRoot;
 pub(crate) struct SoundButton;
 
 #[derive(Component)]
-struct LanguageButton;
+pub(crate) struct LanguageButton;
 
 #[derive(Component)]
 struct BackButton;
@@ -78,6 +79,7 @@ fn spawn(
                 &fonts,
                 SoundButton,
             ),
+            quiet_button(ui(lang, Ui::TestSound), &fonts, AudioTestButton),
             big_button(
                 format!("{} · {}", ui(lang, Ui::LanguageKey), lang.code()),
                 &fonts,

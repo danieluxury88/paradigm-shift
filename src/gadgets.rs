@@ -54,7 +54,8 @@ impl Plugin for GadgetsPlugin {
                     .after(crate::player::respawn_if_fallen)
                     .after(crate::controls::PlatformInputSet)
                     .run_if(in_state(AppState::Playing))
-                    .run_if(unlocked(Feature::Steelman)),
+                    .run_if(unlocked(Feature::Steelman))
+                    .run_if(crate::pause::not_paused),
             );
     }
 }

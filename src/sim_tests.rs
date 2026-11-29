@@ -5,8 +5,6 @@
 use std::time::Duration;
 
 use bevy::ecs::system::RunSystemOnce;
-use bevy::input::ButtonState;
-use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
@@ -44,7 +42,6 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
             bold: Handle::default(),
         })
         .init_state::<AppState>()
-        .add_message::<KeyboardInput>()
         .insert_resource(crate::save::SaveStore(store))
         .add_plugins((
             crate::campaign::CampaignPlugin,
@@ -63,6 +60,9 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
         ))
         .add_plugins((
             crate::minigame::MinigamePlugin,
+            crate::aim::AimPlugin,
+            crate::planes::PlanesPlugin,
+            crate::values::ValuesPlugin,
             crate::sort::SortPlugin,
             crate::vote::VotePlugin,
             crate::words::WordsPlugin,
@@ -70,6 +70,7 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
             crate::route::RoutePlugin,
             crate::intro::IntroPlugin,
             crate::settings_menu::SettingsMenuPlugin,
+            crate::title::TitlePlugin,
             crate::ui_kit::UiKitPlugin,
         ));
     app.world_mut().resource_mut::<Progress>().level = level;
@@ -78,6 +79,10 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
         .data
         .mode
         .is_platform();
+    // Initialize the title state before forcing a direct level entry. This
+    // mirrors a user starting after the app's first frame without letting
+    // the initial-state transition overwrite the test's requested screen.
+    app.update();
     app.world_mut()
         .resource_mut::<NextState<AppState>>()
         .set(if platform {
@@ -87,6 +92,16 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
         });
     app.update();
     app.update();
+    let expected = if platform {
+        AppState::Playing
+    } else {
+        AppState::Minigame
+    };
+    assert_eq!(
+        *app.world().resource::<State<AppState>>().get(),
+        expected,
+        "test fixture did not enter its requested level"
+    );
     app
 }
 
@@ -133,7 +148,7 @@ fn run(app: &mut App, frames: usize) {
 
 #[test]
 fn holding_right_moves_right_steadily() {
-    let mut app = game(0);
+    let mut app = game(level_index("01-two-ways-of-seeing"));
     run(&mut app, 30); // land on the ground first
     let mut previous = player_position(&mut app);
     hold(&mut app, KeyCode::ArrowRight);
@@ -149,7 +164,7 @@ fn holding_right_moves_right_steadily() {
 
 #[test]
 fn jumping_into_the_level_one_wall_does_not_pass_through() {
-    let mut app = game(0);
+    let mut app = game(level_index("01-two-ways-of-seeing"));
     run(&mut app, 30);
 
     hold(&mut app, KeyCode::ArrowRight);
@@ -434,7 +449,10 @@ fn lives_carry_over_within_a_world_and_refill_in_the_next() {
 #[test]
 fn progress_is_saved_and_restored_in_the_next_session() {
     let store = std::sync::Arc::new(crate::save::MemoryStore::default());
-    let mut first = game_with_store(0, Box::new(store.clone()));
+    let mut first = game_with_store(
+        level_index("01-two-ways-of-seeing"),
+        Box::new(store.clone()),
+    );
     assert!(store.load().is_none(), "loading alone writes nothing");
     go_to_level(&mut first, 5);
     assert!(store.load().is_some(), "the new level was saved");
@@ -450,21 +468,6 @@ fn progress_is_saved_and_restored_in_the_next_session() {
     assert!(second.world().resource::<crate::save::SaveFound>().0);
 }
 
-/// Types text the way a keyboard would: one pressed `KeyboardInput` per key.
-fn type_keys(app: &mut App, keys: &[Key]) {
-    for key in keys {
-        app.world_mut().write_message(KeyboardInput {
-            key_code: KeyCode::KeyA,
-            logical_key: key.clone(),
-            state: ButtonState::Pressed,
-            text: None,
-            repeat: false,
-            window: Entity::PLACEHOLDER,
-        });
-        run(app, 1);
-    }
-}
-
 #[test]
 fn level_6_asks_for_the_name_and_the_texts_use_it() {
     let level_6 = level_index("06-the-unfitting-star");
@@ -477,9 +480,19 @@ fn level_6_asks_for_the_name_and_the_texts_use_it() {
     run(&mut app, 1);
     assert_eq!(state(&app), AppState::Prompt);
 
-    let ada = ["A", "d", "a"].map(|c| Key::Character(c.into()));
-    type_keys(&mut app, &ada);
-    type_keys(&mut app, &[Key::Enter]);
+    let mut fields = app.world_mut().query::<&mut bevy::text::EditableText>();
+    fields
+        .single_mut(app.world_mut())
+        .expect("one editable profile field")
+        .editor_mut()
+        .set_text("Ada");
+    let confirm = app
+        .world_mut()
+        .query_filtered::<Entity, With<crate::prompt::ConfirmButton>>()
+        .single(app.world())
+        .expect("visible confirm button");
+    app.world_mut()
+        .trigger(bevy_ui_widgets::Activate { entity: confirm });
     run(&mut app, 1);
     assert_eq!(state(&app), AppState::Playing);
     run(&mut app, 2);
@@ -545,7 +558,7 @@ fn the_timer_records_best_times_once_unlocked() {
 
 #[test]
 fn solved_levels_go_into_the_journal_which_j_opens_from_the_card() {
-    let mut app = assert_solvable(0);
+    let mut app = assert_solvable(level_index("01-two-ways-of-seeing"));
     assert_eq!(app.world().resource::<Progress>().completed.len(), 1);
     // Level 1 has no journal yet: J does nothing on its card.
     run(&mut app, 1);
@@ -810,18 +823,19 @@ fn set_dev(app: &mut App, on: bool) {
 
 #[test]
 fn dev_mode_moves_between_levels_and_rebuilds_them() {
-    let mut app = game(0);
+    let mut app = game(level_index("01-two-ways-of-seeing"));
+    let first = level_index("01-two-ways-of-seeing");
     // Off by default: the keys do nothing.
     tap(&mut app, KeyCode::BracketRight);
     run(&mut app, 2);
-    assert_eq!(app.world().resource::<Progress>().level, 0);
+    assert_eq!(app.world().resource::<Progress>().level, first);
 
     set_dev(&mut app, true);
     run(&mut app, 1);
     let start = player_position(&mut app);
     tap(&mut app, KeyCode::BracketRight);
     run(&mut app, 2);
-    assert_eq!(app.world().resource::<Progress>().level, 1);
+    assert_eq!(app.world().resource::<Progress>().level, first + 1);
     assert_eq!(state(&app), AppState::Playing);
     // Entering `Playing` again rebuilt the level: one player, on level 2's
     // start, not level 1's.
@@ -830,7 +844,7 @@ fn dev_mode_moves_between_levels_and_rebuilds_them() {
 
     tap(&mut app, KeyCode::BracketLeft);
     run(&mut app, 2);
-    assert_eq!(app.world().resource::<Progress>().level, 0);
+    assert_eq!(app.world().resource::<Progress>().level, first);
     // Back on level 1's start cell (the player may still be landing).
     assert!(player_position(&mut app).distance(start) < crate::TILE / 2.0);
 
@@ -879,7 +893,7 @@ fn the_route_map_opens_only_the_levels_reached() {
 
 #[test]
 fn the_route_map_replays_a_solved_level() {
-    let mut app = game(0);
+    let mut app = game(level_index("01-two-ways-of-seeing"));
     {
         let campaign = Campaign::load();
         let mut progress = app.world_mut().resource_mut::<Progress>();
@@ -928,7 +942,7 @@ fn the_route_map_replays_a_solved_level() {
 
 #[test]
 fn the_presentation_leads_into_level_1_or_back_to_the_title() {
-    let mut app = game(0);
+    let mut app = game(level_index("01-two-ways-of-seeing"));
     {
         let world = app.world_mut();
         world.resource_scope(|world, mut view: Mut<crate::intro::IntroView>| {
@@ -941,7 +955,7 @@ fn the_presentation_leads_into_level_1_or_back_to_the_title() {
     }
     run(&mut app, 2);
     assert_eq!(state(&app), AppState::Intro);
-    for _ in 0..3 {
+    for _ in 0..4 {
         tap(&mut app, KeyCode::Enter);
         run(&mut app, 1);
         assert_eq!(state(&app), AppState::Intro);
@@ -968,8 +982,102 @@ fn the_presentation_leads_into_level_1_or_back_to_the_title() {
 }
 
 #[test]
+fn the_opening_aim_challenge_spawns_its_controls() {
+    let mut app = game(level_index("c0-aim-for-the-good"));
+    assert_eq!(state(&app), AppState::Minigame);
+    let buttons = app
+        .world_mut()
+        .query_filtered::<Entity, With<bevy_ui_widgets::Button>>()
+        .iter(app.world())
+        .count();
+    assert_eq!(
+        buttons, 2,
+        "the aim challenge should offer fire and retry controls"
+    );
+}
+
+#[test]
+fn the_emotional_and_rational_planes_are_both_seen_before_the_vote_reflection() {
+    let mut app = game(level_index("c9-emotional-and-rational"));
+    assert_eq!(state(&app), AppState::Minigame);
+
+    tap(&mut app, KeyCode::Enter);
+    run(&mut app, 1);
+    assert_eq!(
+        state(&app),
+        AppState::Minigame,
+        "ready is hidden until both planes are seen"
+    );
+
+    tap(&mut app, KeyCode::ShiftLeft);
+    run(&mut app, 1);
+    tap(&mut app, KeyCode::Enter);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Card);
+}
+
+#[test]
+fn the_values_round_mixes_choices_and_finishes_when_its_timer_expires() {
+    let mut app = game(level_index("c10-choose-the-qualities"));
+    assert_eq!(state(&app), AppState::Minigame);
+    let level = app.world().resource::<Progress>().level;
+    let crate::level::Mode::Values(data) =
+        &app.world().resource::<Campaign>().levels[level].data.mode
+    else {
+        panic!("expected the reusable values mode");
+    };
+    let data = data.clone();
+    let options: Vec<(Entity, usize)> = app
+        .world_mut()
+        .query::<(Entity, &crate::values::OptionButton)>()
+        .iter(app.world())
+        .map(|(entity, option)| (entity, option.0))
+        .collect();
+    assert!((data.min_visible..=data.max_visible).contains(&options.len()));
+    let desirable = options
+        .iter()
+        .find(|(_, index)| data.options[*index].desirable)
+        .expect("the mixed list includes a virtue")
+        .0;
+    app.world_mut()
+        .trigger(bevy_ui_widgets::Activate { entity: desirable });
+    run(&mut app, 1);
+    let red_flag = app
+        .world_mut()
+        .query::<(Entity, &crate::values::OptionButton)>()
+        .iter(app.world())
+        .find(|(_, option)| !data.options[option.0].desirable)
+        .expect("the mixed list includes a red flag")
+        .0;
+    app.world_mut()
+        .trigger(bevy_ui_widgets::Activate { entity: red_flag });
+    run(&mut app, 1);
+    run(&mut app, 730);
+    assert_eq!(state(&app), AppState::Card);
+    let summary = &app.world().resource::<crate::minigame::RoundSummary>().0;
+    assert!(!summary[0].is_empty());
+    assert!(summary[1].ends_with("1"));
+}
+
+#[test]
+fn the_title_menu_only_shows_start_and_settings() {
+    let mut app = game(level_index("c0-aim-for-the-good"));
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::Title);
+    run(&mut app, 2);
+    assert_eq!(state(&app), AppState::Title);
+    let buttons = app
+        .world_mut()
+        .query_filtered::<Entity, With<bevy_ui_widgets::Button>>()
+        .iter(app.world())
+        .count();
+    assert_eq!(buttons, 2, "a fresh title shows Start and Settings only");
+}
+
+#[test]
 fn the_settings_screen_switches_sound_and_returns_to_the_title() {
-    let mut app = game(0);
+    let mut app = game(level_index("01-two-ways-of-seeing"));
     app.world_mut()
         .resource_mut::<NextState<AppState>>()
         .set(AppState::Settings);
@@ -992,6 +1100,21 @@ fn the_settings_screen_switches_sound_and_returns_to_the_title() {
         assert_eq!(muted(&app), expected);
     }
 
+    let language_before = *app.world().resource::<crate::i18n::Language>();
+    let language_button = app
+        .world_mut()
+        .query_filtered::<Entity, With<crate::settings_menu::LanguageButton>>()
+        .single(app.world())
+        .unwrap();
+    app.world_mut().trigger(bevy_ui_widgets::Activate {
+        entity: language_button,
+    });
+    run(&mut app, 2);
+    assert_eq!(
+        *app.world().resource::<crate::i18n::Language>(),
+        language_before.next()
+    );
+
     tap(&mut app, KeyCode::Escape);
     run(&mut app, 2);
     assert_eq!(state(&app), AppState::Title);
@@ -999,7 +1122,7 @@ fn the_settings_screen_switches_sound_and_returns_to_the_title() {
 
 #[test]
 fn key_hints_hide_on_a_touch_screen() {
-    let mut app = game(0);
+    let mut app = game(level_index("01-two-ways-of-seeing"));
     let hint = app
         .world_mut()
         .spawn((Text::new("[M] sound"), crate::ui_kit::KeyHint))

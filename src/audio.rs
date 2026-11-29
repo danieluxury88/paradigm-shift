@@ -15,8 +15,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use bevy::audio::{AudioSinkPlayback, Volume};
+use bevy::audio::{AudioSinkPlayback, PlaybackSettings, Volume};
 use bevy::prelude::*;
+use bevy_ui_widgets::Activate;
 
 use crate::AppState;
 use crate::campaign::{Current, Feature, unlocked};
@@ -37,6 +38,16 @@ pub struct SoundBank {
     effects: HashMap<Effect, Handle<AudioSource>>,
     /// Per world: the music for the first and the second lens.
     music: Vec<[Handle<AudioSource>; 2]>,
+}
+
+/// Button in the settings screen that confirms whether web audio is audible.
+#[derive(Component)]
+pub(crate) struct AudioTestButton;
+
+impl SoundBank {
+    fn test_sound(&self) -> Handle<AudioSource> {
+        self.effects[&Effect::Jump].clone()
+    }
 }
 
 /// The one place that decides where sounds come from.
@@ -77,8 +88,23 @@ impl Plugin for AudioPlugin {
                 OnEnter(AppState::Playing),
                 start_world_music.run_if(unlocked(Feature::Music)),
             )
-            .add_systems(Update, (toggle_mute, crossfade_music).chain());
+            .add_systems(Update, (toggle_mute, crossfade_music).chain())
+            .add_observer(play_test_sound);
     }
+}
+
+fn play_test_sound(
+    activate: On<Activate>,
+    buttons: Query<(), With<AudioTestButton>>,
+    bank: Res<SoundBank>,
+    mut settings: ResMut<Settings>,
+    mut commands: Commands,
+) {
+    if buttons.get(activate.entity).is_err() {
+        return;
+    }
+    settings.muted = false;
+    commands.spawn((AudioPlayer(bank.test_sound()), PlaybackSettings::DESPAWN));
 }
 
 fn setup_bank(

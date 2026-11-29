@@ -2,11 +2,13 @@
 
 A puzzle game about seeing the same world through different paradigms. In its platform levels, SHIFT changes lens: ground that is solid in one way of seeing is only a faint outline in the other. Between them, short challenges play differently: a word search, sorting campaign messages into fallacies, and a vote that first asks "are you ready to vote?". Each level or challenge makes you experience one idea from philosophy, anthropology, communication, argumentation or politics, then a concept card names it and lets you share it.
 
-The longer-term story follows one traveler across multiple worlds, entering the perspectives of the people who live in them. Three worlds are playable: eighteen platform levels and three challenges, where each concept builds on earlier ones.
+The longer-term story follows one traveler across multiple worlds, entering the perspectives of the people who live in them. Three worlds are playable: eighteen platform levels and eleven challenges across six challenge modes, where each concept builds on earlier ones.
 
 Made in Rust with [Bevy](https://bevyengine.org) for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026) (theme: SHIFT). Playable in Spanish (the default), English and German: a first visit follows the browser's language when it is English or German.
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
+
+The web page shows a lightweight loading screen while the WebAssembly game initializes, then reveals the game canvas.
 
 ## Controls
 
@@ -24,14 +26,14 @@ Last verified: 2026-11-28
 | 1–4 | In a challenge: choose a group (sorting), a voice or an option (voting) |
 | V / ESC | Voting: go to the ballot / back to the voices |
 | BACKSPACE | On the title screen: start a new game instead of continuing |
-| R / I / S | On the title screen: open the route map / replay the presentation / open the settings (sound, language) |
+| S | On the title screen: open Settings (sound and language) |
 | F2 | Development mode on / off (see below) |
 
-Every screen can be played by touch or mouse: the title (start, continue, route map, new game, presentation, language, settings), the settings screen (sound, language), the presentation, the concept card (continue, journal, share), the journal, the name and city questions (on a phone, the confirm button opens the browser's text box so the keyboard appears) and the challenges. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 12 a STEEL button uses the Steelman. Keyboard controls remain available at the same time; on a touch screen the texts that name keys are hidden until a key is pressed. The title shows the game's version at the bottom. In the word search, touch the first and last letter of a word, or drag across it.
+Every screen can be played by touch or mouse: the title keeps the main choices to Start or Continue, New Game when a save exists, and Settings. Settings contains sound and language. A new game includes the short presentation before its first challenge; the route map is available from the in-game pause menu after progress begins. Other screens include the concept card (continue, journal, share), journal, name and city questions (tap or click the visible text field to type) and challenges. During an active screen, use the top-right **Pause** button or Escape to open settings, the route map or the title screen; choose Continue to return to the same screen. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 12 a STEEL button uses the Steelman. Keyboard controls remain available at the same time; on a touch screen the texts that name keys are hidden until a key is pressed. The title shows the game's version at the bottom. In the word search, touch the first and last letter of a word, or drag across it.
 
 ### Presentation and route map
 
-A new game opens with a four-slide presentation of the premise, with a strip of tiles that shifts between the two lenses; the title's "intro" button shows it again. Once a level is solved, the title also offers the **route map**: every world and level in play order, with solved levels filled, the next one ringed in yellow and the rest faded. Tap a level to see its name and concept, tap it again (or the play button, or ENTER) to play it. Any solved level, and the one after it, can be replayed.
+A new game opens with a five-slide presentation of the premise, ending with Leibniz's question in Hanover in 1714; a strip of tiles shifts between the two lenses. Once a level is solved, the pause menu offers the **route map**: every world and level in play order, with solved levels filled, the next one ringed in yellow and the rest faded. Tap a level to see its name and concept, tap it again (or the play button, or ENTER) to play it. Any solved level, and the one after it, can be replayed.
 
 ### Development mode
 
@@ -62,7 +64,7 @@ Some levels change their own rules (`rules:` in the level file), without retunin
 
 All sounds are synthesized at startup by `src/synth.rs` (simple tones, no audio files), which keeps the web bundle small. They are all reached through the `SoundBank` that `build_bank` in `src/audio.rs` fills, and the rest of the game only sends messages (jump, shift, respawn, goal). To use recorded audio, load the files in `build_bank` with the `AssetServer` (for example `assets/audio/jump.ogg`) and add the matching format feature (`vorbis` for .ogg) to Bevy in `Cargo.toml`; nothing else changes. Keep both music versions of a world the same length so the crossfade stays in sync.
 
-On WSL, native builds need `libasound2-plugins` for sound to reach WSLg's PulseAudio; without it the game runs silently and logs "No audio device found".
+The browser audio context waits for the first keyboard, mouse or touch gesture before it starts. The settings screen's **Test sound** button turns sound on and plays an effect; use it to check browser audio output. On WSL, native builds need `libasound2-plugins` for sound to reach WSLg's PulseAudio; without it the game runs silently and logs "No audio device found".
 
 ### Saving
 
@@ -74,10 +76,12 @@ Each concept leaves a mechanic that comes back later, combined with others, and 
 
 | # | World | Level | Plays as | Perspectives | Concept | Builds on |
 |---|---|---|---|---|---|---|
+| Challenge | The First Crossing | Aim for the good | Rotating-angle shot | — | Orienting toward the good | — |
 | 1 | The First Crossing | Two ways of seeing | Platform | Order / Freedom | Paradigm (Kuhn) | — |
 | 2 | The First Crossing | Inside and outside | Platform; SHIFT optional | Outsider (etic) / Insider (emic) | Emic and etic (Pike, Harris) | Paradigm |
 | 3 | The First Crossing | Men of straw | Platform, straw | Win the debate / Understand the other | Straw man | — |
 | Challenge | The First Crossing | Map and territory | Word search | — | The map is not the territory (Korzybski) | Paradigm |
+| Challenge | The First Crossing | Ideas and the good | Word search with all eight directions | — | Orientation toward the good | The Shift |
 | 4 | The First Crossing | Either, or…? | Platform | Either/or / Look for more | False dilemma | — |
 | 5 | The First Crossing | What fits | Platform, straw | What I expect / What is there | Confirmation bias (Wason) | Paradigm, straw man |
 | 6 | The First Crossing | The unfitting star | Platform, longer jump | The old map / The new map | Anomaly (Kuhn) | Paradigm |
@@ -88,15 +92,21 @@ Each concept leaves a mechanic that comes back later, combined with others, and 
 | 11 | The Listening City | The echo chamber | Platform, rising noise, straw | My circle / The wider street | Echo chamber (Sunstein) | Signal and noise, confirmation bias, straw man |
 | 12 | The Listening City | A fair reading | Platform, straw | The quick reply / The charitable reading | Principle of charity | Straw man, false dilemma |
 | 13 | The Listening City | Thinking together | Platform, rising noise, straw, needs the Steelman | What I say / What you hear | Dialogue (Bohm) | Principle of charity, one cannot not communicate, signal and noise |
-| Challenge | The Listening City | The campaign square | Sorting | The headline / The full quote | Ad hominem | Straw man, false dilemma |
+| Challenge | The Listening City | The straw-man posters | Sorting · 3 messages | The headline / The full quote | Straw man | Men of straw |
+| Challenge | The Listening City | Evidence and voices | Reverse word search | — | Evidence and listening | Campaign square, dialogue |
 | 14 | The Common Ground | The borrowed answer | Platform | The expert's map / The residents' account | Appeal to authority | Emic and etic, paradigm |
+| Challenge | The Common Ground | False choices | Sorting · 3 messages | The headline / The full quote | False dilemma | Either, or…? |
 | 15 | The Common Ground | The slippery slope | Platform, straw | The warning / The evidence | Slippery slope | False dilemma, straw man, appeal to authority |
+| Challenge | The Common Ground | People or reasons? | Sorting · 3 messages | The headline / The full quote | Ad hominem | Men of straw |
 | 16 | The Common Ground | The unassigned seat | Platform, countdown | The rule maker / The person affected | Veil of ignorance (Rawls) | Synthesis |
+| Challenge | The Common Ground | Reasons you can check | Sorting · 3 messages | The headline / The full quote | Fair argument | Thinking together |
 | 17 | The Common Ground | The nearby need | Platform, needs the Steelman | The shared rule / The nearby need | Ethics of care | Principle of charity, dialogue |
 | 18 | The Common Ground | Overlapping ground | Platform, straw, countdown, needs the Steelman | My reasons / Your reasons | Overlapping consensus (Rawls) | Veil of ignorance, ethics of care, synthesis, principle of charity |
+| Challenge | The Common Ground | Feel the stakes, check the plan | SHIFT between emotional and rational planes | A resident's concern / route counts and costs | Deliberation uses both; evidence guides the vote | Thinking together, appeal to authority |
+| Challenge | The Common Ground | What should a public leader be like? | Timed, mixed virtue selection | A fictional candidate's qualities | Civic virtues and red flags | Appeal to authority, emotional/rational deliberation |
 | Challenge | The Common Ground | Ready to vote? | Voting | Four residents | Deliberative democracy | Dialogue, principle of charity, veil of ignorance |
 
-Challenges are named "Challenge" in the game rather than numbered, so adding one never renumbers the levels around it. All parties, people and places are fictional; the sorting round gives the Cat Party and the Dog Party the same fallacies, and the vote has no right answer. The planned concepts and the full design are in [docs/design.md](docs/design.md); the current state and remaining work are in [docs/next-agent-handoff.md](docs/next-agent-handoff.md).
+Challenges are named "Challenge" in the game rather than numbered, so adding one never renumbers the levels around it. The campaign messages are grouped by theme, with no sorting round longer than three messages; platforming and word search break up the sequence. All parties, people and places are fictional, and the vote has no right answer. The planned concepts and the full design are in [docs/design.md](docs/design.md); the campaign map and future play-mode structure are in [docs/game-structure.md](docs/game-structure.md); the current state and remaining work are in [docs/next-agent-handoff.md](docs/next-agent-handoff.md).
 
 ## Development
 
@@ -122,7 +132,7 @@ On macOS, put `~/.cargo/bin` on your shell's `PATH` (for example `. "$HOME/.carg
 
 1. Copy a file in `levels/` and edit it. Map legend: `#` solid in every lens, `A` solid only in the first lens, `B` solid only in the second, `S` straw (looks solid, collapses when stood on), `P` start, `G` goal, `.` empty. All rows must have the same width, with exactly one `P` and one `G`.
 2. Write every text in English (`en`), German (`de`) and Spanish (`es`). The world name lives in `levels/worlds.ron`, not in the level file. Texts may use `{name}` and `{city}` (the player's answers, or a neutral word while unknown); any other `{...}` fails `make test`. A level can ask for one of them first with `ask: Name` or `ask: City` in the manifest.
-3. Optionally change the level's own rules: `rules: (jump: 1.4)`, `rules: (rising: (delay: 2.0, speed: 0.25))` or `rules: (time_limit: 15.0)`. Decorations that never collide go under `effects:`, e.g. `effects: [Star((8, 6))]`.
+3. Optionally change the level's own rules: `rules: (jump: 1.4)`, `rules: (rising: (delay: 2.0, speed: 0.25))` or `rules: (time_limit: 15.0)`. Stars listed under `effects:` are collectible insight fragments, e.g. `effects: [Star((8, 6))]`; collection persists once per level and is announced to the player.
 4. List it in its world in `levels/worlds.ron`, which sets the play order. Files are embedded by `build.rs`, so no Rust code changes; a file missing from the manifest, or listed twice, fails at startup and in `make test`.
 5. Run `make test`: a broken map, a missing translation or an unsolvable level fails there with the file name and the reason. No scripted solution is needed: `src/solver.rs` searches for a route with the game's own physics and rules, and `src/sim_tests.rs` replays it in the headless app. Another test checks that the level cannot be solved without SHIFT; level 2 is the one intended exception (`SHIFT_OPTIONAL`). A level listed in `NEEDS_STEELMAN` must also fail without the gadget. While designing a map, `LEVEL=<id> cargo test --features dev check_one_level -- --ignored --nocapture` reports whether that one level has a route in one lens, with SHIFT and with the Steelman, and replays it. To nest concepts, list the earlier levels a level reuses in its card's `builds_on: ["03-straw-men", ...]`: the card and the journal name them, and the campaign refuses a level that names a later one.
 
@@ -130,7 +140,7 @@ With the ordinary rules the player jumps about three tiles high and five tiles f
 
 ### Adding a challenge
 
-A challenge is a level file with a `mode:` instead of a map: `Words((size, seed, words, time_limit))`, `Sort((bins, items, mistakes))` or `Vote((question, voices, options, sample))`. See `levels/c1-map-and-territory.ron`, `levels/c2-the-campaign-square.ron` and `levels/c3-ready-to-vote.ron`. Name the file `cN-...`, list it between levels in `levels/worlds.ron`, and run `make test`: the content is validated (a word that does not fit the grid in some language, a group index out of range, sample shares not adding to 100), and every text must be translated.
+A challenge is a level file with a `mode:` instead of a map: `Aim((target_degrees, tolerance_degrees, sweep_speed))`, `Planes((emotional, rational, integration))`, `Words((size, seed, words, time_limit, reversed))`, `Sort((bins, items, mistakes, break_after))`, `Vote((question, voices, options, sample))` or `Values((duration, scenario, gather_hint, min_visible, max_visible, options))`. Each `ValueOption` says whether a quality is desirable; every run samples and shuffles a variable-size mix from the authored pool. The thematic sorting rounds use two or three category buttons and no more than three messages; the last round revisits appeal to authority. Word searches with `reversed: true` use all eight straight directions. The values mode now has a campaign level and can be reused with another authored scenario and option pool. `make test` validates the content, translations and screen startup paths. `make check` adds formatting and Clippy.
 
 ## Learning Rust with this project
 
@@ -138,7 +148,7 @@ A challenge is a level file with a `mode:` instead of a map: `Words((size, seed,
 
 ## Languages
 
-Level texts (titles, hints, lens names, concept cards, challenge content) are in each level file; the interface strings are in `ui()` in `src/i18n.rs`. Spanish is the default language; English and German are chosen automatically when the browser asks for them, and L or the title's language button switches at any time. A missing German or Spanish text falls back to English in the game, but fails `make test`. The German and Spanish texts were drafted with AI help and have not yet been reviewed by native speakers.
+Level texts (titles, hints, lens names, concept cards, challenge content) are in each level file; the interface strings are in `ui()` in `src/i18n.rs`. Spanish is the default language; English and German are chosen automatically when the browser asks for them, and L or the Settings language button switches at any time. A missing German or Spanish text falls back to English in the game, but fails `make test`. The German and Spanish texts were drafted with AI help and have not yet been reviewed by native speakers.
 
 ## AI disclosure
 

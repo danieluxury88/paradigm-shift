@@ -1,6 +1,8 @@
 # Design
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
+
+For the campaign map, the agreed public-beta arc and reusable play-mode roadmap, see [Game structure](game-structure.md).
 
 ## Pitch
 
@@ -32,7 +34,7 @@ The experience is incremental: the first levels are only movement and SHIFT, and
 | Layer | Where | What it holds |
 |---|---|---|
 | Content | `Campaign` in [src/campaign.rs](../src/campaign.rs) | Worlds and levels in play order, with what each level unlocks; read-only while playing |
-| Player state | `Progress` in [src/campaign.rs](../src/campaign.rs) | The level being played; later the profile and records. Saved with the language by [src/save.rs](../src/save.rs) whenever it changes |
+| Player state | `Progress` in [src/campaign.rs](../src/campaign.rs) | Current level, profile, best times, completed concepts and unique insight fragments. Saved with the language by [src/save.rs](../src/save.rs) whenever it changes |
 | Features | One plugin per feature | Systems gated with `run_if(unlocked(Feature::X))` |
 | Card slot | `CardSlot` in [src/card.rs](../src/card.rs) | The same pattern on the concept card: features add a line, such as the level time |
 | HUD slots | `Slot` in [src/hud.rs](../src/hud.rs) | The HUD owns the layout and spawns empty slots; each feature fills its own slot from an `Added<HudSlot>` query, which also covers the rebuild after a language change |
@@ -57,7 +59,7 @@ A level can change its own rules without retuning the rest (`rules:` in its file
 
 | Level | Rule | Why |
 |---|---|---|
-| 6 | `jump: 1.4` | The anomaly is felt: the jump carries about 40% farther, across a six-tile pit the ordinary jump cannot cross. A star (a presentation-only effect) marks the arc. Two full-height gates, one per lens, keep SHIFT necessary. Level 8 reuses it. |
+| 6 | `jump: 1.4` | The anomaly is felt: the jump carries about 40% farther, across a six-tile pit the ordinary jump cannot cross. The star is a collectible insight, saved once per level and announced when collected. Two full-height gates, one per lens, keep SHIFT necessary. Level 8 reuses the longer jump. |
 | 9, 11 | `rising: (delay: 2.0, speed: 0.25)` | Noise rises from the bottom; staying low too long is a fall. Levels 10 (`delay: 2.5, speed: 0.2`) and 13 (`delay: 3.0, speed: 0.2`) reuse it more slowly. |
 | 16 | `time_limit: 15.0` | Choose before the seats are assigned: a countdown in the HUD. Level 18 reuses it with 25 seconds. |
 
@@ -65,11 +67,21 @@ Challenges come every few levels and are named "Challenge" rather than numbered:
 
 | After | Challenge | Mode | Idea |
 |---|---|---|---|
+| Intro | Aim for the good | Rotating-angle shot | Point ideas toward the good |
 | Level 3 | Map and territory | Word search: touch the first and last letter, or drag | No map is the ground it describes (Korzybski) |
-| Level 13 | The campaign square | Sorting: put fictional campaign messages into fallacy groups; SHIFT shows the full quote | Ad hominem, with straw man and false dilemma revisited |
-| Level 18 | Ready to vote? | Voting: hear fictional residents, then vote; "are you ready to vote?" comes before the ballot | Deliberative democracy |
+| Level 8 | Ideas and the good | Reverse word search: words may run in all eight directions | Orienting an ideal toward the good |
+| Level 13 | The straw-man posters | Sorting · 3 messages | Straw man |
+| Straw-man posters | Evidence and voices | Larger reverse word search | Evidence and listening before judgment |
+| Level 14 | False choices | Sorting · 3 messages | False dilemma |
+| Level 15 | People or reasons? | Sorting · 3 messages | Ad hominem |
+| Level 16 | Reasons you can check | Sorting · 3 messages | Fair argument |
+| Level 18 | Feel the stakes, check the plan | Emotional/rational perspective shift | Deliberation keeps human stakes and evidence in view |
+| Emotional/rational shift | What should a public leader be like? | Timed values selection · 6–9 mixed options | Civic virtues and warning signs |
+| Public leader qualities | Ready to vote? | Voting: hear fictional residents, then vote; "are you ready to vote?" comes before the ballot | Deliberative democracy |
 
-The sorting challenge has right answers because fallacies can be identified; both fictional parties (the Cat Party and the Dog Party) commit the same fallacies and each makes one fair argument, and two neighbours add one fallacy and one fair argument from outside either party. The vote has no right answer: the result shows what the chosen option changes and for whom, a mock assembly labelled as sample data, and how many voices were heard first.
+The former ten-message sort is now four short rounds grouped by theme: straw men (3), false dilemmas (3), personal attacks (3), and checkable arguments (3). The category buttons vary by round: two in the first three and three in the final round, which revisits appeal to authority. Platforming and a word-search challenge separate them in the campaign. No sorting round presents more than three messages.
+
+The sorting challenges have right answers because fallacies and evidence can be identified; both fictional parties (the Cat Party and the Dog Party) appear in the examples, with a fair reading that focuses on claims rather than political identity. The vote has no right answer: the result shows what the chosen option changes and for whom, a mock assembly labelled as sample data, and how many voices were heard first.
 
 ## Worlds and levels
 
@@ -133,6 +145,9 @@ For every level, keep a small design brief: the question it raises, whose perspe
 | Fallacies | False dilemma | Two obvious routes fail; another appears when the traveler questions the framing | Level 4 |
 | Dialectics | Synthesis | The traveler carries useful parts of conflicting views into a route neither map showed alone | Level 7 |
 | Semantics | The map is not the territory (Korzybski) | Word search for what a map is made of | Challenge after level 3 |
+| Ethics | Orienting ideas toward the good | Rotating-angle shot toward a target | Opening challenge |
+| Political philosophy | Emotion and reason in deliberation | Shift between a resident's concern and evidence about a proposal | Before the vote |
+| Ethics | Virtues in public service | Timed selection from a variable, mixed list of qualities and red flags | Before the vote |
 | Fallacies | Ad hominem | Sort campaign messages; a person is attacked instead of a proposal | Challenge after level 13 |
 | Political philosophy | Deliberative democracy (Bessette, Habermas, Fishkin) | Hear the people a decision affects, then vote | Challenge after level 18 |
 | Communication | Signal and noise (Shannon) | Follow a warning through sender and listener perspectives | Level 9 |
@@ -151,7 +166,7 @@ For every level, keep a small design brief: the question it raises, whose perspe
 
 ## Scope for the jam
 
-Submission closes 2026-12-01 13:37 PST. The jam build has three worlds: eighteen platform levels and three challenges in three modes, a web build on itch.io (see [Submission](submission.md)) and a public GitHub repository. Concepts marked "Idea" remain outside the jam target; the last concept card says more worlds are on their way.
+Submission closes 2026-12-01 13:37 PST. The campaign has three worlds, eighteen platform levels and eleven challenges across six challenge modes. The opening challenge is a rotating-angle shot toward the good; before voting, the player considers emotion and evidence, then selects desirable qualities from a variable list mixed with red flags. Campaign messages are split into thematic rounds of at most three, enforced by content validation. The jam release still needs the author's playthrough and submission on itch.io (see [Submission](submission.md)); concepts marked "Idea" remain outside the jam target.
 
 ## Direction beyond the jam prototype
 
@@ -161,5 +176,5 @@ The longer-term game should offer short, varied challenges that make players cur
 
 - Art direction: flat shapes and colour for the current prototype. For the larger game, each world should have a visual identity, and perspectives should change details, composition and meaning as well as colour.
 - Sound: synthesized for now (`src/synth.rs`), behind `build_bank` in `src/audio.rs` so recorded audio can replace it without touching the rest of the game. The music's two lens versions are an idea worth keeping when real tracks arrive.
-- Languages: Spanish (default), English and German are built in; a first visit follows the browser's language when it is English or German, and L or the title's button switches. The German and Spanish texts have not been reviewed by native speakers.
+- Languages: Spanish (default), English and German are built in; a first visit follows the browser's language when it is English or German, and L or Settings switches. The German and Spanish texts have not been reviewed by native speakers.
 - More challenge modes are catalogued for after the jam (hangman, crossword, reflective choice, classification of virtues and flaws; see [First Playable Slice](first-playable-slice.md)). Add them when a level needs them.

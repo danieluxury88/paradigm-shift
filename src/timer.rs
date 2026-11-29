@@ -53,7 +53,8 @@ impl Plugin for TimerPlugin {
                     .chain()
                     .after(crate::player::reach_goal)
                     .run_if(in_state(AppState::Playing))
-                    .run_if(unlocked(Feature::Timer)),
+                    .run_if(unlocked(Feature::Timer))
+                    .run_if(crate::pause::not_paused),
             )
             .add_systems(Update, show_run_on_card.run_if(in_state(AppState::Card)));
     }

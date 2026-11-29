@@ -1,0 +1,104 @@
+// A short thematic debate challenge; no round asks more than three questions.
+(
+    title: (
+        en: "False choices",
+        de: "Falsche Alternativen",
+        es: "Falsas alternativas",
+    ),
+    hint: (
+        en: "Each message offers only two options. Look for the other choices it leaves out.",
+        de: "Jede Botschaft bietet nur zwei Möglichkeiten. Suche nach den Alternativen, die sie auslässt.",
+        es: "Cada mensaje ofrece solo dos opciones. Busca las alternativas que deja fuera.",
+    ),
+    lenses: (
+        (
+            en: "The headline",
+            de: "Die Schlagzeile",
+            es: "El titular",
+        ),
+        (
+            en: "The full quote",
+            de: "Das ganze Zitat",
+            es: "La cita completa",
+        ),
+    ),
+    mode: Sort((
+        mistakes: 2,
+        bins: [
+            (en: "False dilemma", de: "Falsches Dilemma", es: "Falso dilema"),
+            (en: "Other options remain", de: "Weitere Möglichkeiten bleiben", es: "Hay más opciones"),
+        ],
+        items: [
+            (
+                            speaker: (en: "The Cat Party candidate", de: "Die Kandidatin der Katzenpartei", es: "La candidata del Partido Gato"),
+                            text: (
+                                en: "Either we hold the Cheese Festival this summer, or this town dies of boredom.",
+                                de: "Entweder feiern wir diesen Sommer das Käsefest, oder diese Stadt stirbt vor Langeweile.",
+                                es: "O celebramos la Fiesta del Queso este verano, o este pueblo se muere de aburrimiento.",
+                            ),
+                            bin: 1,
+                            why: (
+                                en: "Only two futures are offered. A concert, a market, a smaller festival or a cheese party next year are left out of the frame.",
+                                de: "Es werden nur zwei Zukünfte angeboten. Ein Konzert, ein Markt, ein kleineres Fest oder ein Käsefest im nächsten Jahr bleiben außerhalb des Rahmens.",
+                                es: "Solo ofrece dos futuros. Un concierto, un mercadillo, una fiesta más pequeña o la del queso el año que viene quedan fuera del marco.",
+                            ),
+                        ),
+            (
+                            speaker: (en: "The Dog Party candidate", de: "Der Kandidat der Hundepartei", es: "El candidato del Partido Perro"),
+                            text: (
+                                en: "You are with our river cleanup, or you are against the ducks.",
+                                de: "Entweder du unterstützt unsere Flussreinigung, oder du bist gegen die Enten.",
+                                es: "O estás con nuestra limpieza del río, o estás contra los patos.",
+                            ),
+                            bin: 1,
+                            why: (
+                                en: "There are many positions in between: supporting it with changes, or preferring another plan for the same river. The ducks were not asked.",
+                                de: "Dazwischen gibt es viele Positionen: sie mit Änderungen zu unterstützen oder einen anderen Plan für denselben Fluss vorzuziehen. Die Enten wurden nicht gefragt.",
+                                es: "Hay muchas posturas intermedias: apoyarla con cambios, o preferir otro plan para el mismo río. A los patos nadie les ha preguntado.",
+                            ),
+                        ),
+            (
+                            speaker: (en: "A resident at the town meeting", de: "Eine Person bei der Bürgerversammlung", es: "Una vecina en el pleno"),
+                            text: (
+                                en: "I like the Cheese Festival, but let's compare its cost with a market or a smaller event before choosing.",
+                                de: "Ich mag das Käsefest, aber lasst uns vor der Entscheidung seine Kosten mit einem Markt oder einer kleineren Veranstaltung vergleichen.",
+                                es: "Me gusta la Fiesta del Queso, pero comparemos su coste con un mercadillo o un evento más pequeño antes de decidir.",
+                            ),
+                            bin: 1,
+                            why: (
+                                en: "This message names alternatives and suggests comparing costs instead of forcing an either-or choice.",
+                                de: "Diese Botschaft nennt Alternativen und schlägt einen Kostenvergleich vor, statt eine Entweder-oder-Wahl zu erzwingen.",
+                                es: "Este mensaje plantea alternativas y propone comparar costes en vez de imponer una elección entre dos opciones.",
+                            ),
+                        )
+        ],
+    )),
+    card: (
+        term: (
+            en: "False dilemma",
+            de: "Falsches Dilemma",
+            es: "Falso dilema",
+        ),
+        origin: (
+            en: "A reasoning error discussed since antiquity",
+            de: "Ein seit der Antike diskutierter Denkfehler",
+            es: "Un error de razonamiento debatido desde la Antigüedad",
+        ),
+        definition: (
+            en: "A choice is presented as if only two options existed, while relevant alternatives are ignored.",
+            de: "Eine Entscheidung wird so dargestellt, als gäbe es nur zwei Möglichkeiten, während relevante Alternativen fehlen.",
+            es: "Se presenta una decisión como si solo hubiera dos opciones y se ignoran alternativas relevantes.",
+        ),
+        example: (
+            en: "A town can care about ducks without supporting this exact river-cleanup plan.",
+            de: "Eine Stadt kann Enten wichtig finden, ohne genau diesen Plan zur Flussreinigung zu unterstützen.",
+            es: "Un pueblo puede preocuparse por los patos sin apoyar exactamente este plan de limpieza del río.",
+        ),
+        practice: (
+            en: "Name one plausible option missing from the either-or framing.",
+            de: "Nenne eine plausible Möglichkeit, die beim Entweder-oder fehlt.",
+            es: "Nombra una opción posible que falta en el planteamiento de o esto o aquello.",
+        ),
+        builds_on: ["04-either-or"],
+    ),
+)

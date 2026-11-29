@@ -1,0 +1,23 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native audio headers
+        run: sudo apt-get update && sudo apt-get install --yes libasound2-dev pkg-config
+      - name: Format, lint and run screen smoke tests
+        run: make check
+      - name: Check the WebAssembly target
+        run: cargo check --target wasm32-unknown-unknown

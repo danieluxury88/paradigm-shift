@@ -80,7 +80,8 @@ impl Plugin for LensPlugin {
                     paint_tiles,
                 )
                     .chain()
-                    .run_if(in_state(AppState::Playing)),
+                    .run_if(in_state(AppState::Playing))
+                    .run_if(crate::pause::not_paused),
             );
     }
 }

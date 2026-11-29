@@ -1,6 +1,5 @@
 //! The presentation: four short slides that tell the premise before the
-//! first level. A new game shows it on the way to level 1; the title's
-//! "intro" button shows it again and returns to the title.
+//! first level. A new game shows it on the way to level 1.
 //!
 //! Above the text, a strip of tiles shows the idea itself: the same row seen
 //! through the two lenses, alternating every second and a half, so the
@@ -17,7 +16,7 @@ use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::lens::Lens;
 use crate::ui_kit::{big_button, button_row, quiet_button};
 
-const SLIDES: [Ui; 4] = [Ui::Intro1, Ui::Intro2, Ui::Intro3, Ui::Intro4];
+const SLIDES: [Ui; 5] = [Ui::Intro1, Ui::Intro2, Ui::Intro3, Ui::Intro4, Ui::Intro5];
 
 /// Which tiles of the strip are solid in each lens: the ends are shared,
 /// the middle belongs to one lens or the other.
@@ -58,10 +57,6 @@ struct NextSlideButton;
 #[derive(Component)]
 struct SkipButton;
 
-/// The title's button that replays the presentation.
-#[derive(Component)]
-pub struct OpenIntroButton;
-
 pub struct IntroPlugin;
 
 impl Plugin for IntroPlugin {
@@ -72,7 +67,8 @@ impl Plugin for IntroPlugin {
                 Update,
                 (keys, rebuild, animate_strip)
                     .chain()
-                    .run_if(in_state(AppState::Intro)),
+                    .run_if(in_state(AppState::Intro))
+                    .run_if(crate::pause::not_paused),
             )
             .add_observer(intro_buttons);
     }
@@ -128,7 +124,6 @@ fn intro_buttons(
     activate: On<Activate>,
     next_button: Query<(), With<NextSlideButton>>,
     skip: Query<(), With<SkipButton>>,
-    opener: Query<(), With<OpenIntroButton>>,
     campaign: Res<Campaign>,
     progress: Res<Progress>,
     mut view: ResMut<IntroView>,
@@ -139,8 +134,6 @@ fn intro_buttons(
         advance(&mut view, &campaign, &progress, &mut next);
     } else if skip.get(entity).is_ok() {
         end(&view, &campaign, &progress, &mut next);
-    } else if opener.get(entity).is_ok() {
-        open(&mut view, true, &mut next);
     }
 }
 

@@ -46,7 +46,8 @@ impl Plugin for HazardsPlugin {
                     .chain()
                     .after(crate::player::move_player)
                     .before(crate::player::respawn_if_fallen)
-                    .run_if(in_state(AppState::Playing)),
+                    .run_if(in_state(AppState::Playing))
+                    .run_if(crate::pause::not_paused),
             );
     }
 }

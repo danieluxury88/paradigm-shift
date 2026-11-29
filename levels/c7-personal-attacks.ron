@@ -1,0 +1,104 @@
+// A short thematic debate challenge; no round asks more than three questions.
+(
+    title: (
+        en: "People or reasons?",
+        de: "Person oder Gründe?",
+        es: "¿Personas o razones?",
+    ),
+    hint: (
+        en: "These messages target a candidate instead of examining the proposal. Sort the move, then bring attention back to the claim.",
+        de: "Diese Botschaften greifen eine Person an, statt den Vorschlag zu prüfen. Ordne den Zug ein und kehre zur Aussage zurück.",
+        es: "Estos mensajes atacan a una persona en vez de examinar la propuesta. Clasifica el recurso y vuelve a la afirmación.",
+    ),
+    lenses: (
+        (
+            en: "The headline",
+            de: "Die Schlagzeile",
+            es: "El titular",
+        ),
+        (
+            en: "The full quote",
+            de: "Das ganze Zitat",
+            es: "La cita completa",
+        ),
+    ),
+    mode: Sort((
+        mistakes: 1,
+        bins: [
+            (en: "Attack on the person", de: "Angriff auf die Person", es: "Ataque a la persona"),
+            (en: "Examines the proposal", de: "Prüft den Vorschlag", es: "Examina la propuesta"),
+        ],
+        items: [
+            (
+                            speaker: (en: "The Dog Party candidate", de: "Der Kandidat der Hundepartei", es: "El candidato del Partido Perro"),
+                            text: (
+                                en: "Should we trust the library plan of someone who wears socks with sandals?",
+                                de: "Sollen wir dem Bibliotheksplan von jemandem trauen, der Socken in Sandalen trägt?",
+                                es: "¿Vamos a fiarnos del plan de bibliotecas de alguien que lleva calcetines con sandalias?",
+                            ),
+                            bin: 0,
+                            why: (
+                                en: "It judges the candidate's feet instead of the plan. Socks, with or without sandals, say nothing about opening hours or books.",
+                                de: "Es beurteilt die Füße der Kandidatin statt des Plans. Socken, mit oder ohne Sandalen, sagen nichts über Öffnungszeiten oder Bücher.",
+                                es: "Juzga los pies de la candidata en lugar del plan. Los calcetines, con o sin sandalias, no dicen nada de horarios ni de libros.",
+                            ),
+                        ),
+            (
+                            speaker: (en: "The Cat Party candidate", de: "Die Kandidatin der Katzenpartei", es: "La candidata del Partido Gato"),
+                            text: (
+                                en: "The Dog Party wants a rule against night noise? Their candidate snores so loudly the whole street hears him.",
+                                de: "Die Hundepartei will eine Regel gegen nächtlichen Lärm? Ihr Kandidat schnarcht so laut, dass ihn die ganze Straße hört.",
+                                es: "¿El Partido Perro quiere una norma contra el ruido nocturno? Su candidato ronca tan fuerte que lo oye toda la calle.",
+                            ),
+                            bin: 0,
+                            why: (
+                                en: "Whether he snores does not make the noise rule good or bad. The attack aims at the man and skips the rule.",
+                                de: "Ob er schnarcht, macht die Lärmregel weder gut noch schlecht. Der Angriff zielt auf den Mann und überspringt die Regel.",
+                                es: "Que ronque no hace buena ni mala la norma contra el ruido. El ataque apunta al hombre y se salta la norma.",
+                            ),
+                        ),
+            (
+                speaker: (en: "A librarian at the town meeting", de: "Eine Bibliothekarin bei der Bürgerversammlung", es: "Una bibliotecaria en el pleno"),
+                text: (
+                    en: "The library plan adds two evening hours. The budget lists the staffing cost and expects 180 more weekly visits.",
+                    de: "Der Bibliotheksplan ergänzt zwei Abendstunden. Der Haushalt nennt die Personalkosten und rechnet mit 180 zusätzlichen Besuchen pro Woche.",
+                    es: "El plan de bibliotecas añade dos horas por la tarde. El presupuesto detalla el personal y prevé 180 visitas semanales más.",
+                ),
+                bin: 1,
+                why: (
+                    en: "This gives details about the proposal that can be checked, rather than judging a candidate's character or appearance.",
+                    de: "Das nennt überprüfbare Einzelheiten zum Vorschlag, statt Charakter oder Aussehen einer Person zu beurteilen.",
+                    es: "Aporta detalles comprobables sobre la propuesta, en vez de juzgar el carácter o la apariencia de una persona.",
+                ),
+            )
+        ],
+    )),
+    card: (
+        term: (
+            en: "Ad hominem",
+            de: "Ad hominem",
+            es: "Ad hominem",
+        ),
+        origin: (
+            en: "An informal fallacy discussed since Aristotle's Sophistical Refutations; the Latin name spread from John Locke's Essay (1690)",
+            de: "Ein informeller Fehlschluss, der seit Aristoteles' Sophistischen Widerlegungen diskutiert wird; der lateinische Name verbreitete sich ab John Lockes Essay (1690)",
+            es: "Una falacia informal tratada desde las Refutaciones sofísticas de Aristóteles; el nombre latino se difundió a partir del Ensayo de John Locke (1690)",
+        ),
+        definition: (
+            en: "Rejecting a claim because of who makes it, instead of considering the reasons offered for it.",
+            de: "Eine Aussage wegen der Person abzulehnen, statt die angeführten Gründe zu betrachten.",
+            es: "Rechazar una afirmación por quién la plantea en lugar de considerar las razones que ofrece.",
+        ),
+        example: (
+            en: "Socks and sandals say nothing about library hours or the books a plan would provide.",
+            de: "Socken und Sandalen sagen nichts über Öffnungszeiten oder Bücher eines Bibliotheksplans aus.",
+            es: "Los calcetines y las sandalias no dicen nada sobre los horarios ni los libros de un plan de bibliotecas.",
+        ),
+        practice: (
+            en: "Ask whether the reasons would still matter if someone else made the same claim.",
+            de: "Frag, ob die Gründe auch wichtig wären, wenn jemand anderes dieselbe Aussage machte.",
+            es: "Pregúntate si las razones seguirían importando si otra persona hiciera la misma afirmación.",
+        ),
+        builds_on: ["03-straw-men"],
+    ),
+)

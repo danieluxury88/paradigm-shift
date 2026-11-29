@@ -1,7 +1,7 @@
 // World 1: the traveler finds evidence that neither current map can explain.
 // The anomaly is felt: here the jump carries about 40% farther (`rules`), so
 // the six-tile pit that the ordinary jump cannot cross becomes the way on.
-// The star (`effects`) marks the arc; it is decoration and never collides.
+// The star is a collectible insight fragment, saved once for this level.
 (
     title: (
         en: "The unfitting star",
@@ -9,9 +9,9 @@
         es: "La estrella que no encaja",
     ),
     hint: (
-        en: "Here you jump farther than either map predicts. Follow the star, then let each map open its own gate.",
-        de: "Hier springst du weiter, als beide Karten vorhersagen. Folge dem Stern und lass jede Karte ihr eigenes Tor öffnen.",
-        es: "Aquí saltas más lejos de lo que dicen los mapas. Sigue la estrella y deja que cada mapa abra su puerta.",
+        en: "Here you jump farther than either map predicts. Collect the star for an insight fragment, then let each map open its own gate.",
+        de: "Hier springst du weiter, als beide Karten vorhersagen. Sammle den Stern als Erkenntnisfragment und lass dann jede Karte ihr eigenes Tor öffnen.",
+        es: "Aquí saltas más lejos de lo que dicen los mapas. Recoge la estrella para ganar un fragmento de conocimiento y deja que cada mapa abra su puerta.",
     ),
     lenses: (
         (

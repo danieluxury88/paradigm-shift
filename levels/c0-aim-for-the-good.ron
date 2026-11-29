@@ -1,0 +1,45 @@
+// Opening challenge: time one shot toward the good before the first platform level.
+(
+    title: (
+        en: "Aim for the good",
+        de: "Auf das Gute zielen",
+        es: "Apuntar al bien",
+    ),
+    hint: (
+        en: "The pointer sweeps back and forth. Fire when it points toward the good.",
+        de: "Der Zeiger schwingt hin und her. Schieß, wenn er auf das Gute zeigt.",
+        es: "El indicador gira de un lado a otro. Dispara cuando apunte hacia el bien.",
+    ),
+    mode: Aim((
+        target_degrees: 34.0,
+        tolerance_degrees: 12.0,
+        sweep_speed: 32.0,
+    )),
+    card: (
+        term: (
+            en: "Orienting toward the good",
+            de: "Ausrichtung auf das Gute",
+            es: "Orientarse hacia el bien",
+        ),
+        origin: (
+            en: "A first question about the direction of our ideas",
+            de: "Eine erste Frage nach der Richtung unserer Ideen",
+            es: "Una primera pregunta sobre la orientación de nuestras ideas",
+        ),
+        definition: (
+            en: "Ideas can point in different directions. This opening challenge asks us to aim toward what helps things become better.",
+            de: "Ideen können in verschiedene Richtungen weisen. Diese erste Herausforderung lädt dazu ein, auf das zu zielen, was die Dinge besser macht.",
+            es: "Las ideas pueden apuntar en distintas direcciones. Este primer reto nos invita a orientarlas hacia lo que mejora las cosas.",
+        ),
+        example: (
+            en: "Before choosing a plan, ask what good it is trying to bring about and for whom.",
+            de: "Frag vor der Wahl eines Plans, welches Gute er bewirken soll und für wen.",
+            es: "Antes de elegir un plan, pregunta qué bien intenta producir y para quién.",
+        ),
+        practice: (
+            en: "Name the good a proposal is aiming for, then ask whether its path can reach it.",
+            de: "Benenne das Gute, auf das ein Vorschlag zielt, und frag dann, ob sein Weg dorthin führen kann.",
+            es: "Nombra el bien al que apunta una propuesta y pregunta si el camino elegido puede alcanzarlo.",
+        ),
+    ),
+)

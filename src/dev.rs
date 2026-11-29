@@ -47,7 +47,13 @@ impl Plugin for DevPlugin {
             settings.dev = on;
         }
         app.add_systems(Update, (toggle, sync_panel).chain())
-            .add_systems(Update, jump_on_keys.run_if(is_on).run_if(on_level_screen))
+            .add_systems(
+                Update,
+                jump_on_keys
+                    .run_if(is_on)
+                    .run_if(on_level_screen)
+                    .run_if(crate::pause::not_paused),
+            )
             .add_observer(jump_on_button);
     }
 }

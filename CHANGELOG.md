@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0-preview.8 - 2026-11-29
+
+- Turn the values prototype into a reusable timed selection mode: each authored scenario defines a pool of desirable qualities and red flags, and each run samples and shuffles a configurable number of options for touch-friendly play.
+- Add the candidate-qualities round before the vote, with civic virtues and warning signs in English, German and Spanish.
+- Vary sorting choices by theme (two or three category buttons) and include appeal to authority in the final evidence round; no round has more than three messages.
+- Add tests for variable mixed option lists, timed selection and campaign screen startup.
+- Simplify the title menu: move language into Settings and keep the route map in the pause menu; remove standalone route and presentation choices from the title.
+- Add a reusable emotional/rational perspective-shift challenge immediately before the vote, asking players to hear human stakes and then examine evidence while keeping both in view.
+- Fix the opening aim challenge's duplicate Bevy `Node` bundle that panicked on entry; add screen-startup smoke tests and CI checks for native tests, Clippy, formatting and the WebAssembly target.
+- Enforce a maximum of three messages per thematic sorting round in campaign validation.
+- Add a rotating-angle shooting challenge as the first playable level, aiming toward the good.
+- Split the campaign-message exercise into thematic sorting rounds of at most three messages.
+- Make insight stars easier to collect with a one-tile pickup radius.
+- The presentation now ends with Leibniz's question, set in Hanover, Germany, in 1714; the new opening aim challenge points toward the good, and reverse word searches expand the campaign to nine challenges.
+- The campaign messages are grouped into four thematic sorting challenges with a maximum of three messages each. Category buttons vary by theme. Level 6's star saves an insight, gives immediate feedback, appears in the concept-card total and has a wider pickup radius.
+- Advanced word searches can place words in all eight directions with reproducible layouts.
+- The reusable values-selection mode now runs in the campaign before the vote; authored scenarios can define a different option pool and visible list range.
+- Name and city questions now use a visible editable field: click or tap the field to type, then press Enter or the confirm button. The old empty-field browser prompt is removed.
+- Settings now has a **Test sound** button that enables sound and plays an effect, making browser audio output easier to diagnose after a user gesture.
+- Browser audio resumes WebAudio on the first user gesture so effects can play after the browser's autoplay gate.
+- An in-game pause button and Escape open a menu to continue, adjust settings, return to the route map or title while preserving the current screen.
+- The web page shows a branded loading screen while WebAssembly initializes, then reveals the game.
+- Validation: `make check` passes (77 tests, one ignored); `cargo check --target wasm32-unknown-unknown` and `make web` pass. The deployment on 2026-11-29 returns HTTP 200, serves the same WASM hash as the local build and passes `sites-perms audit paradigm-shift`. The owner’s real-phone playthrough is still pending, so this preview is deployed for validation and is not the final Game Off submission. Physical audio output and Firefox remain unverified; Chrome may still report its autoplay-gate and Trunk preload-integrity warnings.
+
 ## 0.2.0-preview.7 - 2026-11-28
 
 Content:

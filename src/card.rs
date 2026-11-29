@@ -28,7 +28,9 @@ impl Plugin for CardPlugin {
         app.add_systems(OnEnter(AppState::Card), spawn_card)
             .add_systems(
                 Update,
-                (rebuild_on_language_change, continue_on_enter).run_if(in_state(AppState::Card)),
+                (rebuild_on_language_change, continue_on_enter)
+                    .run_if(in_state(AppState::Card))
+                    .run_if(crate::pause::not_paused),
             )
             .add_observer(continue_on_button);
     }
@@ -134,6 +136,27 @@ fn spawn_card(
                     )),
                     size(17.0),
                     TextColor(Color::srgb(0.45, 0.80, 0.70)),
+                ),
+                (
+                    Text::new(if current.progress.collectibles.is_empty() {
+                        String::new()
+                    } else {
+                        format!(
+                            "{}: {}",
+                            ui(lang, Ui::Insights),
+                            current.progress.collectibles.len()
+                        )
+                    }),
+                    Node {
+                        display: if current.progress.collectibles.is_empty() {
+                            Display::None
+                        } else {
+                            Display::Flex
+                        },
+                        ..default()
+                    },
+                    size(15.0),
+                    TextColor(Color::srgb(1.0, 0.88, 0.42)),
                 ),
                 (
                     CardSlot,

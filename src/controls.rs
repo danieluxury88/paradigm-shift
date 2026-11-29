@@ -50,7 +50,12 @@ impl Plugin for ControlsPlugin {
         app.init_resource::<PlatformActions>()
             .add_message::<ActionTapped>()
             .add_observer(forward_action_tap)
-            .configure_sets(Update, PlatformInputSet.run_if(in_state(AppState::Playing)))
+            .configure_sets(
+                Update,
+                PlatformInputSet
+                    .run_if(in_state(AppState::Playing))
+                    .run_if(crate::pause::not_paused),
+            )
             .add_systems(OnEnter(AppState::Playing), (spawn_controls, reset_actions))
             .add_systems(Update, collect_actions.in_set(PlatformInputSet))
             .add_systems(

@@ -59,7 +59,9 @@ impl Plugin for LivesPlugin {
             .add_systems(OnEnter(AppState::GameOver), spawn_game_over)
             .add_systems(
                 Update,
-                continue_after_game_over.run_if(in_state(AppState::GameOver)),
+                continue_after_game_over
+                    .run_if(in_state(AppState::GameOver))
+                    .run_if(crate::pause::not_paused),
             )
             .add_observer(activate_retry_button);
     }

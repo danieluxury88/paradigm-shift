@@ -29,6 +29,9 @@ pub struct SortData {
     /// The groups, offered as buttons in this order.
     pub bins: Vec<Tr>,
     pub items: Vec<SortItem>,
+    /// Insert a short pause after this many messages, if the round is long.
+    #[serde(default)]
+    pub break_after: Option<usize>,
     /// Wrong answers allowed; one more loses the round.
     #[serde(default = "default_mistakes")]
     pub mistakes: u32,
@@ -72,6 +75,15 @@ impl SortData {
         if self.items.is_empty() {
             return Err("a sorting round needs items".into());
         }
+        if self.items.len() > 3 {
+            return Err("a thematic sorting round can have at most three messages".into());
+        }
+        if self
+            .break_after
+            .is_some_and(|after| after == 0 || after >= self.items.len())
+        {
+            return Err("a sorting break must fall between items".into());
+        }
         if let Some(item) = self.items.iter().find(|i| i.bin >= self.bins.len()) {
             return Err(format!("item {:?} names bin {}", item.text.en, item.bin));
         }
@@ -90,6 +102,8 @@ pub struct SortRound {
     pub full: bool,
     /// The group chosen for the current item, while its explanation shows.
     pub answered: Option<usize>,
+    /// A short intermission between two authored groups of messages.
+    pub intermission: bool,
     pub lost: bool,
 }
 
@@ -115,7 +129,15 @@ impl SortRound {
             return false;
         }
         self.index += 1;
+        if data.break_after == Some(self.index) && self.index < data.items.len() {
+            self.intermission = true;
+            return false;
+        }
         self.index >= data.items.len()
+    }
+
+    pub fn continue_after_break(&mut self) {
+        self.intermission = false;
     }
 }
 
@@ -155,6 +177,7 @@ impl Plugin for SortPlugin {
                     // before the state changes to the card.
                     .before(crate::campaign::record_completion)
                     .run_if(in_state(AppState::Minigame))
+                    .run_if(crate::pause::not_paused)
                     // Each system checks the mode itself: a level change
                     // (the dev keys) inside the chain must not reach the rest.
                     .distributive_run_if(mode_is(is_sort)),
@@ -232,6 +255,9 @@ fn play(
             continue;
         }
         match (*action, round.answered) {
+            (SortInput::Next, None) if round.intermission => {
+                round.continue_after_break();
+            }
             (SortInput::Bin(bin), None) if bin < data.bins.len() => {
                 let right = round.answer(data, bin);
                 feedback.write(if right {
@@ -290,6 +316,31 @@ fn redraw(
             lang,
             &fonts,
         );
+        return;
+    }
+    if round.intermission {
+        commands.entity(body).with_children(|body| {
+            body.spawn(paragraph(
+                ui(lang, Ui::HalfwayTitle),
+                26.0,
+                Color::srgb(0.95, 0.85, 0.30),
+            ));
+            body.spawn(paragraph(ui(lang, Ui::HalfwayText), 19.0, soft));
+            body.spawn(paragraph(
+                format!(
+                    "{}: {} / {}",
+                    ui(lang, Ui::Sorted),
+                    round.right,
+                    data.break_after.unwrap_or(0)
+                ),
+                16.0,
+                soft,
+            ));
+            body.spawn((
+                button_row(),
+                children![big_button(ui(lang, Ui::NextRound), &fonts, NextButton)],
+            ));
+        });
         return;
     }
     let Some(item) = data.items.get(round.index) else {
@@ -428,6 +479,7 @@ mod tests {
         SortData {
             bins: vec![tr("a"), tr("b")],
             items: vec![item(0), item(1), item(0)],
+            break_after: None,
             mistakes: 1,
         }
     }
@@ -454,5 +506,12 @@ mod tests {
         round.answer(&data, 0);
         assert!(!round.next(&data));
         assert!(round.lost);
+    }
+
+    #[test]
+    fn thematic_rounds_are_limited_to_three_messages() {
+        let mut data = data();
+        data.items.push(data.items[0].clone());
+        assert!(data.validate().unwrap_err().contains("at most three"));
     }
 }

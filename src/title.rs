@@ -12,8 +12,7 @@ use bevy_ui_widgets::Activate;
 use crate::AppState;
 use crate::campaign::{Campaign, Current, Progress};
 use crate::i18n::{Fonts, Language, Ui, ui};
-use crate::intro::{IntroView, OpenIntroButton};
-use crate::route::OpenRouteButton;
+use crate::intro::IntroView;
 use crate::save::{SaveFound, Settings};
 use crate::settings_menu::OpenSettingsButton;
 use crate::ui_kit::{KeyHint, big_button, button_row, quiet_button};
@@ -26,9 +25,6 @@ struct StartGameButton;
 
 #[derive(Component)]
 struct NewGameButton;
-
-#[derive(Component)]
-struct LanguageButton;
 
 pub struct TitlePlugin;
 
@@ -78,18 +74,15 @@ fn spawn_title_with_width(mut commands: Commands, window_width: f32, inputs: &Ti
         fonts,
     } = inputs;
     let lang = **language;
-    // The route map is worth opening once something is solved, or to test.
-    let show_route = settings.dev || !current.progress.completed.is_empty();
     let compact = window_width < 600.0;
     let title_size = (window_width * 0.12).clamp(36.0, 64.0);
     let soft = TextColor(Color::srgb(0.72, 0.74, 0.70));
     let size = crate::hud::text_size;
     let start = if can_continue(**found, &current.progress) {
         format!(
-            "ENTER: {} · {} · {}\nBACKSPACE: {}",
+            "ENTER: {} · {}\nBACKSPACE: {}",
             ui(lang, Ui::Continue),
             current.label(lang),
-            current.text(&current.level().data.title, lang),
             ui(lang, Ui::NewGame),
         )
     } else {
@@ -157,25 +150,10 @@ fn spawn_title_with_width(mut commands: Commands, window_width: f32, inputs: &Ti
                 Children::spawn((
                     Spawn(big_button(button_label, fonts, StartGameButton)),
                     SpawnIter(
-                        show_route
-                            .then(|| quiet_button(ui(lang, Ui::Route), fonts, OpenRouteButton))
-                            .into_iter(),
-                    ),
-                    SpawnIter(
                         continuing
                             .then(|| quiet_button(ui(lang, Ui::NewGame), fonts, NewGameButton))
                             .into_iter(),
                     ),
-                    Spawn(quiet_button(
-                        ui(lang, Ui::Presentation),
-                        fonts,
-                        OpenIntroButton,
-                    )),
-                    Spawn(quiet_button(
-                        format!("{} · {}", ui(lang, Ui::LanguageKey), lang.code()),
-                        fonts,
-                        LanguageButton,
-                    )),
                     Spawn(quiet_button(
                         ui(lang, Ui::Settings),
                         fonts,
@@ -196,17 +174,7 @@ fn spawn_title_with_width(mut commands: Commands, window_width: f32, inputs: &Ti
                 KeyHint,
             ),
             (
-                Text::new(format!(
-                    "[L] {} · {}{} · [S] {}",
-                    ui(lang, Ui::LanguageKey),
-                    lang.code(),
-                    if show_route {
-                        format!(" · [R] {}", ui(lang, Ui::Route))
-                    } else {
-                        String::new()
-                    },
-                    ui(lang, Ui::Settings),
-                )),
+                Text::new(format!("[S] {}", ui(lang, Ui::Settings),)),
                 size(if compact { 12.0 } else { 15.0 }),
                 soft,
                 KeyHint,
@@ -241,11 +209,9 @@ fn activate_title_buttons(
     activate: On<Activate>,
     start: Query<(), With<StartGameButton>>,
     new_game: Query<(), With<NewGameButton>>,
-    language_button: Query<(), With<LanguageButton>>,
     campaign: Res<Campaign>,
     found: Res<SaveFound>,
     mut progress: ResMut<Progress>,
-    mut language: ResMut<Language>,
     mut intro: ResMut<IntroView>,
     mut next: ResMut<NextState<AppState>>,
 ) {
@@ -255,8 +221,6 @@ fn activate_title_buttons(
     } else if new_game.get(entity).is_ok() {
         *progress = Progress::default();
         crate::intro::open(&mut intro, false, &mut next);
-    } else if language_button.get(entity).is_ok() {
-        *language = language.next();
     }
 }
 
@@ -318,7 +282,6 @@ fn choose(
     keys: Res<ButtonInput<KeyCode>>,
     found: Res<SaveFound>,
     campaign: Res<Campaign>,
-    settings: Res<Settings>,
     mut progress: ResMut<Progress>,
     mut intro: ResMut<IntroView>,
     mut next: ResMut<NextState<AppState>>,
@@ -328,10 +291,6 @@ fn choose(
         crate::intro::open(&mut intro, false, &mut next);
     } else if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Space]) {
         start_or_continue(*found, &campaign, &progress, &mut intro, &mut next);
-    } else if keys.just_pressed(KeyCode::KeyR) && (settings.dev || !progress.completed.is_empty()) {
-        next.set(AppState::Route);
-    } else if keys.just_pressed(KeyCode::KeyI) {
-        crate::intro::open(&mut intro, true, &mut next);
     } else if keys.just_pressed(KeyCode::KeyS) {
         next.set(AppState::Settings);
     }

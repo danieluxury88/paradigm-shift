@@ -2,7 +2,7 @@
 
 How to build, check and upload Paradigm Shift to itch.io for GitHub Game Off 2026.
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
 
 The jam closes on 2026-12-01 at 13:37 PST (21:37 UTC on the same day). Uploading and submitting are manual steps that the author does; nothing in this repository publishes the game.
 
@@ -16,6 +16,10 @@ SHARE_URL=https://<your-itch-user>.itch.io/paradigm-shift make web
 - `make web` builds into `build/web` with its own Cargo target folder (`target/web`), so it does not disturb `make serve` on port 4173. The first run compiles Bevy for the web from scratch and takes several minutes.
 - The build replaces absolute local paths in the WebAssembly with neutral names (`--remap-path-prefix`) and fails if any path under your home folder is left.
 - The result is `build/paradigm-shift-web.zip` with `index.html`, one `.js` and one `.wasm` file at the top level.
+- `index.html` shows a loading screen until the Bevy app initializes; verify that it disappears and the title appears in the browser.
+- On Chrome and Firefox, open Settings and press **Test sound** after the first user gesture; confirm the effect is audible on the target device. Chrome may report that its audio context starts suspended before this gesture.
+- Start a level, presentation or profile question; verify the top-right **Pause** button and Escape open the overlay, Settings returns to the same screen, and Continue resumes play.
+- In the profile question, type a name directly after the page opens, then confirm with Enter and with the button on a second run.
 
 ## 2. Check it before uploading
 

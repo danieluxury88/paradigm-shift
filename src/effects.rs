@@ -1,15 +1,14 @@
-//! Visual effects: the presentation layer of a level. A level lists them in
-//! its `.ron` file (`effects: [...]`); they are drawn and animated here and
-//! never take part in collisions, the solver or the rules, so a level can
-//! gain or lose an effect without changing how it plays.
+//! Level effects: visual marks and collectibles placed by cell in level data.
 
 use bevy::prelude::*;
 use serde::Deserialize;
 
 use crate::AppState;
 use crate::TILE;
-use crate::campaign::Current;
+use crate::campaign::{Current, Progress};
+use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::level::LevelGrid;
+use crate::player::Player;
 
 /// One decoration, placed by map cell `(column, row)` like the map itself.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
@@ -23,6 +22,12 @@ pub enum VisualEffect {
 #[derive(Component)]
 struct Twinkle(f32);
 
+#[derive(Component)]
+struct CollectibleStar(String);
+
+#[derive(Component)]
+struct CollectionNotice(Timer);
+
 pub struct EffectsPlugin;
 
 impl Plugin for EffectsPlugin {
@@ -31,7 +36,13 @@ impl Plugin for EffectsPlugin {
             OnEnter(AppState::Playing),
             spawn_effects.after(crate::level::spawn_level),
         )
-        .add_systems(Update, twinkle.run_if(in_state(AppState::Playing)));
+        .add_systems(
+            Update,
+            (twinkle, collect_stars, expire_notice)
+                .chain()
+                .run_if(in_state(AppState::Playing))
+                .run_if(crate::pause::not_paused),
+        );
     }
 }
 
@@ -41,11 +52,16 @@ fn spawn_effects(mut commands: Commands, current: Current, grid: Res<LevelGrid>)
     for (index, effect) in current.level().data.effects.iter().enumerate() {
         match *effect {
             VisualEffect::Star((col, row)) => {
+                let key = format!("{}:{index}", current.level().id);
+                if current.progress.collectibles.contains(&key) {
+                    continue;
+                }
                 let center = grid.cell_center(col, row);
                 // Two squares, one turned 45°, read as an eight-pointed star.
                 commands
                     .spawn((
                         Twinkle(index as f32 * 1.7),
+                        CollectibleStar(key),
                         Transform::from_translation(center.extend(0.5)),
                         Visibility::default(),
                         DespawnOnExit(AppState::Playing),
@@ -59,6 +75,73 @@ fn spawn_effects(mut commands: Commands, current: Current, grid: Res<LevelGrid>)
                         }
                     });
             }
+        }
+    }
+}
+
+fn collect_stars(
+    mut commands: Commands,
+    mut stars: Query<(Entity, &CollectibleStar, &Transform)>,
+    player: Query<&Transform, With<Player>>,
+    mut progress: ResMut<Progress>,
+    language: Res<Language>,
+    fonts: Res<Fonts>,
+    notices: Query<Entity, With<CollectionNotice>>,
+) {
+    let Ok(player) = player.single() else {
+        return;
+    };
+    let player_position = player.translation.truncate();
+    for (entity, star, transform) in &mut stars {
+        // Give the collectible a generous grab radius so a near pass still
+        // feels like a successful pickup, especially during a phone jump.
+        if player_position.distance(transform.translation.truncate()) > TILE * 1.0 {
+            continue;
+        }
+        if !progress.collectibles.insert(star.0.clone()) {
+            commands.entity(entity).despawn();
+            continue;
+        }
+        commands.entity(entity).despawn();
+        for notice in &notices {
+            commands.entity(notice).despawn();
+        }
+        commands.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                top: Val::Px(20.0),
+                left: Val::Px(0.0),
+                right: Val::Px(0.0),
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
+            Text::new(format!(
+                "{} · {} {}",
+                ui(*language, Ui::StarCollected),
+                progress.collectibles.len(),
+                ui(*language, Ui::Insights)
+            )),
+            TextFont {
+                font: fonts.bold.clone().into(),
+                font_size: FontSize::Px(20.0),
+                ..default()
+            },
+            TextColor(Color::srgb(1.0, 0.88, 0.42)),
+            CollectionNotice(Timer::from_seconds(2.8, TimerMode::Once)),
+            DespawnOnExit(AppState::Playing),
+        ));
+    }
+}
+
+fn expire_notice(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut notices: Query<(Entity, &mut CollectionNotice)>,
+) {
+    for (entity, mut notice) in &mut notices {
+        notice.0.tick(time.delta());
+        if notice.0.is_finished() {
+            commands.entity(entity).despawn();
         }
     }
 }

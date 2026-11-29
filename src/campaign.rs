@@ -273,6 +273,9 @@ pub struct Progress {
     /// Ids of the levels solved at least once: the concepts collected.
     #[serde(default)]
     pub completed: std::collections::BTreeSet<String>,
+    /// Unique evidence fragments collected in platform levels.
+    #[serde(default)]
+    pub collectibles: std::collections::BTreeSet<String>,
 }
 
 impl Progress {

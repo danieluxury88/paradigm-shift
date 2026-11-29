@@ -24,6 +24,8 @@
             lives: 5,
             out_of_lives: RestartLevel,
             levels: [
+                // Open with a short timing challenge before platforming begins.
+                (file: "c0-aim-for-the-good"),
                 (file: "01-two-ways-of-seeing"),
                 (file: "02-inside-and-outside", unlocks: [Music]),
                 (file: "03-straw-men", unlocks: [Journal]),
@@ -35,6 +37,7 @@
                 (file: "07-the-shared-crossing"),
                 // Each world closes with a level that combines its concepts.
                 (file: "08-the-shift"),
+                (file: "c4-ideas-and-the-good"),
             ],
         ),
         (
@@ -52,6 +55,7 @@
                 (file: "12-a-fair-reading", unlocks: [Steelman]),
                 (file: "13-thinking-together"),
                 (file: "c2-the-campaign-square"),
+                (file: "c5-evidence-and-voices"),
             ],
         ),
         (
@@ -64,10 +68,15 @@
             out_of_lives: RestartWorld,
             levels: [
                 (file: "14-the-borrowed-answer", ask: City),
+                (file: "c6-false-choices"),
                 (file: "15-the-slippery-slope"),
+                (file: "c7-personal-attacks"),
                 (file: "16-the-unassigned-seat"),
+                (file: "c8-checkable-reasons"),
                 (file: "17-the-nearby-need"),
                 (file: "18-the-overlapping-ground"),
+                (file: "c9-emotional-and-rational"),
+                (file: "c10-choose-the-qualities"),
                 (file: "c3-ready-to-vote"),
             ],
         ),

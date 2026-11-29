@@ -5,8 +5,8 @@
 //! The grid is built from the words and a seed, separately for each
 //! language, with a small deterministic generator: the same level always
 //! shows the same grid, so a shared challenge is the same for everyone.
-//! Words run left to right, top to bottom or diagonally down, never
-//! backwards, which keeps them findable on a small screen.
+//! Early grids use forward horizontal, vertical and diagonal words. Later
+//! authored challenges can enable all eight directions for a harder search.
 
 use bevy::input::touch::Touches;
 use bevy::prelude::*;
@@ -32,6 +32,9 @@ pub struct WordsData {
     pub words: Vec<Tr>,
     /// Picks the layout; change it to get another grid with the same words.
     pub seed: u64,
+    /// Allow words to run left, up and along reverse diagonals.
+    #[serde(default)]
+    pub reversed: bool,
     /// Seconds to find every word, if the challenge is timed.
     #[serde(default)]
     pub time_limit: Option<f32>,
@@ -105,12 +108,28 @@ impl Rng {
     }
 }
 
-/// Right, down and diagonally down-right.
-const DIRECTIONS: [(isize, isize); 3] = [(1, 0), (0, 1), (1, 1)];
+/// The first challenge uses these three forward directions.
+const FORWARD_DIRECTIONS: [(isize, isize); 3] = [(1, 0), (0, 1), (1, 1)];
+/// Advanced challenges also use reverse horizontal, vertical and diagonal paths.
+const ALL_DIRECTIONS: [(isize, isize); 8] = [
+    (1, 0),
+    (0, 1),
+    (1, 1),
+    (-1, 0),
+    (0, -1),
+    (-1, -1),
+    (1, -1),
+    (-1, 1),
+];
 
 /// Builds the grid for one language. Fails when the words cannot fit.
 pub fn build(data: &WordsData, language: Language) -> Result<Grid, String> {
     let size = data.size;
+    let directions: &[(isize, isize)] = if data.reversed {
+        &ALL_DIRECTIONS
+    } else {
+        &FORWARD_DIRECTIONS
+    };
     let words: Vec<String> = data
         .words
         .iter()
@@ -131,15 +150,21 @@ pub fn build(data: &WordsData, language: Language) -> Result<Grid, String> {
         let mut rng = Rng(data.seed.wrapping_mul(2654435761) ^ (attempt + 1) ^ language_salt | 1);
         let mut letters = vec![vec![' '; size]; size];
         let mut placed = vec![Vec::new(); words.len()];
-        for &index in &order {
+        for (placement_index, &index) in order.iter().enumerate() {
             let word: Vec<char> = words[index].chars().collect();
             let mut done = false;
             for _ in 0..300 {
-                let (dx, dy) = DIRECTIONS[rng.below(DIRECTIONS.len())];
+                let (dx, dy) = if data.reversed && placement_index == 0 {
+                    (-1, 1)
+                } else {
+                    directions[rng.below(directions.len())]
+                };
                 let (x, y) = (rng.below(size), rng.below(size));
                 let cells: Vec<(usize, usize)> = (0..word.len() as isize)
                     .map(|k| (x as isize + dx * k, y as isize + dy * k))
-                    .filter(|&(cx, cy)| cx < size as isize && cy < size as isize)
+                    .filter(|&(cx, cy)| {
+                        cx >= 0 && cy >= 0 && cx < size as isize && cy < size as isize
+                    })
                     .map(|(cx, cy)| (cx as usize, cy as usize))
                     .collect();
                 if cells.len() != word.len() {
@@ -272,6 +297,7 @@ impl Plugin for WordsPlugin {
                     // before the state changes to the card.
                     .before(crate::campaign::record_completion)
                     .run_if(in_state(AppState::Minigame))
+                    .run_if(crate::pause::not_paused)
                     // Each system checks the mode itself: a level change
                     // (the dev keys) inside the chain must not reach the rest.
                     .distributive_run_if(mode_is(is_words)),
@@ -281,6 +307,7 @@ impl Plugin for WordsPlugin {
                 read_pointer
                     .after(bevy::input::InputSystems)
                     .run_if(in_state(AppState::Minigame))
+                    .run_if(crate::pause::not_paused)
                     .run_if(mode_is(is_words)),
             );
     }
@@ -660,6 +687,7 @@ mod tests {
             ],
             seed: 3,
             time_limit: None,
+            reversed: false,
         }
     }
 

@@ -86,6 +86,12 @@ pub enum Mode {
     Vote(crate::vote::VoteData),
     /// Find words in a grid of letters (see `words.rs`).
     Words(crate::words::WordsData),
+    /// Time a rotating shot toward a point representing the good.
+    Aim(crate::aim::AimData),
+    /// Shift between emotional stakes and rational evidence.
+    Planes(crate::planes::PlanesData),
+    /// Draft strengths under time pressure, then acknowledge a weakness.
+    Values(crate::values::ValuesData),
 }
 
 impl Mode {
@@ -101,6 +107,9 @@ impl Mode {
             Mode::Sort(data) => data.texts(),
             Mode::Vote(data) => data.texts(),
             Mode::Words(data) => data.texts(),
+            Mode::Aim(data) => data.texts(),
+            Mode::Planes(data) => data.texts(),
+            Mode::Values(data) => data.texts(),
         }
     }
 
@@ -111,6 +120,9 @@ impl Mode {
             Mode::Sort(data) => data.validate(),
             Mode::Vote(data) => data.validate(),
             Mode::Words(data) => data.validate(),
+            Mode::Aim(data) => data.validate(),
+            Mode::Planes(data) => data.validate(),
+            Mode::Values(data) => data.validate(),
         }
     }
 }
@@ -132,7 +144,7 @@ pub struct LevelData {
     /// Changes to the platform rules for this level only.
     #[serde(default)]
     pub rules: Rules,
-    /// Presentation-only decorations (see `effects.rs`); never collide.
+    /// Decorations and collectibles placed in the level (see `effects.rs`).
     #[serde(default)]
     pub effects: Vec<crate::effects::VisualEffect>,
     pub card: ConceptCard,

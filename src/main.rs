@@ -1,6 +1,7 @@
 //! Paradigm Shift: a puzzle platformer about seeing the same world through
 //! different paradigms. Entry point: builds the Bevy app and wires the plugins.
 
+mod aim;
 mod audio;
 #[cfg(feature = "brp")]
 mod brp;
@@ -20,6 +21,8 @@ mod lens;
 mod level;
 mod lives;
 mod minigame;
+mod pause;
+mod planes;
 mod player;
 mod prompt;
 mod route;
@@ -36,6 +39,7 @@ mod synth;
 mod timer;
 mod title;
 mod ui_kit;
+mod values;
 mod vote;
 mod words;
 
@@ -58,8 +62,8 @@ pub enum AppState {
     Prompt,
     /// The concepts collected so far, opened from the card or the title.
     Journal,
-    /// A level played in another mode than platforming: sorting, voting,
-    /// word search (`mode:` in the level file).
+    /// A level played in another mode than platforming: aiming, sorting,
+    /// voting, word search or a timed values draft (`mode:` in the level file).
     Minigame,
     /// The presentation before the first level, or replayed from the title.
     Intro,
@@ -83,6 +87,7 @@ fn main() {
         ..default()
     }))
     .init_state::<AppState>()
+    .add_systems(Startup, hide_loading_overlay)
     // The core loop: content, saving, screens, the level and its mechanics.
     .add_plugins((
         // First: it replaces the default font that the other plugins' texts use.
@@ -96,8 +101,9 @@ fn main() {
         intro::IntroPlugin,
         route::RoutePlugin,
         settings_menu::SettingsMenuPlugin,
+        pause::PausePlugin,
         level::LevelPlugin,
-        // Presentation only: decorations a level lists under `effects:`.
+        // Level effects, including collectible evidence fragments.
         effects::EffectsPlugin,
         controls::ControlsPlugin,
         lens::LensPlugin,
@@ -115,7 +121,10 @@ fn main() {
     // The minigame modes: levels played another way than platforming.
     .add_plugins((
         minigame::MinigamePlugin,
+        aim::AimPlugin,
+        planes::PlanesPlugin,
         sort::SortPlugin,
+        values::ValuesPlugin,
         vote::VotePlugin,
         words::WordsPlugin,
     ))
@@ -137,3 +146,17 @@ fn main() {
 
     app.run();
 }
+
+/// Hides the static web loading screen once the Bevy app has initialized.
+#[cfg(target_arch = "wasm32")]
+fn hide_loading_overlay() {
+    if let Some(overlay) = web_sys::window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.get_element_by_id("loading"))
+    {
+        let _ = overlay.set_attribute("hidden", "");
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn hide_loading_overlay() {}

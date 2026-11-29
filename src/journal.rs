@@ -54,7 +54,8 @@ impl Plugin for JournalPlugin {
             .add_systems(
                 Update,
                 (open_journal, show_hint_on_card)
-                    .run_if(in_state(AppState::Card).or_else(in_state(AppState::Title))),
+                    .run_if(in_state(AppState::Card).or_else(in_state(AppState::Title)))
+                    .run_if(crate::pause::not_paused),
             )
             .add_observer(open_on_button)
             .add_observer(journal_buttons)
@@ -63,7 +64,8 @@ impl Plugin for JournalPlugin {
                 Update,
                 (navigate, rebuild)
                     .chain()
-                    .run_if(in_state(AppState::Journal)),
+                    .run_if(in_state(AppState::Journal))
+                    .run_if(crate::pause::not_paused),
             );
     }
 }

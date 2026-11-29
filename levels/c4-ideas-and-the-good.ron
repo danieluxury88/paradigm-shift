@@ -1,0 +1,54 @@
+// After level 8: a harder word search rehearses the vocabulary of ideas and
+// orientation. Words may run in every straight direction.
+(
+    title: (
+        en: "Ideas and the good",
+        de: "Ideen und das Gute",
+        es: "Las ideas y el bien",
+    ),
+    hint: (
+        en: "Trace each word from its first letter to its last. Some read backwards or diagonally.",
+        de: "Zeichne jedes Wort vom ersten bis zum letzten Buchstaben nach. Manche laufen rückwärts oder diagonal.",
+        es: "Traza cada palabra desde su primera letra hasta la última. Algunas van al revés o en diagonal.",
+    ),
+    mode: Words((
+        size: 7,
+        seed: 41,
+        reversed: true,
+        words: [
+            (en: "idea", de: "Idee", es: "idea"),
+            (en: "good", de: "gut", es: "bien"),
+            (en: "form", de: "Form", es: "forma"),
+            (en: "aim", de: "Ziel", es: "fin"),
+            (en: "real", de: "real", es: "real"),
+        ],
+    )),
+    card: (
+        term: (
+            en: "Orientation toward the good",
+            de: "Ausrichtung auf das Gute",
+            es: "Orientar las ideas hacia el bien",
+        ),
+        origin: (
+            en: "A recurring question in philosophical ethics",
+            de: "Eine wiederkehrende Frage der philosophischen Ethik",
+            es: "Una pregunta recurrente de la ética filosófica",
+        ),
+        definition: (
+            en: "An idea can describe a goal; choosing what counts as good asks whose needs and reasons shape that goal.",
+            de: "Eine Idee kann ein Ziel beschreiben; was als gut gilt, hängt davon ab, wessen Bedürfnisse und Gründe dieses Ziel prägen.",
+            es: "Una idea puede describir una meta; decidir qué cuenta como bien exige preguntar qué necesidades y razones la orientan.",
+        ),
+        example: (
+            en: "A plan for a perfect square still has to answer who can rest there, cross it and feel welcome.",
+            de: "Ein Plan für einen perfekten Platz muss noch beantworten, wer sich dort ausruhen, ihn durchqueren und willkommen fühlen kann.",
+            es: "Un plan para una plaza perfecta todavía debe responder quién puede descansar, atravesarla y sentirse bienvenido allí.",
+        ),
+        practice: (
+            en: "Before pursuing a perfect plan, ask who benefits and what evidence would show that it works.",
+            de: "Frag vor einem perfekten Plan, wem er nützt und welche Belege zeigen würden, dass er funktioniert.",
+            es: "Antes de perseguir un plan perfecto, pregunta a quién beneficia y qué evidencia mostraría que funciona.",
+        ),
+        builds_on: ["08-the-shift"],
+    ),
+)

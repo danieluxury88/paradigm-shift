@@ -35,7 +35,8 @@ impl Plugin for StrawPlugin {
                 (step_on_straw, collapse_straw, restore_straw)
                     .chain()
                     .after(crate::player::move_player)
-                    .run_if(in_state(AppState::Playing)),
+                    .run_if(in_state(AppState::Playing))
+                    .run_if(crate::pause::not_paused),
             );
     }
 }

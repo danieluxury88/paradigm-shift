@@ -2,7 +2,7 @@
 
 A reviewable proposal for testing one short, replayable challenge from start to result.
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
 
 <a id="toc"></a>
 
@@ -20,7 +20,7 @@ Last verified: 2026-11-28
 
 ## Status and goal
 
-This began as a proposal for review. Since then the game has gained three challenge modes (word search, sorting, voting) between its platform levels, a shared concept card with continue, journal and share buttons, and retry for lost challenge rounds; see [Gameplay Architecture](gameplay-architecture.md#what-is-implemented). It aims to test whether a short challenge feels engaging on a phone and whether the game makes a loss, retry and sharing feel like part of play.
+This began as a proposal for review. The campaign now has six challenge modes (rotating-angle aim, emotional/rational perspective shift, timed virtue selection, word search, sorting and voting), including advanced reverse word searches and thematic sorting rounds of no more than three messages. It also has a shared concept card with continue, journal and share buttons, and retry for lost challenge rounds; see [Gameplay Architecture](gameplay-architecture.md#what-is-implemented). For the current campaign direction and planned profession/value worlds, see [Game structure](game-structure.md).
 
 The slice should be small enough to finish and learn from. It should validate one complete loop before the project adds several minigames, a long level catalog or an economy.
 
@@ -75,11 +75,12 @@ SHIFT is not mandatory everywhere: level 2 can be finished without it, and the l
 
 | Order | Mode | Why it belongs | Status |
 |---|---|---|---|
-| 1 | Platforming | Reuses the working prototype and tests touch movement, jumping, failure and retry. | Implemented; variants with a longer jump, rising noise, a countdown and a required gadget |
-| 2 | Word search by tracing | Uses a different action vocabulary and fits touch naturally; words can introduce concepts without judging a personal opinion. | Implemented (challenge after level 3) |
-| 3 | Sorting | Fallacies can be identified; SHIFT reveals the full quote. | Implemented (challenge after level 13) |
-| 4 | Reflective vote | A question without a right answer; the result shows trade-offs and how many voices were heard. | Implemented (challenge after level 18) |
-| Later | Hangman, crossword, classifying virtues and flaws | Catalogued for after the jam. | Not started |
+| 1 | Rotating-angle aim | Makes the opening idea physical and playable before platforming begins. | Implemented as the first challenge; tap or press Space to fire toward the good |
+| 2 | Platforming | Reuses the working prototype and tests touch movement, jumping, failure and retry. | Implemented; variants with a longer jump, rising noise, a countdown and a required gadget |
+| 3 | Word search by tracing | Uses a different action vocabulary and fits touch naturally; words can introduce concepts without judging a personal opinion. | Implemented in forward and all-directions variants |
+| 4 | Sorting | Fallacies can be identified; SHIFT reveals the full quote. | Implemented as themed rounds of at most three messages |
+| 5 | Reflective vote | A question without a right answer; the result shows trade-offs and how many voices were heard. | Implemented (challenge after level 18) |
+| Later | Hangman, crossword, further values profiles | Catalogued in [Game structure](game-structure.md). | Timed candidate-quality selection is implemented; citizen and profession profiles remain future reuse |
 
 For freshness, begin with authored challenge templates and a small set of controlled variations. Do not promise unlimited procedural content in the first slice. A shared challenge must reproduce its rules and layout exactly.
 
@@ -94,7 +95,7 @@ The options below are alternatives to compare, not a committed feature list.
 | Sort or classify | Drag or tap items into groups | Directly uses the player's reasoning and works with lists of virtues, flaws or ideas | Avoid scoring a personal or moral view as universally right; define feedback and failure carefully |
 | Reflective choice | Select one option and see its trade-offs | Supports personal, moral and civic questions without requiring a single correct answer | Needs a satisfying result loop even when the answer cannot be graded right or wrong |
 
-The jam build implements platforming, word search, sorting and voting. Hangman, crossword and the classification of virtues and flaws stay in the catalogue until a level needs them.
+The campaign uses platforming, word search, sorting and voting. A reusable timed values-and-weakness mode is implemented but has no authored campaign level yet; hangman and crossword remain ideas until a level needs them.
 
 [Back to top](#toc)
 

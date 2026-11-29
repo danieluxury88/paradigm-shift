@@ -8,9 +8,9 @@
         es: "El cambio",
     ),
     hint: (
-        en: "Everything from this world comes back: the jump that fits no map, ground that holds in only one view, and a crossing that needs both.",
-        de: "Alles aus dieser Welt kommt zurück: der Sprung, der auf keine Karte passt, Boden, der nur in einer Sicht hält, und ein Übergang, der beide braucht.",
-        es: "Vuelve todo lo de este mundo: el salto que no cabe en ningún mapa, el suelo que solo aguanta en una mirada y un cruce que necesita las dos.",
+        en: "Everything from this world comes back: the jump that fits no map, a collectible insight, ground that holds in only one view, and a crossing that needs both.",
+        de: "Alles aus dieser Welt kommt zurück: der Sprung, der auf keine Karte passt, ein sammelbares Erkenntnisfragment, Boden, der nur in einer Sicht hält, und ein Übergang, der beide braucht.",
+        es: "Vuelve todo lo de este mundo: el salto que no cabe en ningún mapa, un fragmento de conocimiento para recoger, el suelo que solo aguanta en una mirada y un cruce que necesita las dos.",
     ),
     lenses: (
         (

@@ -1,0 +1,178 @@
+// A timed, touch-friendly round: choose desirable qualities and avoid red flags.
+(
+    title: (
+        en: "What should a public leader be like?",
+        de: "Welche Eigenschaften braucht eine Führungsperson?",
+        es: "¿Qué cualidades debe tener quien gobierna?",
+    ),
+    hint: (
+        en: "Choose qualities you would want in a city leader. The list changes each time; tap quickly before time runs out.",
+        de: "Wähle Eigenschaften, die du dir von einer Person in der Stadtpolitik wünschst. Die Liste ändert sich bei jedem Durchlauf. Tippe schnell, bevor die Zeit abläuft.",
+        es: "Elige cualidades que querrías en quien gobierna la ciudad. La lista cambia en cada partida; toca rápido antes de que se acabe el tiempo.",
+    ),
+    mode: Values((
+        duration: 12.0,
+        scenario: (
+            en: "A fictional candidate is asking for your vote. Which qualities would help them serve the whole community?",
+            de: "Eine fiktive Kandidatin bittet um deine Stimme. Welche Eigenschaften helfen ihr, der ganzen Gemeinschaft zu dienen?",
+            es: "Una candidata ficticia pide tu voto. ¿Qué cualidades le ayudarían a servir a toda la comunidad?",
+        ),
+        gather_hint: (
+            en: "Tap the qualities you value; avoid the red flags. You can change your choices until the timer ends.",
+            de: "Tippe die Eigenschaften an, die dir wichtig sind, und meide die Warnsignale. Bis zum Ende der Zeit kannst du deine Wahl ändern.",
+            es: "Toca las cualidades que valoras y evita las señales de alerta. Puedes cambiar tus elecciones hasta que termine el tiempo.",
+        ),
+        min_visible: 6,
+        max_visible: 9,
+        options: [
+            (
+                desirable: true,
+                text: (
+                    en: "Admits mistakes and corrects them",
+                    de: "Gibt Fehler zu und korrigiert sie",
+                    es: "Admite sus errores y los corrige",
+                ),
+            ),
+            (
+                desirable: true,
+                text: (
+                    en: "Listens to people affected by a decision",
+                    de: "Hört den von einer Entscheidung Betroffenen zu",
+                    es: "Escucha a quienes afecta una decisión",
+                ),
+            ),
+            (
+                desirable: true,
+                text: (
+                    en: "Explains who benefits and who pays",
+                    de: "Erklärt, wem es nützt und wer dafür bezahlt",
+                    es: "Explica a quién beneficia y quién asume el coste",
+                ),
+            ),
+            (
+                desirable: true,
+                text: (
+                    en: "Checks claims against evidence",
+                    de: "Prüft Behauptungen anhand von Belegen",
+                    es: "Contrasta las afirmaciones con pruebas",
+                ),
+            ),
+            (
+                desirable: true,
+                text: (
+                    en: "Admits uncertainty and updates a plan",
+                    de: "Räumt Unsicherheit ein und passt einen Plan an",
+                    es: "Reconoce la incertidumbre y ajusta un plan",
+                ),
+            ),
+            (
+                desirable: true,
+                text: (
+                    en: "Protects rights, even when unpopular",
+                    de: "Schützt Rechte, auch wenn das unpopulär ist",
+                    es: "Protege derechos aunque eso sea impopular",
+                ),
+            ),
+            (
+                desirable: true,
+                text: (
+                    en: "Takes responsibility for outcomes",
+                    de: "Übernimmt Verantwortung für Folgen",
+                    es: "Asume la responsabilidad por las consecuencias",
+                ),
+            ),
+            (
+                desirable: true,
+                text: (
+                    en: "Turns promises into realistic steps",
+                    de: "Macht aus Versprechen realistische Schritte",
+                    es: "Convierte las promesas en pasos realistas",
+                ),
+            ),
+            (
+                desirable: false,
+                text: (
+                    en: "Promises an easy fix for every problem",
+                    de: "Verspricht für jedes Problem eine einfache Lösung",
+                    es: "Promete una solución fácil para cada problema",
+                ),
+            ),
+            (
+                desirable: false,
+                text: (
+                    en: "Blames one community for every setback",
+                    de: "Gibt einer Gruppe an jedem Rückschlag die Schuld",
+                    es: "Culpa a una comunidad de cada problema",
+                ),
+            ),
+            (
+                desirable: false,
+                text: (
+                    en: "Hides conflicts of interest",
+                    de: "Verschweigt Interessenkonflikte",
+                    es: "Oculta conflictos de interés",
+                ),
+            ),
+            (
+                desirable: false,
+                text: (
+                    en: "Attacks critics instead of answering them",
+                    de: "Greift Kritiker an, statt auf sie einzugehen",
+                    es: "Ataca a quienes critican en vez de responderles",
+                ),
+            ),
+            (
+                desirable: false,
+                text: (
+                    en: "Rejects evidence that challenges a favorite idea",
+                    de: "Lehnt Belege ab, die einer Lieblingsidee widersprechen",
+                    es: "Rechaza las pruebas que cuestionan una idea favorita",
+                ),
+            ),
+            (
+                desirable: false,
+                text: (
+                    en: "Wants power without public accountability",
+                    de: "Will Macht ohne öffentliche Rechenschaft",
+                    es: "Quiere poder sin rendir cuentas a la ciudadanía",
+                ),
+            ),
+            (
+                desirable: false,
+                text: (
+                    en: "Changes position only to win applause",
+                    de: "Ändert die Meinung nur für Beifall",
+                    es: "Cambia de postura solo para recibir aplausos",
+                ),
+            ),
+        ],
+    )),
+    card: (
+        term: (
+            en: "Virtues and red flags in public service",
+            de: "Tugenden und Warnsignale im öffentlichen Dienst",
+            es: "Virtudes y señales de alerta en el servicio público",
+        ),
+        origin: (
+            en: "Civic ethics and democratic accountability",
+            de: "Bürgerethik und demokratische Rechenschaft",
+            es: "Ética cívica y rendición de cuentas democrática",
+        ),
+        definition: (
+            en: "Public trust depends on virtues such as honesty, listening and responsibility, and on noticing conduct that weakens accountability.",
+            de: "Öffentliches Vertrauen hängt von Tugenden wie Ehrlichkeit, Zuhören und Verantwortung ab sowie davon, Verhalten zu erkennen, das Rechenschaft schwächt.",
+            es: "La confianza pública depende de virtudes como la honestidad, la escucha y la responsabilidad, y de reconocer conductas que debilitan la rendición de cuentas.",
+        ),
+        example: (
+            en: "A leader can admit uncertainty, check evidence and explain who will bear a policy's costs.",
+            de: "Eine Führungsperson kann Unsicherheit einräumen, Belege prüfen und erklären, wer die Kosten einer Maßnahme trägt.",
+            es: "Quien gobierna puede reconocer la incertidumbre, comprobar las pruebas y explicar quién asumirá los costes de una medida.",
+        ),
+        practice: (
+            en: "Before supporting a candidate, look for actions and evidence behind their promises.",
+            de: "Achte vor der Unterstützung einer Kandidatin auf Taten und Belege hinter ihren Versprechen.",
+            es: "Antes de apoyar a una candidatura, busca acciones y pruebas detrás de sus promesas.",
+        ),
+        builds_on: ["14-the-borrowed-answer", "c9-emotional-and-rational"],
+    ),
+)

@@ -2,7 +2,7 @@
 
 Short, varied challenges form a long journey of ideas, skills and worlds.
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
 
 <a id="toc"></a>
 
@@ -33,18 +33,20 @@ The game should make each play session interesting enough to repeat and share. I
 
 ## What is implemented
 
-The game has four modes: platforming and three challenge modes. A level file chooses its mode with `mode:` (platforming when left out). There is no generic challenge runner: each mode is a Bevy plugin with its own rules, and only what all of them really share is common code.
+The campaign now has platforming and six challenge modes: rotating-angle aiming, emotional/rational perspective shifting, timed virtue selection, sorting, voting and word search. A level file chooses its mode with `mode:` (platforming when left out). There is no generic challenge runner: each mode is a Bevy plugin with its own rules, and only what all of them really share is common code.
+
+Rust compilation and Clippy catch type errors and many suspicious patterns, but Bevy can reject a duplicate component only when it builds that entity at runtime. `make check` runs headless screen-entry tests for the opening aim challenge and the emotional/rational mode alongside the campaign simulations. GitHub Actions runs the same checks on pushes and pull requests, plus a WebAssembly compile; add a smoke test whenever a new screen or entity bundle is introduced.
 
 ```mermaid
 flowchart LR
     RON[levels/*.ron] --> LevelData[LevelData: mode, rules, effects, card]
     LevelData --> Entry[Progress::level_entry]
     Entry -->|Platform| Playing[AppState::Playing]
-    Entry -->|Sort, Vote, Words| Minigame[AppState::Minigame]
+    Entry -->|Aim, Planes, Sort, Vote, Words, Values| Minigame[AppState::Minigame]
     Playing --> Physics[Physics resource from rules]
     Playing --> Hazards[hazards.rs: rising noise, countdown]
-    Playing --> Effects[effects.rs: decorations]
-    Minigame --> Modes[sort.rs, vote.rs, words.rs]
+    Playing --> Effects[effects.rs: decorations and collectibles]
+    Minigame --> Modes[aim.rs, planes.rs, sort.rs, vote.rs, words.rs, values.rs]
     Modes --> Shared[minigame.rs: frame, feedback, retry, finish]
     Playing -->|goal reached| Card[Concept card: continue, journal, share]
     Shared -->|round won| Card
@@ -54,22 +56,23 @@ flowchart LR
 |---|---|
 | Game | `Campaign` and `Progress` in [src/campaign.rs](../src/campaign.rs), saved by [src/save.rs](../src/save.rs) |
 | World | `levels/worlds.ron`: name, lives budget, out-of-lives rule, levels in order |
-| Level / challenge | One `levels/*.ron` file each; `Mode` in [src/level.rs](../src/level.rs) selects platforming, sorting, voting or word search |
-| Minigame mode | [src/sort.rs](../src/sort.rs), [src/vote.rs](../src/vote.rs), [src/words.rs](../src/words.rs), sharing [src/minigame.rs](../src/minigame.rs) |
+| Level / challenge | One `levels/*.ron` file each; `Mode` in [src/level.rs](../src/level.rs) selects platforming, aiming, planes, values selection, sorting, voting or word search |
+| Minigame mode | [src/aim.rs](../src/aim.rs), [src/planes.rs](../src/planes.rs), [src/values.rs](../src/values.rs), [src/sort.rs](../src/sort.rs), [src/vote.rs](../src/vote.rs) and [src/words.rs](../src/words.rs), sharing [src/minigame.rs](../src/minigame.rs) |
 | Modifiers | `Rules` in [src/level.rs](../src/level.rs): `jump`, `rising`, `time_limit`; applied by [src/player.rs](../src/player.rs) (`Physics`) and [src/hazards.rs](../src/hazards.rs), modelled by [src/solver.rs](../src/solver.rs) |
-| Presentation | [src/effects.rs](../src/effects.rs) for level decorations; synthesized audio in [src/audio.rs](../src/audio.rs) |
-| Attempt | Each mode's round resource (`SortRound`, `VoteRound`, `WordsRound`); `Pressure` for the platform hazards |
+| Presentation | [src/effects.rs](../src/effects.rs) for level decorations and collectible insights; synthesized audio in [src/audio.rs](../src/audio.rs) |
+| Attempt | Each mode's round resource (`AimRound`, `PlanesRound`, `SortRound`, `VoteRound`, `WordsRound`, `ValuesRound`); `Pressure` for the platform hazards |
 | Input | [src/controls.rs](../src/controls.rs) for platform actions (keyboard, touch, mouse, STEEL button); challenge buttons use [src/ui_kit.rs](../src/ui_kit.rs) |
 | Result and sharing | The concept card ([src/card.rs](../src/card.rs)) shows the round summary and offers continue, journal and share ([src/share.rs](../src/share.rs)); a lost sorting or word round offers retry without leaving the challenge |
 
-Around the levels, the screens are plain states too. A new game goes `Title → Intro → level`; the title's route map (`AppState::Route`, [src/route.rs](../src/route.rs)) lists every level and replays the ones reached, using `Progress::reached` and `Progress::frontier` in [src/campaign.rs](../src/campaign.rs). Development mode ([src/dev.rs](../src/dev.rs)) is a saved setting that adds a panel and keys to change level; changing level sets `Progress::level` and enters the level's state again, which rebuilds it.
+Around the levels, the screens are plain states too. A new game goes `Title → Intro → level`; the title offers start/continue, a new-game option when a save exists, and Settings. During play, the pause menu opens Settings, the route map (`AppState::Route`, [src/route.rs](../src/route.rs)) or the title. The route map lists levels and replays those reached, using `Progress::reached` and `Progress::frontier` in [src/campaign.rs](../src/campaign.rs). Development mode ([src/dev.rs](../src/dev.rs)) is a saved setting that adds a panel and keys to change level; changing level sets `Progress::level` and enters the level's state again, which rebuilds it.
 
 ```mermaid
 flowchart LR
     Title[AppState::Title] -->|new game| Intro[AppState::Intro]
     Intro --> Entry[Progress::level_entry]
     Title -->|continue| Entry
-    Title -->|route map| Route[AppState::Route]
+    Entry -->|pause button or Escape| Pause[Pause overlay]
+    Pause -->|route map| Route[AppState::Route]
     Route -->|reached level chosen| Entry
     Route -->|back| Title
     Dev[dev.rs: previous, next, solve] -->|sets Progress::level| Entry
@@ -78,7 +81,7 @@ flowchart LR
 
 Challenge screens are drawn "immediate mode": the round lives in a resource, and the whole screen is rebuilt when that resource or the language changes. The word search is the exception for its grid, which is only rebuilt when a word is found, so a drag in progress keeps its letter cells.
 
-Not yet implemented: reproducible random variation beyond the word search's seeded grid, sharing a challenge so a friend plays the same one, scores beyond the round summary, a points economy, and the further modes catalogued in [First Playable Slice](first-playable-slice.md).
+Not yet implemented: sharing a challenge so a friend plays the same one, scores beyond the round summary, a points economy, and profession selection. Other modes remain ideas in [First Playable Slice](first-playable-slice.md).
 
 [Back to top](#toc)
 

@@ -58,7 +58,8 @@ impl Plugin for RoutePlugin {
                 Update,
                 (navigate, rebuild)
                     .chain()
-                    .run_if(in_state(AppState::Route)),
+                    .run_if(in_state(AppState::Route))
+                    .run_if(crate::pause::not_paused),
             )
             .add_observer(route_buttons);
     }

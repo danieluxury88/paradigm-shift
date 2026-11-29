@@ -1,0 +1,110 @@
+// A short thematic debate challenge; no round asks more than three questions.
+(
+    title: (
+        en: "Reasons you can check",
+        de: "Überprüfbare Gründe",
+        es: "Razones que puedes comprobar",
+    ),
+    hint: (
+        en: "Not every campaign message is a fallacy. Find the arguments that give reasons or evidence you can examine.",
+        de: "Nicht jede Wahlkampfbotschaft ist ein Fehlschluss. Finde Argumente mit überprüfbaren Gründen oder Belegen.",
+        es: "No todo mensaje electoral es una falacia. Encuentra argumentos con razones o pruebas que puedas examinar.",
+    ),
+    lenses: (
+        (
+            en: "The headline",
+            de: "Die Schlagzeile",
+            es: "El titular",
+        ),
+        (
+            en: "The full quote",
+            de: "Das ganze Zitat",
+            es: "La cita completa",
+        ),
+    ),
+    mode: Sort((
+        mistakes: 2,
+        bins: [
+            (en: "Checkable reason", de: "Überprüfbarer Grund", es: "Razón comprobable"),
+            (en: "Needs context", de: "Braucht Kontext", es: "Necesita contexto"),
+            (en: "Authority alone", de: "Nur Autorität", es: "Solo autoridad"),
+        ],
+        items: [
+            (
+                            speaker: (en: "The Cat Party candidate", de: "Die Kandidatin der Katzenpartei", es: "La candidata del Partido Gato"),
+                            text: (
+                                en: "We counted: after nine, bus 4 carries three passengers and a dog, while bus 7 is packed. Moving two night buses to line 7 would carry more people at the same cost.",
+                                de: "Wir haben gezählt: Nach neun fährt Bus 4 mit drei Fahrgästen und einem Hund, während Bus 7 voll ist. Zwei Nachtbusse auf Linie 7 zu verlegen, würde bei gleichen Kosten mehr Menschen befördern.",
+                                es: "Lo hemos contado: después de las nueve, el autobús 4 lleva tres pasajeros y un perro, y el 7 va lleno. Pasar dos autobuses nocturnos a la línea 7 llevaría a más gente con el mismo coste.",
+                            ),
+                            bin: 0,
+                            why: (
+                                en: "It gives a reason, a count and a cost. You may disagree (the dog might), but you can check it.",
+                                de: "Es nennt einen Grund, eine Zählung und Kosten. Du kannst anderer Meinung sein (der Hund vielleicht auch), aber du kannst es überprüfen.",
+                                es: "Da una razón, un recuento y un coste. Puedes no estar de acuerdo (el perro quizá tampoco), pero puedes comprobarlo.",
+                            ),
+                        ),
+            (
+                            speaker: (en: "A newspaper headline", de: "Eine Zeitungsschlagzeile", es: "Un titular de periódico"),
+                            text: (
+                                en: "The Dog Party admits: 'We will raise taxes.'",
+                                de: "Die Hundepartei gibt zu: „Wir werden Steuern erhöhen.“",
+                                es: "El Partido Perro lo admite: «Subiremos impuestos».",
+                            ),
+                            full: (
+                                en: "The Dog Party said: 'We will raise the tax on houses left empty for years, so that more of them are rented and rents can come down.'",
+                                de: "Die Hundepartei sagte: „Wir werden die Steuer auf seit Jahren leerstehende Häuser erhöhen, damit mehr vermietet werden und die Mieten sinken können.“",
+                                es: "El Partido Perro dijo: «Subiremos el impuesto a las casas que llevan años vacías, para que se alquilen más y puedan bajar los alquileres».",
+                            ),
+                            bin: 1,
+                            why: (
+                                en: "The clipped quote sounds like a confession. The full sentence is a proposal with a goal and a mechanism you can weigh.",
+                                de: "Das gekürzte Zitat klingt wie ein Geständnis. Der ganze Satz ist ein Vorschlag mit Ziel und Mechanismus, den du abwägen kannst.",
+                                es: "La cita recortada suena a confesión. La frase completa es una propuesta con un objetivo y un mecanismo que puedes sopesar.",
+                            ),
+                        ),
+            (
+                            speaker: (en: "A bridge professor on the campaign stage", de: "Ein Brückenprofessor auf der Wahlkampfbühne", es: "Un profesor de puentes en el mitin"),
+                            text: (
+                                en: "Professor Vale says the bridge must close forever. We do not need to read the inspection report; the professor has spoken.",
+                                de: "Professor Vale sagt, die Brücke müsse für immer schließen. Den Prüfbericht brauchen wir nicht zu lesen; der Professor hat gesprochen.",
+                                es: "El profesor Vale dice que el puente debe cerrarse para siempre. No hace falta leer el informe técnico; ya habló el profesor.",
+                            ),
+                            bin: 2,
+                            why: (
+                                en: "Expertise matters, but a title alone cannot replace the report, its methods or the scope of the claim.",
+                                de: "Fachwissen ist wichtig, aber ein Titel ersetzt weder den Bericht noch seine Methoden oder den Geltungsbereich der Aussage.",
+                                es: "La experiencia importa, pero un título no reemplaza el informe, sus métodos ni el alcance de la afirmación.",
+                            ),
+                        )
+        ],
+    )),
+    card: (
+        term: (
+            en: "Fair argument",
+            de: "Faires Argument",
+            es: "Argumento razonable",
+        ),
+        origin: (
+            en: "A habit of public reasoning",
+            de: "Eine Gewohnheit des öffentlichen Begründens",
+            es: "Un hábito del razonamiento público",
+        ),
+        definition: (
+            en: "A fair argument offers reasons or evidence that can be examined, even when people may still disagree.",
+            de: "Ein faires Argument bietet überprüfbare Gründe oder Belege, auch wenn Menschen anderer Meinung sein können.",
+            es: "Un argumento razonable ofrece razones o pruebas que se pueden examinar, aunque persista el desacuerdo.",
+        ),
+        example: (
+            en: "Counts, costs and measurements can be checked instead of judged by the speaker's party.",
+            de: "Zählungen, Kosten und Messwerte lassen sich prüfen, ohne nach der Partei der Person zu urteilen.",
+            es: "Se pueden comprobar recuentos, costes y medidas sin juzgarlos por el partido de quien habla.",
+        ),
+        practice: (
+            en: "Ask what evidence could confirm or challenge the stated reason.",
+            de: "Frag, welche Belege den genannten Grund bestätigen oder widerlegen könnten.",
+            es: "Pregunta qué pruebas podrían confirmar o cuestionar la razón expuesta.",
+        ),
+        builds_on: ["13-thinking-together", "14-the-borrowed-answer"],
+    ),
+)

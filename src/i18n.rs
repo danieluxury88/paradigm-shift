@@ -2,7 +2,7 @@
 //! all three in their `.ron` files; the few interface strings live in `ui()`
 //! below. A first visit follows the browser's (or system's) language when it
 //! is English or German, and Spanish otherwise; a saved choice wins over
-//! that. L, or the language button on the title, cycles it at any time. Also installs the game font, which
+//! that. L, or the language button in Settings, cycles it at any time. Also installs the game font, which
 //! (unlike Bevy's built-in one) covers accents, umlauts and ß.
 
 use bevy::prelude::*;
@@ -122,11 +122,13 @@ pub enum Ui {
     AskNameWhy,
     AskCity,
     AskCityWhy,
+    TapToType,
     Confirm,
     Time,
     Best,
     NewRecord,
     Sound,
+    TestSound,
     Journal,
     Concepts,
     Back,
@@ -143,6 +145,9 @@ pub enum Ui {
     Right,
     NotQuite,
     NextItem,
+    HalfwayTitle,
+    HalfwayText,
+    NextRound,
     YourVote,
     VotedAfterHearing,
     VoicesHeard,
@@ -165,19 +170,38 @@ pub enum Ui {
     RouteHowTo,
     NotReached,
     Play,
-    Presentation,
     Skip,
     NextSlide,
     Intro1,
     Intro2,
     Intro3,
     Intro4,
+    Intro5,
+    AimHowTo,
+    AimShoot,
+    AimAgain,
+    AimMiss,
+    AimSummary,
+    PlaneEmotion,
+    PlaneRational,
+    PlanesHowTo,
+    PlanesSwitch,
+    PlanesReady,
+    PlanesIntegration,
+    PlanesSummary,
+    StarCollected,
+    Insights,
+    ValuesPicked,
+    ValuesRedFlags,
+    ValuesNone,
     DevMode,
     DevPrev,
     DevNext,
     DevWin,
     DevKeys,
     Settings,
+    Pause,
+    ToTitle,
     On,
     Off,
     BuildsOn,
@@ -258,6 +282,9 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::AskCityWhy, En) => "The habits on the concept cards will point back to it.",
         (Ui::AskCityWhy, De) => "Die Übungen auf den Konzeptkarten beziehen sich darauf.",
         (Ui::AskCityWhy, Es) => "Los hábitos de las tarjetas de concepto se referirán a ella.",
+        (Ui::TapToType, En) => "Click or tap the field below and type your answer.",
+        (Ui::TapToType, De) => "Klicke oder tippe auf das Feld und gib deine Antwort ein.",
+        (Ui::TapToType, Es) => "Haz clic o toca el campo y escribe tu respuesta.",
         (Ui::Confirm, En) => "confirm",
         (Ui::Confirm, De) => "bestätigen",
         (Ui::Confirm, Es) => "confirmar",
@@ -273,6 +300,9 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Sound, En) => "sound",
         (Ui::Sound, De) => "Ton",
         (Ui::Sound, Es) => "sonido",
+        (Ui::TestSound, En) => "test sound",
+        (Ui::TestSound, De) => "Ton testen",
+        (Ui::TestSound, Es) => "probar sonido",
         (Ui::Journal, En) => "journal",
         (Ui::Journal, De) => "Tagebuch",
         (Ui::Journal, Es) => "diario",
@@ -324,6 +354,21 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::NextItem, En) => "continue",
         (Ui::NextItem, De) => "weiter",
         (Ui::NextItem, Es) => "seguir",
+        (Ui::HalfwayTitle, En) => "A moment to reset",
+        (Ui::HalfwayTitle, De) => "Ein Moment zum Durchatmen",
+        (Ui::HalfwayTitle, Es) => "Una pausa para mirar de nuevo",
+        (Ui::HalfwayText, En) => {
+            "You have read the first half. Take a breath, then consider the next five messages."
+        }
+        (Ui::HalfwayText, De) => {
+            "Die erste Hälfte ist geschafft. Atme kurz durch und lies dann die nächsten fünf Botschaften."
+        }
+        (Ui::HalfwayText, Es) => {
+            "Ya leíste la primera mitad. Tómate un respiro y luego escucha los siguientes cinco mensajes."
+        }
+        (Ui::NextRound, En) => "continue to the next round",
+        (Ui::NextRound, De) => "weiter zur nächsten Runde",
+        (Ui::NextRound, Es) => "seguir a la siguiente ronda",
         (Ui::YourVote, En) => "Your vote",
         (Ui::YourVote, De) => "Deine Stimme",
         (Ui::YourVote, Es) => "Tu voto",
@@ -392,9 +437,6 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Play, En) => "play",
         (Ui::Play, De) => "spielen",
         (Ui::Play, Es) => "jugar",
-        (Ui::Presentation, En) => "intro",
-        (Ui::Presentation, De) => "Einführung",
-        (Ui::Presentation, Es) => "presentación",
         (Ui::Skip, En) => "skip",
         (Ui::Skip, De) => "überspringen",
         (Ui::Skip, Es) => "saltar",
@@ -437,6 +479,84 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Intro4, Es) => {
             "Cada nivel termina con un concepto que tiene nombre, para que lo reconozcas también fuera del juego."
         }
+        (Ui::Intro5, En) => {
+            "Hanover (today in Germany), 1714. Gottfried Wilhelm Leibniz asks: ‘Why is there something rather than nothing?’ Your journey begins with that question."
+        }
+        (Ui::Intro5, De) => {
+            "Hannover (heute in Deutschland), 1714. Gottfried Wilhelm Leibniz fragt: „Warum gibt es überhaupt etwas und nicht vielmehr nichts?“ Deine Reise beginnt mit dieser Frage."
+        }
+        (Ui::Intro5, Es) => {
+            "Hannover (hoy en Alemania), 1714. Gottfried Wilhelm Leibniz pregunta: «¿Por qué hay algo más bien que nada?». Tu viaje comienza con esa pregunta."
+        }
+        (Ui::AimHowTo, En) => {
+            "The pointer sweeps back and forth. Fire when it points toward the green mark: ideas should aim at the good."
+        }
+        (Ui::AimHowTo, De) => {
+            "Der Zeiger schwingt hin und her. Schieß, wenn er auf die grüne Markierung zeigt: Ideen sollen auf das Gute zielen."
+        }
+        (Ui::AimHowTo, Es) => {
+            "El indicador gira de un lado a otro. Dispara cuando apunte a la marca verde: las ideas deben orientarse hacia el bien."
+        }
+        (Ui::AimShoot, En) => "FIRE · Space / tap",
+        (Ui::AimShoot, De) => "FEUERN · Leertaste / tippen",
+        (Ui::AimShoot, Es) => "DISPARAR · Espacio / tocar",
+        (Ui::AimAgain, En) => "Try again · R / tap",
+        (Ui::AimAgain, De) => "Nochmal · R / tippen",
+        (Ui::AimAgain, Es) => "Intentar de nuevo · R / tocar",
+        (Ui::AimMiss, En) => "The shot missed. Let the pointer turn and try again.",
+        (Ui::AimMiss, De) => {
+            "Der Schuss ging vorbei. Lass den Zeiger weiterdrehen und versuch es erneut."
+        }
+        (Ui::AimMiss, Es) => "El disparo falló. Deja que el indicador gire e inténtalo otra vez.",
+        (Ui::AimSummary, En) => "You aimed your shot toward the good.",
+        (Ui::AimSummary, De) => "Du hast deinen Schuss auf das Gute ausgerichtet.",
+        (Ui::AimSummary, Es) => "Orientaste tu disparo hacia el bien.",
+        (Ui::PlaneEmotion, En) => "Emotional plane · who is affected?",
+        (Ui::PlaneEmotion, De) => "Emotionale Ebene · wer ist betroffen?",
+        (Ui::PlaneEmotion, Es) => "Plano emocional · ¿a quién afecta?",
+        (Ui::PlaneRational, En) => "Rational plane · what do the reasons show?",
+        (Ui::PlaneRational, De) => "Rationale Ebene · was zeigen die Gründe?",
+        (Ui::PlaneRational, Es) => "Plano racional · ¿qué muestran las razones?",
+        (Ui::PlanesHowTo, En) => {
+            "Switch between the person's concern and the evidence. Both matter; the rational view helps compare what a vote may change."
+        }
+        (Ui::PlanesHowTo, De) => {
+            "Wechsle zwischen dem Anliegen der Person und den Belegen. Beides zählt; die rationale Sicht hilft, mögliche Folgen einer Abstimmung zu vergleichen."
+        }
+        (Ui::PlanesHowTo, Es) => {
+            "Alterna entre la preocupación de la persona y las pruebas. Ambas importan; el plano racional ayuda a comparar qué puede cambiar un voto."
+        }
+        (Ui::PlanesSwitch, En) => "SHIFT · change plane",
+        (Ui::PlanesSwitch, De) => "SHIFT · Ebene wechseln",
+        (Ui::PlanesSwitch, Es) => "SHIFT · cambiar de plano",
+        (Ui::PlanesReady, En) => "I listened and checked · continue",
+        (Ui::PlanesReady, De) => "Gehört und geprüft · weiter",
+        (Ui::PlanesReady, Es) => "Escuché y comprobé · continuar",
+        (Ui::PlanesIntegration, En) => "Keep both in view",
+        (Ui::PlanesIntegration, De) => "Beides im Blick behalten",
+        (Ui::PlanesIntegration, Es) => "Ten ambos planos presentes",
+        (Ui::PlanesSummary, En) => "You heard the concern and checked the reasons before deciding.",
+        (Ui::PlanesSummary, De) => {
+            "Du hast das Anliegen gehört und die Gründe vor der Entscheidung geprüft."
+        }
+        (Ui::PlanesSummary, Es) => {
+            "Escuchaste la preocupación y comprobaste las razones antes de decidir."
+        }
+        (Ui::StarCollected, En) => "Insight fragment collected",
+        (Ui::StarCollected, De) => "Erkenntnisfragment gesammelt",
+        (Ui::StarCollected, Es) => "Fragmento de conocimiento reunido",
+        (Ui::Insights, En) => "insight fragments",
+        (Ui::Insights, De) => "Erkenntnisfragmente",
+        (Ui::Insights, Es) => "fragmentos de conocimiento",
+        (Ui::ValuesPicked, En) => "Desirable traits selected",
+        (Ui::ValuesPicked, De) => "Gewünschte Eigenschaften",
+        (Ui::ValuesPicked, Es) => "Cualidades deseables elegidas",
+        (Ui::ValuesRedFlags, En) => "Red flags touched",
+        (Ui::ValuesRedFlags, De) => "Berührte Warnsignale",
+        (Ui::ValuesRedFlags, Es) => "Señales de alerta tocadas",
+        (Ui::ValuesNone, En) => "None this time",
+        (Ui::ValuesNone, De) => "Diesmal keine",
+        (Ui::ValuesNone, Es) => "Ninguna esta vez",
         (Ui::DevMode, En) => "DEV",
         (Ui::DevMode, De) => "DEV",
         (Ui::DevMode, Es) => "DEV",
@@ -455,6 +575,12 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Settings, En) => "settings",
         (Ui::Settings, De) => "Einstellungen",
         (Ui::Settings, Es) => "ajustes",
+        (Ui::Pause, En) => "pause",
+        (Ui::Pause, De) => "Pause",
+        (Ui::Pause, Es) => "pausa",
+        (Ui::ToTitle, En) => "title screen",
+        (Ui::ToTitle, De) => "Titelbildschirm",
+        (Ui::ToTitle, Es) => "menú principal",
         (Ui::On, En) => "on",
         (Ui::On, De) => "an",
         (Ui::On, Es) => "activado",

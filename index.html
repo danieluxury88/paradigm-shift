@@ -4,14 +4,57 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Paradigm Shift</title>
+    <script>
+      (() => {
+        const contexts = new Set();
+        let hasUserGesture = false;
+        const NativeAudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!NativeAudioContext) return;
+        const nativeResume = NativeAudioContext.prototype.resume;
+        NativeAudioContext.prototype.resume = function (...resumeArgs) {
+          return hasUserGesture
+            ? nativeResume.apply(this, resumeArgs)
+            : Promise.resolve();
+        };
+        window.AudioContext = new Proxy(NativeAudioContext, {
+          construct(target, args) {
+            const context = Reflect.construct(target, args, target);
+            contexts.add(context);
+            return context;
+          },
+        });
+        const resumeAudio = () => {
+          hasUserGesture = true;
+          for (const context of contexts) {
+            if (context.state === "suspended") context.resume().catch(() => {});
+          }
+          document.removeEventListener("pointerdown", resumeAudio, true);
+          document.removeEventListener("keydown", resumeAudio, true);
+        };
+        document.addEventListener("pointerdown", resumeAudio, true);
+        document.addEventListener("keydown", resumeAudio, true);
+      })();
+    </script>
     <!-- Rust emits modern WASM features (bulk memory, reference types...) that every current browser supports; wasm-opt must be told to accept them. -->
     <link data-trunk rel="rust" data-wasm-opt="s" data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue">
     <style>
       html, body { margin: 0; height: 100%; background: #15171c; overscroll-behavior: none; }
       canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+      #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 1.25rem; background: #15171c; color: #f3f2e8; text-align: center; font: 1rem/1.5 system-ui, sans-serif; }
+      #loading[hidden] { display: none; }
+      #loading h1 { margin: 0; font-size: clamp(2rem, 8vw, 4rem); letter-spacing: .08em; }
+      #loading p { margin: 0; color: #b8c0c3; }
+      .loading-mark { width: 2.5rem; height: 2.5rem; margin: auto; border: .2rem solid #52616a; border-top-color: #edbd4f; border-radius: 50%; animation: spin .8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .loading-mark { animation-duration: 2s; } }
     </style>
   </head>
   <body>
+    <main id="loading" role="status" aria-live="polite">
+      <h1>PARADIGM SHIFT</h1>
+      <span class="loading-mark" aria-hidden="true"></span>
+      <p>Preparando el juego… / Preparing the game…</p>
+    </main>
     <canvas id="bevy" tabindex="0"></canvas>
   </body>
 </html>
