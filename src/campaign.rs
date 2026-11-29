@@ -299,6 +299,10 @@ pub struct Progress {
     pub location_id: Option<String>,
 }
 
+#[allow(
+    dead_code,
+    reason = "The encounter prototype does not write campaign progress yet"
+)]
 impl Progress {
     /// Record a stable discovery ID once (for example `level:06-anomaly`).
     pub fn discover_once(&mut self, discovery_id: impl Into<String>) -> bool {
@@ -352,7 +356,9 @@ impl Progress {
             .unwrap_or_default()
             > 0
     }
+}
 
+impl Progress {
     /// Moves to the next level, wrapping around after the last one.
     pub fn advance(&mut self, campaign: &Campaign) {
         self.level = (self.level + 1) % campaign.levels.len();
@@ -527,7 +533,6 @@ mod tests {
     fn the_embedded_campaign_is_valid() {
         let campaign = Campaign::load();
         assert_eq!(campaign.levels.len(), LEVEL_FILES.len());
-        assert_eq!(campaign.levels.len(), 29);
         assert_eq!(campaign.worlds[0].first_level, 0);
     }
 

@@ -155,7 +155,7 @@ mod platform {
 /// for this campaign.
 fn parse(text: &str, campaign: &Campaign) -> Option<(Progress, Language, Settings)> {
     let file: SaveFile = ron::from_str(text).ok()?;
-    if file.version != VERSION || file.progress.level >= campaign.levels.len() {
+    if file.version != VERSION {
         return None;
     }
     let mut progress = file.progress;
@@ -164,7 +164,7 @@ fn parse(text: &str, campaign: &Campaign) -> Option<(Progress, Language, Setting
     if let Some(id) = progress.location_id.clone() {
         progress.level = campaign.levels.iter().position(|level| level.id == id)?;
     }
-    progress.location_id = Some(campaign.levels[progress.level].id.clone());
+    progress.location_id = Some(campaign.levels.get(progress.level)?.id.clone());
     // Legacy collectible keys used an array position. Translate the existing
     // two campaign stars so current players retain their collection state.
     for (old, new) in [
@@ -310,6 +310,24 @@ mod tests {
                 .collectibles
                 .contains("06-the-unfitting-star:unfitting-star")
         );
+    }
+
+    #[test]
+    fn stable_location_survives_reordering_and_removing_other_levels() {
+        let mut campaign = Campaign::load();
+        let progress = Progress {
+            level: campaign.levels.len() - 1,
+            ..default()
+        };
+        let id = campaign.levels[progress.level].id.clone();
+        let text = serialize(&progress, Language::En, Settings::default(), &campaign);
+
+        campaign.levels.swap(0, progress.level);
+        campaign.levels.truncate(1);
+
+        let (loaded, _, _) = parse(&text, &campaign).unwrap();
+        assert_eq!(loaded.level, 0);
+        assert_eq!(loaded.location_id, Some(id));
     }
 
     #[test]

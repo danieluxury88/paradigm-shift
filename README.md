@@ -72,6 +72,10 @@ The pause menu also has an anonymous feedback form for bug reports and suggestio
 
 Progress and the chosen language are saved automatically: in the browser's `localStorage` on the web build, in `save.ron` under the platform's data folder natively (`~/.local/share/paradigm-shift/` on Linux, `%APPDATA%\paradigm-shift\` on Windows, `~/Library/Application Support/paradigm-shift/` on macOS). The title screen offers to continue, or BACKSPACE starts over. A save from an older, incompatible version is ignored.
 
+The save records the current level by file ID so it can resume after levels are reordered. Existing index-based saves load against the current campaign order and acquire a stable ID on their next save.
+
+The [bridge encounter prototype](docs/proposals/bridge-after-assembly.md) is a standalone console example. Run `cargo run --example puente_asamblea` to compare the choices and consequences.
+
 ## Levels and challenges
 
 Each concept leaves a mechanic that comes back later, combined with others, and its card names the earlier concepts it builds on. Each world closes with a level that combines what the world taught.
@@ -136,7 +140,7 @@ On macOS, put `~/.cargo/bin` on your shell's `PATH` (for example `. "$HOME/.carg
 
 1. Copy a file in `levels/` and edit it. Map legend: `#` solid in every lens, `A` solid only in the first lens, `B` solid only in the second, `S` straw (looks solid, collapses when stood on), `P` start, `G` goal, `.` empty. All rows must have the same width, with exactly one `P` and one `G`.
 2. Write every text in English (`en`), German (`de`) and Spanish (`es`). The world name lives in `levels/worlds.ron`, not in the level file. Texts may use `{name}` and `{city}` (the player's answers, or a neutral word while unknown); any other `{...}` fails `make test`. A level can ask for one of them first with `ask: Name` or `ask: City` in the manifest.
-3. Optionally change the level's own rules: `rules: (jump: 1.4)`, `rules: (rising: (delay: 2.0, speed: 0.25))` or `rules: (time_limit: 15.0)`. Stars listed under `effects:` are collectible insight fragments, e.g. `effects: [Star((8, 6))]`; collection persists once per level and is announced to the player.
+3. Optionally change the level's own rules: `rules: (jump: 1.4)`, `rules: (rising: (delay: 2.0, speed: 0.25))` or `rules: (time_limit: 15.0)`. Stars listed under `effects:` are collectible insight fragments, for example `effects: [Star(id: "unfitting-star", at: (8, 6))]`. Each star has a stable ID unique within its level. Collection persists once per star and is announced to the player.
 4. List it in its world in `levels/worlds.ron`, which sets the play order. Files are embedded by `build.rs`, so no Rust code changes; a file missing from the manifest, or listed twice, fails at startup and in `make test`.
 5. Run `make test`: a broken map, a missing translation or an unsolvable level fails there with the file name and the reason. No scripted solution is needed: `src/solver.rs` searches for a route with the game's own physics and rules, and `src/sim_tests.rs` replays it in the headless app. Another test checks that the level cannot be solved without SHIFT; level 2 is the one intended exception (`SHIFT_OPTIONAL`). A level listed in `NEEDS_STEELMAN` must also fail without the gadget. While designing a map, `LEVEL=<id> cargo test --features dev check_one_level -- --ignored --nocapture` reports whether that one level has a route in one lens, with SHIFT and with the Steelman, and replays it. To nest concepts, list the earlier levels a level reuses in its card's `builds_on: ["03-straw-men", ...]`: the card and the journal name them, and the campaign refuses a level that names a later one.
 

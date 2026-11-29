@@ -10,7 +10,7 @@ const DISCOVERIES: [&str; 3] = [
 const CAPABILITIES: [&str; 2] = ["capacidad.leer_grietas", "capacidad.organizar_cruces"];
 const RESOURCE: &str = "recurso.confianza_vecinal";
 
-fn choose(prompt: &str, options: &[&str]) -> usize {
+fn choose(prompt: &str, options: &[&str]) -> Option<usize> {
     loop {
         println!("\n{prompt}");
         for (i, option) in options.iter().enumerate() {
@@ -19,18 +19,19 @@ fn choose(prompt: &str, options: &[&str]) -> usize {
         print!("Elige un número: ");
         let _ = io::stdout().flush();
         let mut input = String::new();
-        if io::stdin().read_line(&mut input).is_ok() {
-            if let Ok(n) = input.trim().parse::<usize>() {
-                if (1..=options.len()).contains(&n) {
-                    return n - 1;
-                }
-            }
+        if io::stdin().read_line(&mut input).ok()? == 0 {
+            return None;
+        }
+        if let Ok(n) = input.trim().parse::<usize>()
+            && (1..=options.len()).contains(&n)
+        {
+            return Some(n - 1);
         }
         println!("Entrada no válida; prueba otra vez.");
     }
 }
 
-fn play() {
+fn play() -> Option<()> {
     let mut found = Vec::new();
     println!("\n=== Volver al puente después de la asamblea ===\n");
     println!(
@@ -52,7 +53,7 @@ fn play() {
             "Hugo, responsable del puente",
             "Rosa, vecina que opera la barca",
         ],
-    );
+    )?;
     if first == 0 {
         println!(
             "\nEntras en la mirada de Hugo. Acción: comparar la marca con el registro de mantenimiento."
@@ -68,7 +69,7 @@ fn play() {
                 "Pedir que anote qué sabe y qué aún no puede asegurar",
                 "Concluir que el puente debe cerrarse para siempre",
             ],
-        );
+        )?;
         println!("\nLuego escuchas a Rosa. Acción: recorrer con ella el acceso al embarcadero.");
         println!(
             "La rampa de la barca es empinada; puede llevar a algunas personas, pero no una silla de ruedas."
@@ -90,7 +91,7 @@ fn play() {
                 "Preguntar quién queda fuera y registrar el límite",
                 "Decir que la barca resuelve el cruce para todo el mundo",
             ],
-        );
+        )?;
         println!(
             "\nDespués revisas el puente con Hugo. Acción: comparar la marca con el registro de mantenimiento."
         );
@@ -114,7 +115,7 @@ fn play() {
             "Mantenerlo abierto con paso limitado mientras se inspecciona y se acuerda un cierre seguro",
             "Posponer la decisión hasta tener una inspección y una ruta accesible propuestas",
         ],
-    );
+    )?;
     println!(
         "\n--- Consecuencias visibles (escenario ficticio; no es un resultado de la campaña) ---"
     );
@@ -155,15 +156,15 @@ fn play() {
     println!(
         "Un reintento emite los mismos IDs; la capa de progreso debe deduplicar premios por encuentro y decidir cualquier gasto."
     );
+    Some(())
 }
 
 fn main() {
-    loop {
-        play();
+    while play().is_some() {
         if choose(
             "¿Quieres probar otra ruta?",
             &["Sí, empezar de nuevo", "No, salir"],
-        ) == 1
+        ) != Some(0)
         {
             break;
         }

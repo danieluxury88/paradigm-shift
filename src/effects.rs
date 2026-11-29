@@ -79,28 +79,6 @@ fn spawn_effects(mut commands: Commands, current: Current, grid: Res<LevelGrid>)
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::campaign::Campaign;
-
-    #[test]
-    fn declared_star_ids_are_stable_and_unique_in_campaign() {
-        let campaign = Campaign::load();
-        let mut ids = std::collections::BTreeSet::new();
-        for level in &campaign.levels {
-            for effect in &level.data.effects {
-                let VisualEffect::Star { id, .. } = effect;
-                assert!(!id.is_empty(), "level {} has an empty star id", level.id);
-                assert!(
-                    ids.insert(format!("{}:{id}", level.id)),
-                    "duplicate star id {id}"
-                );
-            }
-        }
-    }
-}
-
 fn collect_stars(
     mut commands: Commands,
     mut stars: Query<(Entity, &CollectibleStar, &Transform)>,
@@ -174,5 +152,27 @@ fn twinkle(time: Res<Time>, mut stars: Query<(&Twinkle, &mut Transform)>) {
         let pulse = (t * 2.4 + phase.0).sin();
         transform.scale = Vec3::splat(1.0 + 0.18 * pulse);
         transform.rotation = Quat::from_rotation_z(t * 0.6 + phase.0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::campaign::Campaign;
+
+    #[test]
+    fn declared_star_ids_are_stable_and_unique_in_campaign() {
+        let campaign = Campaign::load();
+        let mut ids = std::collections::BTreeSet::new();
+        for level in &campaign.levels {
+            for effect in &level.data.effects {
+                let VisualEffect::Star { id, .. } = effect;
+                assert!(!id.is_empty(), "level {} has an empty star id", level.id);
+                assert!(
+                    ids.insert(format!("{}:{id}", level.id)),
+                    "duplicate star id {id}"
+                );
+            }
+        }
     }
 }
