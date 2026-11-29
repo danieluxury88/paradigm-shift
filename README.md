@@ -122,6 +122,8 @@ make serve   # web build with live reload at http://localhost:4173
 make web     # optimized web build zipped in build/ for itch.io (see docs/submission.md)
 ```
 
+To record comparable web build duration, memory and package-size metrics on WSL and macOS, follow [docs/build-performance.md](docs/build-performance.md).
+
 On macOS, put `~/.cargo/bin` on your shell's `PATH` (for example `. "$HOME/.cargo/env"` in `~/.zprofile`): macOS ships GNU Make 3.81, which ignores the Makefile's own `PATH` export for simple commands, so `make check` would fail with `cargo: No such file or directory`. A minimal rustup profile also needs `rustup component add rustfmt clippy`.
 
 `make run` enables the `dev` feature (Bevy dynamic linking) for fast rebuilds; release and web builds never use it.
