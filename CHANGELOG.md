@@ -6,6 +6,8 @@
 - Record feedback outside the public web directory with the game version, language, screen and level; omit the player's profile name, city, email and player ID.
 - Deploy the PHP receiver only to the SeriousDesign server and exclude it from the itch.io web package; create the feedback storage directory during deployment.
 
+Validation: `make check` passes (82 tests, one ignored); `feedback.php` passes PHP lint and local HTTP checks for allowed preflight, rejected origin and rejected payload. The production WASM package builds successfully. Real-phone play and feedback submission remain to be checked after deployment.
+
 ## 0.2.0-preview.10 - 2026-11-29
 
 - Make the concept card vertically scrollable so the continue button remains reachable on short screens and long cards.

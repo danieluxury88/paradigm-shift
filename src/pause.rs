@@ -151,7 +151,9 @@ impl Plugin for PausePlugin {
                 )
                     .chain(),
             )
-            .add_observer(activate_pause_buttons);
+            .add_observer(activate_pause_buttons)
+            .add_observer(activate_pause_settings_buttons)
+            .add_observer(activate_pause_feedback_buttons);
     }
 }
 
@@ -178,6 +180,10 @@ fn handle_keys(
     }
 
     let escape = keys.just_pressed(KeyCode::Escape);
+    // The presentation owns Escape to return to its previous screen.
+    if escape && *state.get() == AppState::Intro && !pause.open {
+        return;
+    }
     // P is a valid letter while the profile prompt is focused.
     let pause_key = *state.get() != AppState::Prompt && keys.just_pressed(KeyCode::KeyP);
     if !escape && !pause_key {
@@ -273,6 +279,7 @@ fn sync_pause_button(
     ));
 }
 
+#[allow(clippy::too_many_arguments)]
 fn sync_pause_menu(
     mut commands: Commands,
     pause: Res<PauseMenu>,
@@ -312,6 +319,7 @@ fn sync_pause_menu(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn spawn_pause_menu(
     commands: &mut Commands,
     language: Language,
@@ -528,23 +536,11 @@ fn activate_pause_buttons(
     route: Query<(), With<PauseRouteButton>>,
     title: Query<(), With<PauseTitleButton>>,
     back: Query<(), With<PauseBackButton>>,
-    music: Query<(), With<PauseMusicButton>>,
-    effects: Query<(), With<PauseEffectsButton>>,
-    language_button: Query<(), With<PauseLanguageButton>>,
-    open_feedback: Query<(), With<OpenPauseFeedbackButton>>,
-    feedback_bug: Query<(), With<FeedbackBugButton>>,
-    feedback_suggestion: Query<(), With<FeedbackSuggestionButton>>,
-    feedback_submit_button: Query<(), With<FeedbackSubmitButton>>,
-    _feedback_input: Query<&EditableText, With<FeedbackMessageInput>>,
     state: Res<State<AppState>>,
     mut pause: ResMut<PauseMenu>,
     mut time: ResMut<Time<Virtual>>,
     mut input_focus: ResMut<InputFocus>,
-    mut settings: ResMut<Settings>,
-    mut language: ResMut<Language>,
     mut next: ResMut<NextState<AppState>>,
-    mut feedback: ResMut<FeedbackTransport>,
-    current: crate::campaign::Current,
 ) {
     let entity = activate.entity;
     if pause_button.get(entity).is_ok() {
@@ -557,7 +553,57 @@ fn activate_pause_buttons(
         close(&mut pause, &mut time, &mut input_focus, true);
     } else if open_settings.get(entity).is_ok() {
         pause.page = PausePage::Settings;
-    } else if open_feedback.get(entity).is_ok() {
+    } else if route.get(entity).is_ok() {
+        close(&mut pause, &mut time, &mut input_focus, false);
+        next.set(AppState::Route);
+    } else if title.get(entity).is_ok() {
+        close(&mut pause, &mut time, &mut input_focus, false);
+        next.set(AppState::Title);
+    } else if back.get(entity).is_ok() {
+        pause.page = PausePage::Menu;
+    }
+
+    if !can_pause(*state.get()) {
+        close(&mut pause, &mut time, &mut input_focus, false);
+    }
+}
+
+fn activate_pause_settings_buttons(
+    activate: On<Activate>,
+    music: Query<(), With<PauseMusicButton>>,
+    effects: Query<(), With<PauseEffectsButton>>,
+    language_button: Query<(), With<PauseLanguageButton>>,
+    mut settings: ResMut<Settings>,
+    mut language: ResMut<Language>,
+) {
+    let entity = activate.entity;
+    if music.get(entity).is_ok() {
+        settings.music_muted = !settings.music_muted;
+    } else if effects.get(entity).is_ok() {
+        settings.effects_muted = !settings.effects_muted;
+    } else if language_button.get(entity).is_ok() {
+        *language = language.next();
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn activate_pause_feedback_buttons(
+    activate: On<Activate>,
+    open_feedback: Query<(), With<OpenPauseFeedbackButton>>,
+    feedback_bug: Query<(), With<FeedbackBugButton>>,
+    feedback_suggestion: Query<(), With<FeedbackSuggestionButton>>,
+    feedback_submit_button: Query<(), With<FeedbackSubmitButton>>,
+    _feedback_input: Query<&EditableText, With<FeedbackMessageInput>>,
+    state: Res<State<AppState>>,
+    mut pause: ResMut<PauseMenu>,
+    mut time: ResMut<Time<Virtual>>,
+    mut input_focus: ResMut<InputFocus>,
+    language: Res<Language>,
+    mut feedback: ResMut<FeedbackTransport>,
+    current: crate::campaign::Current,
+) {
+    let entity = activate.entity;
+    if open_feedback.get(entity).is_ok() {
         feedback.kind = FeedbackKind::Suggestion;
         feedback.status = FeedbackStatus::Idle;
         pause.page = PausePage::Feedback;
@@ -601,21 +647,10 @@ fn activate_pause_buttons(
                 feedback.status = FeedbackStatus::Failed;
             }
         }
-    } else if route.get(entity).is_ok() {
-        close(&mut pause, &mut time, &mut input_focus, false);
-        next.set(AppState::Route);
-    } else if title.get(entity).is_ok() {
-        close(&mut pause, &mut time, &mut input_focus, false);
-        next.set(AppState::Title);
-    } else if back.get(entity).is_ok() {
-        pause.page = PausePage::Menu;
-    } else if music.get(entity).is_ok() {
-        settings.music_muted = !settings.music_muted;
-    } else if effects.get(entity).is_ok() {
-        settings.effects_muted = !settings.effects_muted;
-    } else if language_button.get(entity).is_ok() {
-        *language = language.next();
     }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = &language;
 
     if !can_pause(*state.get()) {
         close(&mut pause, &mut time, &mut input_focus, false);
@@ -745,15 +780,24 @@ fn submit_feedback(
 
     wasm_bindgen_futures::spawn_local(async move {
         let result = async {
-            let mut options = RequestInit::new();
+            let host = web_sys::window()
+                .and_then(|window| window.location().hostname().ok())
+                .unwrap_or_default();
+            let endpoint = if host == "paradigm-shift.seriousdesign.net"
+                || host.ends_with(".itch.io")
+                || host == "itch.io"
+                || host.ends_with(".itch.zone")
+                || host == "itch.zone"
+            {
+                "https://paradigm-shift.seriousdesign.net/feedback.php"
+            } else {
+                "./feedback.php"
+            };
+            let options = RequestInit::new();
             options.set_method("POST");
             options.set_mode(RequestMode::Cors);
             options.set_body(&JsValue::from_str(&body));
-            let request = Request::new_with_str_and_init(
-                "https://paradigm-shift.seriousdesign.net/feedback.php",
-                &options,
-            )
-            .map_err(|_| ())?;
+            let request = Request::new_with_str_and_init(endpoint, &options).map_err(|_| ())?;
             let window = web_sys::window().ok_or(())?;
             let response = JsFuture::from(window.fetch_with_request(&request))
                 .await

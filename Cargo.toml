@@ -13,7 +13,6 @@ bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui", "
 bevy_ui_widgets = { version = "0.20.1", default-features = false }
 ron = "0.12.3"
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0"
 # Remote control for coding agents (BRP), only with the `brp` feature. No gamepad support needed.
 bevy_brp_extras = { version = "0.23.0", optional = true, default-features = false, features = ["diagnostics", "ui"] }
 
@@ -23,6 +22,7 @@ bevy_brp_extras = { version = "0.23.0", optional = true, default-features = fals
 web-sys = { version = "0.3.107", features = ["Window", "Document", "Element", "HtmlElement", "HtmlInputElement", "HtmlTextAreaElement", "Storage", "Navigator", "Location", "Request", "RequestInit", "RequestMode", "Response"] }
 wasm-bindgen = "0.2.100"
 wasm-bindgen-futures = "0.4"
+serde_json = "1.0"
 
 [features]
 # Faster incremental native builds while developing (`make run`). Never use it for release or web builds.

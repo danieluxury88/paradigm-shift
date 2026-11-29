@@ -15,6 +15,8 @@ if ($origin !== '') {
     $host = strtolower((string) parse_url($origin, PHP_URL_HOST));
     $allowed = $scheme === 'https'
         && ($host === 'paradigm-shift.seriousdesign.net'
+            || $host === 'itch.io'
+            || str_ends_with($host, '.itch.io')
             || $host === 'itch.zone'
             || str_ends_with($host, '.itch.zone'));
     if (!$allowed) {
