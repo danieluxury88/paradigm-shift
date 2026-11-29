@@ -6,9 +6,9 @@
         es: "Comprender lo que importa y revisar el plan",
     ),
     hint: (
-        en: "SHIFT between the emotional and rational planes. Listen to who is affected, then check what the proposal would change.",
-        de: "Wechsle mit SHIFT zwischen der emotionalen und rationalen Ebene. Hör, wer betroffen ist, und prüfe dann, was der Vorschlag ändern würde.",
-        es: "Usa SHIFT para alternar entre el plano emocional y el racional. Escucha a quién afecta y luego examina qué cambiaría la propuesta.",
+        en: "SHIFT between the emotional and rational planes. Listen to who is affected, then check what the proposal would change — and tell one from the other.",
+        de: "Wechsle mit SHIFT zwischen der emotionalen und rationalen Ebene. Hör, wem es hilft, und prüf dann, was der Vorschlag ändern würde — und unterscheide beides.",
+        es: "Usa SHIFT para alternar entre el plano emocional y el racional. Escucha a quién afecta y luego examina qué cambiaría la propuesta, y distingue una cosa de la otra.",
     ),
     mode: Planes((
         emotional: (
@@ -26,6 +26,40 @@
             de: "Nimm vor einer Abstimmung die Anliegen der Menschen ernst und vergleiche mit Gründen Belege, Kosten, Alternativen und Folgen. Gefühle zeigen, was wichtig ist; Vernunft hilft einzuschätzen, was ein Vorschlag bewirken könnte.",
             es: "Para votar, toma en serio las preocupaciones de las personas y usa razones para comparar pruebas, costes, alternativas y consecuencias. Las emociones revelan qué importa; la razón ayuda a evaluar qué puede lograr una propuesta.",
         ),
+        picks: [
+            (
+                text: (
+                    en: "Marta depends on the late bus after her evening shift.",
+                    de: "Marta ist nach ihrer Spätschicht auf den Nachtbus angewiesen.",
+                    es: "Marta depende del bus nocturno al salir de su turno.",
+                ),
+                kind: Stake,
+            ),
+            (
+                text: (
+                    en: "The late route carries fourteen people on Fridays.",
+                    de: "Die Nachtlinie befördert freitags vierzehn Personen.",
+                    es: "La ruta nocturna lleva a catorce personas los viernes.",
+                ),
+                kind: Fact,
+            ),
+            (
+                text: (
+                    en: "She is afraid of waiting alone when the schedule changes.",
+                    de: "Sie fürchtet, allein zu warten, wenn sich der Fahrplan ändert.",
+                    es: "Teme quedarse esperando sola si cambia el horario.",
+                ),
+                kind: Stake,
+            ),
+            (
+                text: (
+                    en: "The proposed replacement costs half as much.",
+                    de: "Der vorgeschlagene Ersatz kostet die Hälfte.",
+                    es: "La alternativa propuesta cuesta la mitad.",
+                ),
+                kind: Fact,
+            ),
+        ],
     )),
     card: (
         term: (

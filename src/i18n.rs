@@ -185,6 +185,8 @@ pub enum Ui {
     PlanesSwitch,
     PlanesReady,
     PlanesIntegration,
+    PlanesPickStake,
+    PlanesPickFact,
     PlanesSummary,
     StarCollected,
     Insights,
@@ -355,13 +357,13 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::HalfwayTitle, De) => "Ein Moment zum Durchatmen",
         (Ui::HalfwayTitle, Es) => "Una pausa para mirar de nuevo",
         (Ui::HalfwayText, En) => {
-            "You have read the first half. Take a breath, then consider the next five messages."
+            "You have read the first half. Take a breath, then consider the next messages."
         }
         (Ui::HalfwayText, De) => {
-            "Die erste Hälfte ist geschafft. Atme kurz durch und lies dann die nächsten fünf Botschaften."
+            "Die erste Hälfte ist geschafft. Atme kurz durch und lies dann die nächsten Botschaften."
         }
         (Ui::HalfwayText, Es) => {
-            "Ya leíste la primera mitad. Tómate un respiro y luego escucha los siguientes cinco mensajes."
+            "Ya leíste la primera mitad. Tómate un respiro y luego escucha los siguientes mensajes."
         }
         (Ui::NextRound, En) => "continue to the next round",
         (Ui::NextRound, De) => "weiter zur nächsten Runde",
@@ -506,29 +508,41 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::PlaneRational, De) => "Rationale Ebene · was zeigen die Gründe?",
         (Ui::PlaneRational, Es) => "Plano racional · ¿qué muestran las razones?",
         (Ui::PlanesHowTo, En) => {
-            "Switch between the person's concern and the evidence. Both matter; the rational view helps compare what a vote may change."
+            "Switch between the person's concern and the evidence, then tell the stake apart from the fact you can check."
         }
         (Ui::PlanesHowTo, De) => {
-            "Wechsle zwischen dem Anliegen der Person und den Belegen. Beides zählt; die rationale Sicht hilft, mögliche Folgen einer Abstimmung zu vergleichen."
+            "Wechsle zwischen dem Anliegen der Person und den Belegen, und unterscheide dann, was auf dem Spiel steht, von dem, was sich prüfen lässt."
         }
         (Ui::PlanesHowTo, Es) => {
-            "Alterna entre la preocupación de la persona y las pruebas. Ambas importan; el plano racional ayuda a comparar qué puede cambiar un voto."
+            "Alterna entre la preocupación de la persona y las pruebas, y distingue luego lo que está en juego de lo que puedes comprobar."
         }
         (Ui::PlanesSwitch, En) => "SHIFT · change plane",
         (Ui::PlanesSwitch, De) => "SHIFT · Ebene wechseln",
         (Ui::PlanesSwitch, Es) => "SHIFT · cambiar de plano",
+        (Ui::PlanesPickStake, En) => "Which of these tells a person's stake?",
+        (Ui::PlanesPickStake, De) => {
+            "Welche dieser Aussagen erzählt, was für einen Menschen auf dem Spiel steht?"
+        }
+        (Ui::PlanesPickStake, Es) => {
+            "¿Cuál de estas frases cuenta lo que está en juego para una persona?"
+        }
+        (Ui::PlanesPickFact, En) => "And which is a fact you could check?",
+        (Ui::PlanesPickFact, De) => "Und welche ist eine Tatsache, die sich prüfen lässt?",
+        (Ui::PlanesPickFact, Es) => "¿Y cuál es un dato que puedes comprobar?",
         (Ui::PlanesReady, En) => "I listened and checked · continue",
         (Ui::PlanesReady, De) => "Gehört und geprüft · weiter",
         (Ui::PlanesReady, Es) => "Escuché y comprobé · continuar",
         (Ui::PlanesIntegration, En) => "Keep both in view",
         (Ui::PlanesIntegration, De) => "Beides im Blick behalten",
         (Ui::PlanesIntegration, Es) => "Ten ambos planos presentes",
-        (Ui::PlanesSummary, En) => "You heard the concern and checked the reasons before deciding.",
+        (Ui::PlanesSummary, En) => {
+            "You heard the concern, checked the reasons and told the stake apart from the fact before deciding."
+        }
         (Ui::PlanesSummary, De) => {
-            "Du hast das Anliegen gehört und die Gründe vor der Entscheidung geprüft."
+            "Du hast das Anliegen gehört, die Gründe geprüft und das, was auf dem Spiel steht, von den überprüfbaren Fakten unterschieden."
         }
         (Ui::PlanesSummary, Es) => {
-            "Escuchaste la preocupación y comprobaste las razones antes de decidir."
+            "Escuchaste la preocupación, comprobaste las razones y distinguiste lo que estaba en juego de lo que se puede verificar."
         }
         (Ui::StarCollected, En) => "Insight fragment collected",
         (Ui::StarCollected, De) => "Erkenntnisfragment gesammelt",
@@ -582,11 +596,13 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Challenge, De) => "Herausforderung",
         (Ui::Challenge, Es) => "Reto",
         (Ui::MoreWorlds, En) => {
-            "This is the end of the first three worlds. More worlds are on their way."
+            "The three worlds end here, and the question travels with you: before your next vote, whose voice will you seek out first?"
         }
-        (Ui::MoreWorlds, De) => "Hier enden die ersten drei Welten. Weitere Welten sind unterwegs.",
+        (Ui::MoreWorlds, De) => {
+            "Hier enden die drei Welten, und die Frage reist mit dir: Wessen Stimme suchst du vor deiner nächsten Abstimmung zuerst?"
+        }
         (Ui::MoreWorlds, Es) => {
-            "Aquí terminan los tres primeros mundos. Vienen más mundos en camino."
+            "Aquí terminan los tres mundos, y la pregunta viaja contigo: ¿qué voz buscarás primero antes de tu próximo voto?"
         }
     }
 }
