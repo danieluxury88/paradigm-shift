@@ -1,6 +1,7 @@
 /target
 /dist
 /build
+/var/feedback/entries.ndjson
 
 # Local planning file, kept in step with SD App by dev-core.
 /TASKS.md

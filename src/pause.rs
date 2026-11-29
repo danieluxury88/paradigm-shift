@@ -1,9 +1,13 @@
 //! A pause overlay that keeps the current screen mounted while the player
 //! opens settings or leaves the level.
 
-use bevy::input_focus::{FocusCause, InputFocus};
+use bevy::input_focus::{FocusCause, InputFocus, tab_navigation::TabIndex};
 use bevy::prelude::*;
-use bevy::ui_widgets::{Activate, ActivateOnPress, Button};
+use bevy::text::{EditableText, TextCursorStyle};
+use bevy::ui_widgets::{Activate, ActivateOnPress, Button, TextInput};
+#[cfg(target_arch = "wasm32")]
+use serde::Serialize;
+use std::sync::{Mutex, mpsc};
 
 use crate::AppState;
 use crate::audio::AudioTestButton;
@@ -16,7 +20,66 @@ enum PausePage {
     #[default]
     Menu,
     Settings,
+    Feedback,
 }
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum FeedbackKind {
+    Bug,
+    #[default]
+    Suggestion,
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum FeedbackStatus {
+    #[default]
+    Idle,
+    Sending,
+    Sent,
+    Failed,
+    TooShort,
+}
+
+#[derive(Resource)]
+struct FeedbackTransport {
+    #[cfg(target_arch = "wasm32")]
+    sender: mpsc::Sender<Result<(), ()>>,
+    receiver: Mutex<mpsc::Receiver<Result<(), ()>>>,
+    kind: FeedbackKind,
+    status: FeedbackStatus,
+}
+
+#[cfg(target_arch = "wasm32")]
+#[derive(Serialize)]
+struct FeedbackPayload<'a> {
+    category: &'static str,
+    message: &'a str,
+    version: &'static str,
+    language: &'static str,
+    screen: &'static str,
+    level: &'a str,
+}
+
+#[derive(Component)]
+struct FeedbackMessageInput;
+
+#[derive(Component)]
+struct FeedbackStatusText;
+
+#[derive(Component)]
+struct FeedbackCategoryText;
+
+#[derive(Component)]
+struct OpenPauseFeedbackButton;
+
+#[derive(Component)]
+struct FeedbackBugButton;
+
+#[derive(Component)]
+struct FeedbackSuggestionButton;
+
+#[derive(Component)]
+struct FeedbackSubmitButton;
 
 #[derive(Resource, Default)]
 pub(crate) struct PauseMenu {
@@ -35,7 +98,7 @@ struct PauseButtonBuiltFor(Language, bool);
 struct PauseMenuRoot;
 
 #[derive(Component)]
-struct PauseMenuBuiltFor(Language, PausePage, bool, bool);
+struct PauseMenuBuiltFor(Language, PausePage, bool, bool, FeedbackKind);
 
 #[derive(Component)]
 struct ResumeButton;
@@ -65,10 +128,28 @@ pub struct PausePlugin;
 
 impl Plugin for PausePlugin {
     fn build(&self, app: &mut App) {
+        let (_sender, receiver) = mpsc::channel();
+        #[cfg(target_arch = "wasm32")]
+        let sender = _sender;
         app.init_resource::<PauseMenu>()
+            .insert_resource(FeedbackTransport {
+                #[cfg(target_arch = "wasm32")]
+                sender,
+                receiver: Mutex::new(receiver),
+                kind: FeedbackKind::default(),
+                status: FeedbackStatus::Idle,
+            })
             .add_systems(
                 Update,
-                (handle_keys, sync_pause_button, sync_pause_menu).chain(),
+                (
+                    handle_keys,
+                    sync_pause_button,
+                    sync_pause_menu,
+                    receive_feedback,
+                    sync_feedback_status,
+                    sync_feedback_web_input,
+                )
+                    .chain(),
             )
             .add_observer(activate_pause_buttons);
     }
@@ -195,6 +276,7 @@ fn sync_pause_button(
 fn sync_pause_menu(
     mut commands: Commands,
     pause: Res<PauseMenu>,
+    feedback: Res<FeedbackTransport>,
     language: Res<Language>,
     settings: Res<Settings>,
     state: Res<State<AppState>>,
@@ -209,6 +291,7 @@ fn sync_pause_menu(
             && built_for.1 == pause.page
             && built_for.2 == settings.music_muted
             && built_for.3 == settings.effects_muted
+            && built_for.4 == feedback.kind
         {
             present = true;
         } else {
@@ -222,6 +305,7 @@ fn sync_pause_menu(
             pause.page,
             settings.music_muted,
             settings.effects_muted,
+            feedback.kind,
             *state.get(),
             &fonts,
         );
@@ -234,13 +318,14 @@ fn spawn_pause_menu(
     page: PausePage,
     music_muted: bool,
     effects_muted: bool,
+    feedback_kind: FeedbackKind,
     state: AppState,
     fonts: &Fonts,
 ) {
     let root = commands
         .spawn((
             PauseMenuRoot,
-            PauseMenuBuiltFor(language, page, music_muted, effects_muted),
+            PauseMenuBuiltFor(language, page, music_muted, effects_muted, feedback_kind),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
@@ -276,6 +361,7 @@ fn spawn_pause_menu(
                 let title = match page {
                     PausePage::Menu => ui(language, Ui::Pause),
                     PausePage::Settings => ui(language, Ui::Settings),
+                    PausePage::Feedback => ui(language, Ui::Feedback),
                 };
                 panel.spawn((
                     Text::new(title),
@@ -297,6 +383,12 @@ fn spawn_pause_menu(
                             ui(language, Ui::Settings),
                             fonts,
                             OpenPauseSettingsButton,
+                        ));
+                        #[cfg(target_arch = "wasm32")]
+                        panel.spawn(quiet_button(
+                            ui(language, Ui::Feedback),
+                            fonts,
+                            OpenPauseFeedbackButton,
                         ));
                         if state != AppState::Route {
                             panel.spawn(quiet_button(
@@ -338,6 +430,90 @@ fn spawn_pause_menu(
                             PauseBackButton,
                         ));
                     }
+                    PausePage::Feedback => {
+                        panel.spawn((
+                            Text::new(ui(language, Ui::FeedbackPrompt)),
+                            crate::hud::text_size(17.0),
+                            TextColor(Color::srgb(0.83, 0.87, 0.88)),
+                        ));
+                        panel.spawn((
+                            Text::new(ui(language, Ui::FeedbackPrivacy)),
+                            crate::hud::text_size(13.0),
+                            TextColor(Color::srgb(0.60, 0.67, 0.69)),
+                        ));
+                        panel.spawn((
+                            Node {
+                                flex_direction: FlexDirection::Row,
+                                column_gap: Val::Px(8.0),
+                                ..default()
+                            },
+                            children![
+                                big_button(ui(language, Ui::FeedbackBug), fonts, FeedbackBugButton),
+                                big_button(
+                                    ui(language, Ui::FeedbackSuggestion),
+                                    fonts,
+                                    FeedbackSuggestionButton
+                                ),
+                            ],
+                        ));
+                        panel.spawn((
+                            Text::new(feedback_kind_label(language, feedback_kind)),
+                            crate::hud::text_size(13.0),
+                            TextColor(Color::srgb(0.95, 0.78, 0.34)),
+                            FeedbackCategoryText,
+                        ));
+                        panel.spawn((
+                            Node {
+                                min_height: Val::Px(112.0),
+                                max_height: Val::Px(160.0),
+                                width: Val::Percent(100.0),
+                                padding: UiRect::all(Val::Px(10.0)),
+                                border: UiRect::all(Val::Px(1.0)),
+                                ..default()
+                            },
+                            TextInput,
+                            EditableText {
+                                visible_lines: Some(5.0),
+                                allow_newlines: true,
+                                ..default()
+                            },
+                            TextLayout {
+                                linebreak: LineBreak::WordOrCharacter,
+                                ..default()
+                            },
+                            TextCursorStyle::default(),
+                            TextFont {
+                                font_size: FontSize::Px(16.0),
+                                ..default()
+                            },
+                            TextColor(Color::srgb(0.98, 0.98, 0.95)),
+                            BackgroundColor(Color::srgb(0.11, 0.14, 0.17)),
+                            BorderColor::all(Color::srgb(0.25, 0.70, 0.75)),
+                            if cfg!(target_arch = "wasm32") {
+                                Visibility::Hidden
+                            } else {
+                                Visibility::Inherited
+                            },
+                            FeedbackMessageInput,
+                            TabIndex(0),
+                        ));
+                        panel.spawn((
+                            Text::new(""),
+                            crate::hud::text_size(14.0),
+                            TextColor(Color::srgb(0.95, 0.78, 0.34)),
+                            FeedbackStatusText,
+                        ));
+                        panel.spawn(big_button(
+                            ui(language, Ui::FeedbackSend),
+                            fonts,
+                            FeedbackSubmitButton,
+                        ));
+                        panel.spawn(quiet_button(
+                            format!("‹ {}", ui(language, Ui::Back)),
+                            fonts,
+                            PauseBackButton,
+                        ));
+                    }
                 }
             });
     });
@@ -355,6 +531,11 @@ fn activate_pause_buttons(
     music: Query<(), With<PauseMusicButton>>,
     effects: Query<(), With<PauseEffectsButton>>,
     language_button: Query<(), With<PauseLanguageButton>>,
+    open_feedback: Query<(), With<OpenPauseFeedbackButton>>,
+    feedback_bug: Query<(), With<FeedbackBugButton>>,
+    feedback_suggestion: Query<(), With<FeedbackSuggestionButton>>,
+    feedback_submit_button: Query<(), With<FeedbackSubmitButton>>,
+    _feedback_input: Query<&EditableText, With<FeedbackMessageInput>>,
     state: Res<State<AppState>>,
     mut pause: ResMut<PauseMenu>,
     mut time: ResMut<Time<Virtual>>,
@@ -362,6 +543,8 @@ fn activate_pause_buttons(
     mut settings: ResMut<Settings>,
     mut language: ResMut<Language>,
     mut next: ResMut<NextState<AppState>>,
+    mut feedback: ResMut<FeedbackTransport>,
+    current: crate::campaign::Current,
 ) {
     let entity = activate.entity;
     if pause_button.get(entity).is_ok() {
@@ -374,6 +557,50 @@ fn activate_pause_buttons(
         close(&mut pause, &mut time, &mut input_focus, true);
     } else if open_settings.get(entity).is_ok() {
         pause.page = PausePage::Settings;
+    } else if open_feedback.get(entity).is_ok() {
+        feedback.kind = FeedbackKind::Suggestion;
+        feedback.status = FeedbackStatus::Idle;
+        pause.page = PausePage::Feedback;
+        #[cfg(target_arch = "wasm32")]
+        if let Some(input) = web_feedback_input() {
+            input.set_hidden(false);
+            let _ = input.focus();
+        }
+    } else if feedback_bug.get(entity).is_ok() {
+        feedback.kind = FeedbackKind::Bug;
+        feedback.status = FeedbackStatus::Idle;
+    } else if feedback_suggestion.get(entity).is_ok() {
+        feedback.kind = FeedbackKind::Suggestion;
+        feedback.status = FeedbackStatus::Idle;
+    } else if feedback_submit_button.get(entity).is_ok() {
+        if feedback.status == FeedbackStatus::Sending {
+            return;
+        }
+        #[cfg(target_arch = "wasm32")]
+        let message = web_feedback_input().map_or_else(String::new, |input| input.value());
+        #[cfg(not(target_arch = "wasm32"))]
+        let message = _feedback_input
+            .single()
+            .map_or_else(|_| String::new(), |text| text.editor.text().to_string());
+        if message.trim().chars().count() < 8 {
+            feedback.status = FeedbackStatus::TooShort;
+        } else {
+            feedback.status = FeedbackStatus::Sending;
+            #[cfg(target_arch = "wasm32")]
+            submit_feedback(
+                &message,
+                feedback.kind,
+                *language,
+                *state.get(),
+                current.level().id.as_str(),
+                feedback.sender.clone(),
+            );
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                let _ = (&message, current);
+                feedback.status = FeedbackStatus::Failed;
+            }
+        }
     } else if route.get(entity).is_ok() {
         close(&mut pause, &mut time, &mut input_focus, false);
         next.set(AppState::Route);
@@ -393,4 +620,149 @@ fn activate_pause_buttons(
     if !can_pause(*state.get()) {
         close(&mut pause, &mut time, &mut input_focus, false);
     }
+}
+
+fn receive_feedback(mut feedback: ResMut<FeedbackTransport>) {
+    let result = feedback
+        .receiver
+        .get_mut()
+        .ok()
+        .and_then(|receiver| receiver.try_recv().ok());
+    let Some(result) = result else {
+        return;
+    };
+    feedback.status = if result.is_ok() {
+        #[cfg(target_arch = "wasm32")]
+        if let Some(input) = web_feedback_input() {
+            input.set_value("");
+        };
+        FeedbackStatus::Sent
+    } else {
+        FeedbackStatus::Failed
+    };
+}
+
+fn sync_feedback_web_input(pause: Res<PauseMenu>, state: Res<State<AppState>>) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(input) = web_feedback_input() {
+        let visible = pause.open && pause.page == PausePage::Feedback && can_pause(*state.get());
+        if input.hidden() == visible {
+            input.set_hidden(!visible);
+            if visible {
+                let _ = input.focus();
+            } else {
+                let _ = input.blur();
+            }
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (pause, state);
+}
+
+#[cfg(target_arch = "wasm32")]
+fn web_feedback_input() -> Option<web_sys::HtmlTextAreaElement> {
+    use wasm_bindgen::JsCast;
+
+    web_sys::window()?
+        .document()?
+        .get_element_by_id("feedback-input")?
+        .dyn_into()
+        .ok()
+}
+
+fn feedback_kind_label(language: Language, kind: FeedbackKind) -> &'static str {
+    match kind {
+        FeedbackKind::Bug => ui(language, Ui::FeedbackBug),
+        FeedbackKind::Suggestion => ui(language, Ui::FeedbackSuggestion),
+    }
+}
+
+fn sync_feedback_status(
+    feedback: Res<FeedbackTransport>,
+    language: Res<Language>,
+    mut status: Query<&mut Text, With<FeedbackStatusText>>,
+    mut category: Query<&mut Text, (With<FeedbackCategoryText>, Without<FeedbackStatusText>)>,
+) {
+    if !feedback.is_changed() && !language.is_changed() {
+        return;
+    }
+    let message = match feedback.status {
+        FeedbackStatus::Idle => "",
+        FeedbackStatus::Sending => ui(*language, Ui::FeedbackSending),
+        FeedbackStatus::Sent => ui(*language, Ui::FeedbackSent),
+        FeedbackStatus::Failed => ui(*language, Ui::FeedbackFailed),
+        FeedbackStatus::TooShort => ui(*language, Ui::FeedbackTooShort),
+    };
+    for mut text in &mut status {
+        text.0 = message.to_owned();
+    }
+    let selected = feedback_kind_label(*language, feedback.kind);
+    for mut text in &mut category {
+        text.0 = selected.to_owned();
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn submit_feedback(
+    message: &str,
+    kind: FeedbackKind,
+    language: Language,
+    state: AppState,
+    level: &str,
+    sender: mpsc::Sender<Result<(), ()>>,
+) {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen::JsValue;
+    use wasm_bindgen_futures::JsFuture;
+    use web_sys::{Request, RequestInit, RequestMode, Response};
+
+    let payload = FeedbackPayload {
+        category: match kind {
+            FeedbackKind::Bug => "bug",
+            FeedbackKind::Suggestion => "suggestion",
+        },
+        message,
+        version: env!("CARGO_PKG_VERSION"),
+        language: language.code(),
+        screen: match state {
+            AppState::Playing => "playing",
+            AppState::Minigame => "minigame",
+            AppState::Card => "card",
+            AppState::Prompt => "prompt",
+            AppState::Journal => "journal",
+            AppState::GameOver => "game_over",
+            AppState::Route => "route",
+            AppState::Intro => "intro",
+            AppState::Settings => "settings",
+            AppState::Title => "title",
+        },
+        level,
+    };
+    let Ok(body) = serde_json::to_string(&payload) else {
+        let _ = sender.send(Err(()));
+        return;
+    };
+
+    wasm_bindgen_futures::spawn_local(async move {
+        let result = async {
+            let mut options = RequestInit::new();
+            options.set_method("POST");
+            options.set_mode(RequestMode::Cors);
+            options.set_body(&JsValue::from_str(&body));
+            let request = Request::new_with_str_and_init(
+                "https://paradigm-shift.seriousdesign.net/feedback.php",
+                &options,
+            )
+            .map_err(|_| ())?;
+            let window = web_sys::window().ok_or(())?;
+            let response = JsFuture::from(window.fetch_with_request(&request))
+                .await
+                .map_err(|_| ())?
+                .dyn_into::<Response>()
+                .map_err(|_| ())?;
+            if response.ok() { Ok(()) } else { Err(()) }
+        }
+        .await;
+        let _ = sender.send(result);
+    });
 }

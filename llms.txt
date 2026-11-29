@@ -22,4 +22,5 @@ Paradigm Shift is a Rust and Bevy game made for GitHub Game Off 2026, whose them
 - The game is an evolving prototype; campaign order and mechanics may change.
 - Browser audio requires a user gesture. The web page provides an audio activation control.
 - The web build uses a native HTML text field for name and city questions so mobile browsers can open their virtual keyboards.
+- The pause menu includes an optional feedback form for anonymous bug reports and suggestions; it sends no player name, city, email or player ID.
 - Political examples are fictional and do not endorse real candidates or parties.

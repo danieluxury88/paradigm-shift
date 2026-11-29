@@ -15,10 +15,11 @@ SHARE_URL=https://<your-itch-user>.itch.io/paradigm-shift make web
 - `SHARE_URL` is optional and currently unused by the player interface; sharing is not exposed in this preview.
 - `make web` builds into `build/web` with its own Cargo target folder (`target/web`), so it does not disturb `make serve` on port 4173. The first run compiles Bevy for the web from scratch and takes several minutes.
 - The build replaces absolute local paths in the WebAssembly with neutral names (`--remap-path-prefix`) and fails if any path under your home folder is left.
-- The result is `build/paradigm-shift-web.zip` with `index.html`, one `.js`, one `.wasm`, `favicon.svg` and `llms.txt` at the top level.
+- The result is `build/paradigm-shift-web.zip` with `index.html`, one `.js`, one `.wasm`, `favicon.svg` and `llms.txt` at the top level; the PHP feedback receiver is deployed only to our server and excluded from the itch.io zip.
 - `index.html` shows a loading screen until the Bevy app initializes; verify that it disappears and the title appears in the browser.
 - Tap **Enable sound** on the page to unlock browser audio and hear a short confirmation tone. There is no separate browser permission for speaker output. Settings also has **Test sound**; confirm game audio is audible on the target device. A mobile browser may suspend audio again after its tab is backgrounded.
 - Start a level, presentation or profile question; verify the top-right **Pause** button and Escape open the overlay, Settings returns to the same screen, and Continue resumes play.
+- Open the pause menu's feedback form, switch between Bug and Suggestion, submit at least eight characters and confirm the success message. A message sent from itch.io is delivered to our server; the feedback file excludes the player's name, city and email.
 - In the profile question, tap the native HTML field to open the mobile keyboard, type a name, then confirm with Enter and with the button on a second run.
 - On a phone, rotate to landscape and check that the game is covered by a rotate-back-to-portrait prompt; rotate upright and verify the current screen resumes.
 
@@ -49,6 +50,8 @@ The same build is served at https://paradigm-shift.seriousdesign.net, to test on
 SHARE_URL=https://paradigm-shift.seriousdesign.net make web
 make deploy   # rsync to vps-daniel:/var/www/sites/paradigm-shift/public, keeping the previous version in public.previous
 ```
+
+The deployed PHP receiver writes newline-delimited JSON to `/var/www/sites/paradigm-shift/var/feedback/entries.ndjson`, outside the public directory. `make deploy` creates that group-writable directory before uploading. Run `~/bin/sites-perms audit paradigm-shift` as `daniel` after deployment.
 
 To roll back, on the server: `mv public public.bad && mv public.previous public`. The Apache vhost (`/etc/apache2/sites-available/paradigm-shift.seriousdesign.net.conf`) serves `.wasm` as `application/wasm`, compresses it (about 30 MB raw, 8 MB sent) and caches the hashed `.js` and `.wasm` for a year while `index.html` is always revalidated, so a new deploy shows up on the next reload. Add `?dev=1` to the address to turn on development mode on a phone, `?dev=0` to turn it off.
 

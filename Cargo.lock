@@ -4373,7 +4373,9 @@ dependencies = [
  "bevy_ui_widgets",
  "ron",
  "serde",
+ "serde_json",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 

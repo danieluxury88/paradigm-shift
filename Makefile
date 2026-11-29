@@ -43,15 +43,16 @@ serve: ## Play the optimized web build locally with live reload (http://localhos
 web: ## Build the optimized web version and zip it for itch.io (set SHARE_URL to the game's page)
 	CARGO_TARGET_DIR=$(WEB_TARGET) RUSTFLAGS="$(WEB_RUSTFLAGS)" trunk build --release --public-url ./ --dist $(WEB_DIST)
 	@if grep -q "$(HOME)" $(WEB_DIST)/*.wasm $(WEB_DIST)/*.js; then echo "error: absolute local paths left in the web build"; exit 1; fi
-	cp favicon.svg llms.txt $(WEB_DIST)/
+	cp favicon.svg llms.txt feedback.php $(WEB_DIST)/
 	@mkdir -p build && rm -f $(ZIP)
-	cd $(WEB_DIST) && zip -qr ../../$(ZIP) . -x '.stage/*' '.trunk-lock'
+	cd $(WEB_DIST) && zip -qr ../../$(ZIP) . -x '.stage/*' '.trunk-lock' 'feedback.php'
 	@echo "Upload $(ZIP) to itch.io as an HTML game (\"This file will be played in the browser\")."
 	@du -h $(ZIP)
 
 deploy: ## Upload the last `make web` build to the server (build with SHARE_URL=https://paradigm-shift.seriousdesign.net)
 	@test -f $(WEB_DIST)/index.html || { echo "error: run make web first"; exit 1; }
 	ssh $(DEPLOY_HOST) 'cp -a $(DEPLOY_DIR) $(DEPLOY_DIR).previous.new && rm -rf $(DEPLOY_DIR).previous && mv $(DEPLOY_DIR).previous.new $(DEPLOY_DIR).previous'
+	ssh $(DEPLOY_HOST) 'mkdir -p /var/www/sites/paradigm-shift/var/feedback && chmod 2775 /var/www/sites/paradigm-shift/var/feedback'
 	rsync -rlptz --no-owner --no-group --chmod=D2755,F644 --exclude '.trunk-lock' --exclude '.stage' --delete $(WEB_DIST)/ $(DEPLOY_HOST):$(DEPLOY_DIR)/
 	@echo "Deployed to $(DEPLOY_URL) (the previous version is in $(DEPLOY_DIR).previous)."
 

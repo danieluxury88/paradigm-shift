@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-preview.11 - 2026-11-29
+
+- Add an optional, anonymous bug-report and suggestion form to the pause menu, available in the web build and localized in English, German and Spanish.
+- Record feedback outside the public web directory with the game version, language, screen and level; omit the player's profile name, city, email and player ID.
+- Deploy the PHP receiver only to the SeriousDesign server and exclude it from the itch.io web package; create the feedback storage directory during deployment.
+
 ## 0.2.0-preview.10 - 2026-11-29
 
 - Make the concept card vertically scrollable so the continue button remains reachable on short screens and long cards.
