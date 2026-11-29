@@ -4,7 +4,7 @@
 use bevy::input_focus::{FocusCause, InputFocus, tab_navigation::TabIndex};
 use bevy::prelude::*;
 use bevy::text::{EditableText, TextCursorStyle};
-use bevy::ui_widgets::{Activate, ActivateOnPress, Button, TextInput};
+use bevy::ui_widgets::{Activate, ActivateOnPress, Button, ScrollArea, TextInput};
 #[cfg(target_arch = "wasm32")]
 use serde::Serialize;
 use std::sync::{Mutex, mpsc};
@@ -20,6 +20,7 @@ enum PausePage {
     #[default]
     Menu,
     Settings,
+    About,
     Feedback,
 }
 
@@ -67,9 +68,6 @@ struct FeedbackMessageInput;
 struct FeedbackStatusText;
 
 #[derive(Component)]
-struct FeedbackCategoryText;
-
-#[derive(Component)]
 struct OpenPauseFeedbackButton;
 
 #[derive(Component)]
@@ -86,6 +84,7 @@ pub(crate) struct PauseMenu {
     open: bool,
     page: PausePage,
     return_focus: Option<Entity>,
+    feedback_sent: bool,
 }
 
 #[derive(Component)]
@@ -105,6 +104,9 @@ struct ResumeButton;
 
 #[derive(Component)]
 struct OpenPauseSettingsButton;
+
+#[derive(Component)]
+struct OpenAboutButton;
 
 #[derive(Component)]
 struct PauseRouteButton;
@@ -144,8 +146,8 @@ impl Plugin for PausePlugin {
                 (
                     handle_keys,
                     sync_pause_button,
-                    sync_pause_menu,
                     receive_feedback,
+                    sync_pause_menu,
                     sync_feedback_status,
                     sync_feedback_web_input,
                 )
@@ -191,7 +193,7 @@ fn handle_keys(
     }
 
     if pause.open {
-        if escape && pause.page == PausePage::Settings {
+        if escape && matches!(pause.page, PausePage::Settings | PausePage::About) {
             pause.page = PausePage::Menu;
         } else {
             close(&mut pause, &mut time, &mut input_focus, true);
@@ -204,6 +206,7 @@ fn handle_keys(
 fn open(pause: &mut PauseMenu, time: &mut Time<Virtual>, input_focus: &mut InputFocus) {
     pause.open = true;
     pause.page = PausePage::Menu;
+    pause.feedback_sent = false;
     pause.return_focus = input_focus.get();
     time.pause();
     input_focus.clear();
@@ -302,6 +305,7 @@ fn sync_pause_menu(
     state: Res<State<AppState>>,
     roots: Query<(Entity, &PauseMenuBuiltFor), With<PauseMenuRoot>>,
     fonts: Res<Fonts>,
+    current: crate::campaign::Current,
 ) {
     let wanted = pause.open && can_pause(*state.get());
     let mut present = false;
@@ -326,6 +330,8 @@ fn sync_pause_menu(
             settings.music_muted,
             settings.effects_muted,
             feedback.kind,
+            pause.feedback_sent,
+            &current,
             *state.get(),
             &fonts,
         );
@@ -340,6 +346,8 @@ fn spawn_pause_menu(
     music_muted: bool,
     effects_muted: bool,
     feedback_kind: FeedbackKind,
+    feedback_sent: bool,
+    current: &crate::campaign::Current,
     state: AppState,
     fonts: &Fonts,
 ) {
@@ -363,186 +371,227 @@ fn spawn_pause_menu(
     let size = crate::hud::text_size;
     let switch = |on: bool| ui(language, if on { Ui::On } else { Ui::Off });
     commands.entity(root).with_children(|parent| {
-        parent
-            .spawn((
+        let mut panel = parent.spawn((
+            Node {
+                width: Val::Px(390.0),
+                max_width: Val::Percent(90.0),
+                max_height: Val::Percent(100.0),
+                overflow: if page == PausePage::Feedback {
+                    Overflow::visible()
+                } else {
+                    Overflow::scroll_y()
+                },
+                padding: UiRect::all(Val::Px(24.0)),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Stretch,
+                row_gap: Val::Px(12.0),
+                border_radius: BorderRadius::all(Val::Px(18.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgb(0.07, 0.08, 0.10)),
+            Pickable::default(),
+        ));
+        if page != PausePage::Feedback {
+            panel.insert(ScrollArea);
+        }
+        panel.with_children(|panel| {
+            let title = match page {
+                PausePage::Menu => ui(language, Ui::Pause),
+                PausePage::Settings => ui(language, Ui::Settings),
+                PausePage::About => ui(language, Ui::About),
+                PausePage::Feedback => ui(language, Ui::Feedback),
+            };
+            panel.spawn((
+                Text::new(title),
+                TextFont {
+                    font: fonts.bold.clone().into(),
+                    ..size(32.0)
+                },
+                TextColor(Color::srgb(0.98, 0.98, 0.95)),
                 Node {
-                    width: Val::Px(390.0),
-                    max_width: Val::Percent(90.0),
-                    padding: UiRect::all(Val::Px(24.0)),
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::Stretch,
-                    row_gap: Val::Px(12.0),
-                    border_radius: BorderRadius::all(Val::Px(18.0)),
+                    justify_content: JustifyContent::Center,
                     ..default()
                 },
-                BackgroundColor(Color::srgb(0.07, 0.08, 0.10)),
-                Pickable::default(),
-            ))
-            .with_children(|panel| {
-                let title = match page {
-                    PausePage::Menu => ui(language, Ui::Pause),
-                    PausePage::Settings => ui(language, Ui::Settings),
-                    PausePage::Feedback => ui(language, Ui::Feedback),
-                };
-                panel.spawn((
-                    Text::new(title),
-                    TextFont {
-                        font: fonts.bold.clone().into(),
-                        ..size(32.0)
-                    },
-                    TextColor(Color::srgb(0.98, 0.98, 0.95)),
-                    Node {
-                        justify_content: JustifyContent::Center,
-                        ..default()
-                    },
-                ));
+            ));
 
-                match page {
-                    PausePage::Menu => {
-                        panel.spawn(big_button(ui(language, Ui::Continue), fonts, ResumeButton));
-                        panel.spawn(big_button(
-                            ui(language, Ui::Settings),
-                            fonts,
-                            OpenPauseSettingsButton,
-                        ));
-                        #[cfg(target_arch = "wasm32")]
-                        panel.spawn(quiet_button(
-                            ui(language, Ui::Feedback),
-                            fonts,
-                            OpenPauseFeedbackButton,
-                        ));
-                        if state != AppState::Route {
-                            panel.spawn(quiet_button(
-                                ui(language, Ui::Route),
-                                fonts,
-                                PauseRouteButton,
-                            ));
-                        }
-                        panel.spawn(quiet_button(
-                            ui(language, Ui::ToTitle),
-                            fonts,
-                            PauseTitleButton,
+            match page {
+                PausePage::Menu => {
+                    if feedback_sent {
+                        panel.spawn((
+                            Text::new(ui(language, Ui::FeedbackSent)),
+                            size(15.0),
+                            TextColor(Color::srgb(0.45, 0.80, 0.70)),
                         ));
                     }
-                    PausePage::Settings => {
-                        panel.spawn(big_button(
-                            format!("{} · {}", ui(language, Ui::Music), switch(!music_muted)),
-                            fonts,
-                            PauseMusicButton,
-                        ));
-                        panel.spawn(big_button(
-                            format!("{} · {}", ui(language, Ui::Effects), switch(!effects_muted)),
-                            fonts,
-                            PauseEffectsButton,
-                        ));
+                    panel.spawn(big_button(ui(language, Ui::Continue), fonts, ResumeButton));
+                    panel.spawn(big_button(
+                        ui(language, Ui::Settings),
+                        fonts,
+                        OpenPauseSettingsButton,
+                    ));
+                    #[cfg(target_arch = "wasm32")]
+                    panel.spawn(quiet_button(
+                        ui(language, Ui::Feedback),
+                        fonts,
+                        OpenPauseFeedbackButton,
+                    ));
+                    panel.spawn(quiet_button(
+                        ui(language, Ui::About),
+                        fonts,
+                        OpenAboutButton,
+                    ));
+                    if state != AppState::Route {
                         panel.spawn(quiet_button(
-                            ui(language, Ui::TestSound),
+                            ui(language, Ui::Route),
                             fonts,
-                            AudioTestButton,
-                        ));
-                        panel.spawn(big_button(
-                            format!("{} · {}", ui(language, Ui::LanguageKey), language.code()),
-                            fonts,
-                            PauseLanguageButton,
-                        ));
-                        panel.spawn(quiet_button(
-                            format!("‹ {}", ui(language, Ui::Back)),
-                            fonts,
-                            PauseBackButton,
+                            PauseRouteButton,
                         ));
                     }
-                    PausePage::Feedback => {
-                        panel.spawn((
-                            Text::new(ui(
-                                language,
-                                match feedback_kind {
-                                    FeedbackKind::Bug => Ui::FeedbackBugPrompt,
-                                    FeedbackKind::Suggestion => Ui::FeedbackSuggestionPrompt,
-                                },
-                            )),
-                            crate::hud::text_size(17.0),
-                            TextColor(Color::srgb(0.83, 0.87, 0.88)),
-                        ));
-                        panel.spawn((
-                            Text::new(ui(language, Ui::FeedbackPrivacy)),
-                            crate::hud::text_size(13.0),
-                            TextColor(Color::srgb(0.60, 0.67, 0.69)),
-                        ));
-                        panel.spawn((
-                            Node {
-                                flex_direction: FlexDirection::Row,
-                                column_gap: Val::Px(8.0),
-                                ..default()
-                            },
-                            children![
-                                big_button(ui(language, Ui::FeedbackBug), fonts, FeedbackBugButton),
-                                big_button(
-                                    ui(language, Ui::FeedbackSuggestion),
-                                    fonts,
-                                    FeedbackSuggestionButton
-                                ),
-                            ],
-                        ));
-                        panel.spawn((
-                            Text::new(feedback_kind_label(language, feedback_kind)),
-                            crate::hud::text_size(13.0),
-                            TextColor(Color::srgb(0.95, 0.78, 0.34)),
-                            FeedbackCategoryText,
-                        ));
-                        panel.spawn((
-                            Node {
-                                min_height: Val::Px(112.0),
-                                max_height: Val::Px(160.0),
-                                width: Val::Percent(100.0),
-                                padding: UiRect::all(Val::Px(10.0)),
-                                border: UiRect::all(Val::Px(1.0)),
-                                ..default()
-                            },
-                            TextInput,
-                            EditableText {
-                                visible_lines: Some(5.0),
-                                allow_newlines: true,
-                                ..default()
-                            },
-                            TextLayout {
-                                linebreak: LineBreak::WordOrCharacter,
-                                ..default()
-                            },
-                            TextCursorStyle::default(),
-                            TextFont {
-                                font_size: FontSize::Px(16.0),
-                                ..default()
-                            },
-                            TextColor(Color::srgb(0.98, 0.98, 0.95)),
-                            BackgroundColor(Color::srgb(0.11, 0.14, 0.17)),
-                            BorderColor::all(Color::srgb(0.25, 0.70, 0.75)),
-                            if cfg!(target_arch = "wasm32") {
-                                Visibility::Hidden
-                            } else {
-                                Visibility::Inherited
-                            },
-                            FeedbackMessageInput,
-                            TabIndex(0),
-                        ));
-                        panel.spawn((
-                            Text::new(""),
-                            crate::hud::text_size(14.0),
-                            TextColor(Color::srgb(0.95, 0.78, 0.34)),
-                            FeedbackStatusText,
-                        ));
-                        panel.spawn(big_button(
-                            ui(language, Ui::FeedbackSend),
-                            fonts,
-                            FeedbackSubmitButton,
-                        ));
-                        panel.spawn(quiet_button(
-                            format!("‹ {}", ui(language, Ui::Back)),
-                            fonts,
-                            PauseBackButton,
-                        ));
-                    }
+                    panel.spawn(quiet_button(
+                        ui(language, Ui::ToTitle),
+                        fonts,
+                        PauseTitleButton,
+                    ));
                 }
-            });
+                PausePage::Settings => {
+                    panel.spawn(big_button(
+                        format!("{} · {}", ui(language, Ui::Music), switch(!music_muted)),
+                        fonts,
+                        PauseMusicButton,
+                    ));
+                    panel.spawn(big_button(
+                        format!("{} · {}", ui(language, Ui::Effects), switch(!effects_muted)),
+                        fonts,
+                        PauseEffectsButton,
+                    ));
+                    panel.spawn(quiet_button(
+                        ui(language, Ui::TestSound),
+                        fonts,
+                        AudioTestButton,
+                    ));
+                    panel.spawn(big_button(
+                        format!("{} · {}", ui(language, Ui::LanguageKey), language.code()),
+                        fonts,
+                        PauseLanguageButton,
+                    ));
+                    panel.spawn(quiet_button(
+                        format!("‹ {}", ui(language, Ui::Back)),
+                        fonts,
+                        PauseBackButton,
+                    ));
+                }
+                PausePage::About => {
+                    panel.spawn((
+                        Text::new("SeriousDesign"),
+                        TextFont {
+                            font: fonts.brand.clone().into(),
+                            ..size(34.0)
+                        },
+                        TextLayout::justify(Justify::Center),
+                        TextColor(Color::srgb(0.95, 0.78, 0.34)),
+                    ));
+                    panel.spawn((
+                        Text::new("© 2026"),
+                        size(16.0),
+                        TextLayout::justify(Justify::Center),
+                    ));
+                    panel.spawn(quiet_button(ui(language, Ui::Back), fonts, PauseBackButton));
+                }
+                PausePage::Feedback => {
+                    panel.spawn((
+                        Text::new(ui(
+                            language,
+                            match feedback_kind {
+                                FeedbackKind::Bug => Ui::FeedbackBugPrompt,
+                                FeedbackKind::Suggestion => Ui::FeedbackSuggestionPrompt,
+                            },
+                        )),
+                        crate::hud::text_size(17.0),
+                        TextColor(Color::srgb(0.83, 0.87, 0.88)),
+                    ));
+                    panel.spawn((
+                        Text::new(ui(language, Ui::FeedbackPrivacy)),
+                        crate::hud::text_size(13.0),
+                        TextColor(Color::srgb(0.60, 0.67, 0.69)),
+                    ));
+                    panel.spawn((
+                        Node {
+                            flex_direction: FlexDirection::Row,
+                            column_gap: Val::Px(8.0),
+                            ..default()
+                        },
+                        children![
+                            big_button(ui(language, Ui::FeedbackBug), fonts, FeedbackBugButton),
+                            big_button(
+                                ui(language, Ui::FeedbackSuggestion),
+                                fonts,
+                                FeedbackSuggestionButton
+                            ),
+                        ],
+                    ));
+                    panel.spawn((
+                        Text::new(format!(
+                            "{}: {}",
+                            ui(language, Ui::FeedbackLevel),
+                            current.text(&current.level().data.title, language)
+                        )),
+                        size(13.0),
+                        TextColor(Color::srgb(0.95, 0.78, 0.34)),
+                    ));
+                    panel.spawn((
+                        Node {
+                            min_height: Val::Px(112.0),
+                            max_height: Val::Px(160.0),
+                            width: Val::Percent(100.0),
+                            padding: UiRect::all(Val::Px(10.0)),
+                            border: UiRect::all(Val::Px(1.0)),
+                            ..default()
+                        },
+                        TextInput,
+                        EditableText {
+                            visible_lines: Some(5.0),
+                            allow_newlines: true,
+                            ..default()
+                        },
+                        TextLayout {
+                            linebreak: LineBreak::WordOrCharacter,
+                            ..default()
+                        },
+                        TextCursorStyle::default(),
+                        TextFont {
+                            font_size: FontSize::Px(16.0),
+                            ..default()
+                        },
+                        TextColor(Color::srgb(0.98, 0.98, 0.95)),
+                        BackgroundColor(Color::srgb(0.11, 0.14, 0.17)),
+                        BorderColor::all(Color::srgb(0.25, 0.70, 0.75)),
+                        if cfg!(target_arch = "wasm32") {
+                            Visibility::Hidden
+                        } else {
+                            Visibility::Inherited
+                        },
+                        FeedbackMessageInput,
+                        TabIndex(0),
+                    ));
+                    panel.spawn((
+                        Text::new(""),
+                        crate::hud::text_size(14.0),
+                        TextColor(Color::srgb(0.95, 0.78, 0.34)),
+                        FeedbackStatusText,
+                    ));
+                    panel.spawn(big_button(
+                        ui(language, Ui::FeedbackSend),
+                        fonts,
+                        FeedbackSubmitButton,
+                    ));
+                    panel.spawn(quiet_button(
+                        format!("‹ {}", ui(language, Ui::Back)),
+                        fonts,
+                        PauseBackButton,
+                    ));
+                }
+            }
+        });
     });
 }
 
@@ -552,6 +601,7 @@ fn activate_pause_buttons(
     pause_button: Query<(), With<PauseButton>>,
     resume: Query<(), With<ResumeButton>>,
     open_settings: Query<(), With<OpenPauseSettingsButton>>,
+    open_about: Query<(), With<OpenAboutButton>>,
     route: Query<(), With<PauseRouteButton>>,
     title: Query<(), With<PauseTitleButton>>,
     back: Query<(), With<PauseBackButton>>,
@@ -572,6 +622,8 @@ fn activate_pause_buttons(
         close(&mut pause, &mut time, &mut input_focus, true);
     } else if open_settings.get(entity).is_ok() {
         pause.page = PausePage::Settings;
+    } else if open_about.get(entity).is_ok() {
+        pause.page = PausePage::About;
     } else if route.get(entity).is_ok() {
         close(&mut pause, &mut time, &mut input_focus, false);
         next.set(AppState::Route);
@@ -623,13 +675,17 @@ fn activate_pause_feedback_buttons(
 ) {
     let entity = activate.entity;
     if open_feedback.get(entity).is_ok() {
-        feedback.kind = FeedbackKind::Suggestion;
-        feedback.status = FeedbackStatus::Idle;
+        if feedback.status != FeedbackStatus::Sending {
+            feedback.kind = FeedbackKind::Suggestion;
+            feedback.status = FeedbackStatus::Idle;
+        }
+        pause.feedback_sent = false;
         pause.page = PausePage::Feedback;
-    } else if feedback_bug.get(entity).is_ok() {
+    } else if feedback_bug.get(entity).is_ok() && feedback.status != FeedbackStatus::Sending {
         feedback.kind = FeedbackKind::Bug;
         feedback.status = FeedbackStatus::Idle;
-    } else if feedback_suggestion.get(entity).is_ok() {
+    } else if feedback_suggestion.get(entity).is_ok() && feedback.status != FeedbackStatus::Sending
+    {
         feedback.kind = FeedbackKind::Suggestion;
         feedback.status = FeedbackStatus::Idle;
     } else if feedback_submit_button.get(entity).is_ok() {
@@ -671,7 +727,7 @@ fn activate_pause_feedback_buttons(
     }
 }
 
-fn receive_feedback(mut feedback: ResMut<FeedbackTransport>) {
+fn receive_feedback(mut feedback: ResMut<FeedbackTransport>, mut pause: ResMut<PauseMenu>) {
     let result = feedback
         .receiver
         .get_mut()
@@ -685,16 +741,46 @@ fn receive_feedback(mut feedback: ResMut<FeedbackTransport>) {
         if let Some(input) = web_feedback_input() {
             input.set_value("");
         };
+        if pause.open && pause.page == PausePage::Feedback {
+            pause.feedback_sent = true;
+            pause.page = PausePage::Menu;
+        }
         FeedbackStatus::Sent
     } else {
         FeedbackStatus::Failed
     };
 }
 
-fn sync_feedback_web_input(pause: Res<PauseMenu>, state: Res<State<AppState>>) {
+fn sync_feedback_web_input(
+    pause: Res<PauseMenu>,
+    state: Res<State<AppState>>,
+    #[cfg(target_arch = "wasm32")] fields: Query<
+        (&ComputedNode, &UiGlobalTransform),
+        With<FeedbackMessageInput>,
+    >,
+) {
     #[cfg(target_arch = "wasm32")]
     if let Some(input) = web_feedback_input() {
         let visible = pause.open && pause.page == PausePage::Feedback && can_pause(*state.get());
+        if visible
+            && let Ok((node, transform)) = fields.single()
+            && node.size().min_element() > 0.0
+            && let Some(window) = web_sys::window()
+        {
+            let center = bevy::math::Affine2::from(*transform).translation;
+            let size = node.size();
+            let dpr = window.device_pixel_ratio() as f32;
+            let style = format!(
+                "left:{:.2}px;top:{:.2}px;width:{:.2}px;height:{:.2}px",
+                center.x / dpr,
+                center.y / dpr,
+                size.x / dpr,
+                size.y / dpr
+            );
+            if input.get_attribute("style").as_deref() != Some(&style) {
+                let _ = input.set_attribute("style", &style);
+            }
+        }
         if input.hidden() == visible {
             input.set_hidden(!visible);
             if !visible {
@@ -717,18 +803,10 @@ fn web_feedback_input() -> Option<web_sys::HtmlTextAreaElement> {
         .ok()
 }
 
-fn feedback_kind_label(language: Language, kind: FeedbackKind) -> &'static str {
-    match kind {
-        FeedbackKind::Bug => ui(language, Ui::FeedbackBug),
-        FeedbackKind::Suggestion => ui(language, Ui::FeedbackSuggestion),
-    }
-}
-
 fn sync_feedback_status(
     feedback: Res<FeedbackTransport>,
     language: Res<Language>,
     mut status: Query<&mut Text, With<FeedbackStatusText>>,
-    mut category: Query<&mut Text, (With<FeedbackCategoryText>, Without<FeedbackStatusText>)>,
 ) {
     if !feedback.is_changed() && !language.is_changed() {
         return;
@@ -742,10 +820,6 @@ fn sync_feedback_status(
     };
     for mut text in &mut status {
         text.0 = message.to_owned();
-    }
-    let selected = feedback_kind_label(*language, feedback.kind);
-    for mut text in &mut category {
-        text.0 = selected.to_owned();
     }
 }
 

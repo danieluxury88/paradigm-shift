@@ -72,9 +72,11 @@
       })();
     </script>
     <!-- Rust emits modern WASM features (bulk memory, reference types...) that every current browser supports; wasm-opt must be told to accept them. -->
+    <link data-trunk rel="copy-file" href="assets/fonts/ProtestGuerrilla-OFL.txt">
     <link data-trunk rel="rust" data-wasm-opt="s" data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue">
     <style>
       html, body { margin: 0; height: 100%; background: #15171c; overscroll-behavior: none; }
+      body { height: 100dvh; overflow: hidden; }
       canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
       #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 1.25rem; background: #15171c; color: #f3f2e8; text-align: center; font: 1rem/1.5 system-ui, sans-serif; }
       #loading[hidden] { display: none; }

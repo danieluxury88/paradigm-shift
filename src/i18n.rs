@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 const FONT_REGULAR: &[u8] = include_bytes!("../assets/fonts/AtkinsonHyperlegible-Regular.ttf");
 const FONT_BOLD: &[u8] = include_bytes!("../assets/fonts/AtkinsonHyperlegible-Bold.ttf");
+const BRAND_FONT: &[u8] = include_bytes!("../assets/fonts/ProtestGuerrilla-Regular.ttf");
 
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Language {
@@ -132,6 +133,11 @@ pub enum Ui {
     Effects,
     TestSound,
     Journal,
+    JournalHowTo,
+    About,
+    OptionSelected,
+    ValuesFlagged,
+    FeedbackLevel,
     Concepts,
     Back,
     Steelman,
@@ -324,6 +330,21 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Journal, En) => "journal",
         (Ui::Journal, De) => "Tagebuch",
         (Ui::Journal, Es) => "diario",
+        (Ui::JournalHowTo, En) => "Read the current concept or select another below.",
+        (Ui::JournalHowTo, De) => "Lies den aktuellen Begriff oder wähle unten einen anderen.",
+        (Ui::JournalHowTo, Es) => "Lee el concepto actual o elige otro más abajo.",
+        (Ui::About, En) => "About",
+        (Ui::About, De) => "Über das Spiel",
+        (Ui::About, Es) => "Acerca de",
+        (Ui::OptionSelected, En) => "Selected",
+        (Ui::OptionSelected, De) => "Gewählt",
+        (Ui::OptionSelected, Es) => "Elegida",
+        (Ui::ValuesFlagged, En) => "Red flag",
+        (Ui::ValuesFlagged, De) => "Warnsignal",
+        (Ui::ValuesFlagged, Es) => "Alerta",
+        (Ui::FeedbackLevel, En) => "Current level",
+        (Ui::FeedbackLevel, De) => "Aktueller Level",
+        (Ui::FeedbackLevel, Es) => "Nivel actual",
         (Ui::Concepts, En) => "concepts collected",
         (Ui::Concepts, De) => "gesammelte Konzepte",
         (Ui::Concepts, Es) => "conceptos reunidos",
@@ -676,6 +697,7 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
 #[derive(Resource)]
 pub struct Fonts {
     pub bold: Handle<Font>,
+    pub brand: Handle<Font>,
 }
 
 pub struct I18nPlugin;
@@ -688,7 +710,9 @@ impl Plugin for I18nPlugin {
             .expect("the default font slot accepts a font");
         let bold = fonts.add(Font::from_bytes(FONT_BOLD.to_vec()));
 
-        app.insert_resource(Fonts { bold })
+        let brand = fonts.add(Font::from_bytes(BRAND_FONT.to_vec()));
+
+        app.insert_resource(Fonts { bold, brand })
             // The save, loaded later by `SavePlugin`, replaces this.
             .insert_resource(Language::detect())
             // While typing an answer, L is just a letter.

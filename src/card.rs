@@ -71,6 +71,7 @@ fn spawn_card(
         DespawnOnExit(AppState::Card),
         children![
             (
+                bevy_ui_widgets::ScrollArea,
                 Node {
                     width: Val::Percent(100.0),
                     flex_grow: 1.0,
@@ -200,7 +201,6 @@ fn spawn_card(
                 children![
                     (
                         // Features can add optional controls next to the main one.
-                        CardButtons,
                         button_row(),
                         children![big_button(next, &fonts, ContinueButton)],
                     ),
@@ -235,11 +235,6 @@ fn rebuild_on_language_change(
     }
     spawn_card(commands, current, language, fonts);
 }
-
-/// Marks the row of buttons on the card; features add theirs as children
-/// from an `Added<CardButtons>` query.
-#[derive(Component)]
-pub struct CardButtons;
 
 fn continue_on_enter(
     keys: Res<ButtonInput<KeyCode>>,

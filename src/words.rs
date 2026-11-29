@@ -566,6 +566,8 @@ fn redraw(
                 ..default()
             },
         ))
+        // A drag across letters selects a word instead of scrolling the screen.
+        .observe(|mut drag: On<bevy::picking::events::PointerDrag>| drag.propagate(false))
         .with_children(|cells| {
             for (row, letters) in grid.letters.iter().enumerate() {
                 for (col, letter) in letters.iter().enumerate() {

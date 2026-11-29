@@ -1,12 +1,12 @@
 # Next Agent Handoff
 
-Where Paradigm Shift stands, what was verified and what remains before and after the Game Off submission.
+Where Paradigm Shift stands, what was verified and what remains for the next release.
 
 Last verified: 2026-11-29
 
 ## Current snapshot
 
-- Repository: `git@github.com:danieluxury88/paradigm-shift.git`, branch `main` (work directly on `main`: Core's branching mode for this project is `default`). Checked out on flex13 at `/home/daniel24/Projects/hackathons/paradigm-shift` and on the Mac mini at `~/Projects/hackathons/paradigm-shift`. `main` and the tags are pushed.
+- Repository: `git@github.com:danieluxury88/paradigm-shift.git`, branch `main` (work directly on `main`: Core's branching mode for this project is `default`). Checked out on flex13 at `/home/daniel24/Projects/hackathons/paradigm-shift` and on the Mac mini at `~/Projects/hackathons/paradigm-shift`.
 - Version `0.2.0-preview.7`, tagged and deployed: clearer, funnier challenge texts (the Cat Party and the Dog Party, four named residents, a fourth vote option, new examples on the cards of levels 8, 9 and 15) and a fix for a crash when changing level with the dev keys during a challenge. Earlier: `v0.2.0-preview.6` (18 platform levels with nested concepts, "Builds on"; it also contains preview.5: settings screen, key hints hidden on touch screens, version on the title). See `CHANGELOG.md`. The submission tag `v0.2.0` is reserved for the build the author validates and uploads.
 - Version `0.2.0-preview.9` includes the mobile Web Audio activation control, native HTML name and city input, SVG favicon and `/llms.txt`, alongside the campaign and gameplay changes from preview.8. The real-phone audio and keyboard playthrough is still pending; `v0.2.0` remains reserved for the build validated and uploaded to itch.io.
 - Version `0.2.0-preview.14` suppresses the landscape warning while the profile or feedback text field has focus, preventing the iPhone keyboard's viewport change from hiding the field.
@@ -14,9 +14,11 @@ Last verified: 2026-11-29
 - Version `0.2.0-preview.12` replaces the pause button's font-dependent glyph with a high-contrast graphic icon, moves the smaller mobile control farther above the touch controls, centers profile prompt headings and supporting text, and keeps concept-card continue controls visible while the text scrolls.
 - Version `0.2.0-preview.11` adds a localized pause-menu feedback form for anonymous bug reports and suggestions. The PHP receiver stores entries outside the public web root and is deployed only to SeriousDesign; it is excluded from the itch.io ZIP. Check the form on both the SeriousDesign site and itch.io when testing a release.
 - Preview: `make serve` on `http://localhost:4173`. Trunk's server owns `dist/` and `target/wasm32-unknown-unknown`; `make web` uses `build/web` and `target/web`, so both can coexist (avoid editing sources while `make web` runs, or the server starts a rebuild that competes for CPU).
-- `build/paradigm-shift-web.zip` is the deployment package; it contains `index.html`, one `.js`, one `.wasm`, `favicon.svg` and `llms.txt`. The preview has not been uploaded to itch.io or submitted to the jam.
-- Server: live at https://paradigm-shift.seriousdesign.net (Apache vhost with HTTPS, compressed wasm, long cache for hashed files). It serves preview.14 from `vps-daniel:/var/www/sites/paradigm-shift/public` (`make deploy`; see [Submission](submission.md#our-own-server)); `public.previous` holds preview.13. The game, favicon and `/llms.txt` return HTTP 200; the feedback endpoint returns 405 to GET, 204 for an allowed itch.io preflight and 403 for an untrusted origin. The live WASM checksum matches the local build and `sites-perms audit paradigm-shift` reports no unexpected owners. Preview.14 remains uncommitted. The orientation-warning fix passed static review and release checks; browser automation was unavailable, and real-iPhone keyboard entry still needs confirmation.
-- Bevy 0.20.1. Game Off closes 2026-12-01 13:37 PST. SD App task #665 stays open until the submission is made.
+- `build/paradigm-shift-web.zip` is the deployment package; it contains `index.html`, one `.js`, one `.wasm`, `favicon.svg`, `llms.txt` and `ProtestGuerrilla-OFL.txt`. The preview has not been uploaded to itch.io or submitted to the jam.
+- Version `0.2.0-preview.16` addresses the first community reports (mostly iPhone): scrolling on long challenges, cards, the route map and the journal; a fixed Vote button; selections shown in words because the interface font has no check mark; the Journal moved to the route map; the current level shown in the feedback form; a return to pause after sending; an About page; and a canvas that fits the dynamic viewport height.
+- Server: [Paradigm Shift](https://paradigm-shift.seriousdesign.net) serves preview.16 from `vps-daniel:/var/www/sites/paradigm-shift/public`, and `public.previous` holds preview.15. See the [deployment runbook](submission.md#our-own-server) for rollback.
+- Source: `main` and the tags `v0.2.0-preview.15` and `v0.2.0-preview.16` are pushed. Community feedback is stored on the server in `/var/www/sites/paradigm-shift/var/feedback/entries.ndjson`.
+- Validation: Chromium confirmed the separate prompts and submitted a suggestion to a local copy of the receiver. SD App #795 tracks feedback, keyboard and touch checks on a physical phone. SD App #848 tracks a proposed final questionnaire and in-game record of learning. The project continues under #665 independently of Game Off.
 
 ## What the game has now
 

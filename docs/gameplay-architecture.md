@@ -48,7 +48,7 @@ flowchart LR
     Playing --> Effects[effects.rs: decorations and collectibles]
     Minigame --> Modes[aim.rs, planes.rs, sort.rs, vote.rs, words.rs, values.rs]
     Modes --> Shared[minigame.rs: frame, feedback, retry, finish]
-    Playing -->|goal reached| Card[Concept card: continue, journal, share]
+    Playing -->|goal reached| Card[Concept card: round summary and continue]
     Shared -->|round won| Card
 ```
 
@@ -62,7 +62,7 @@ flowchart LR
 | Presentation | [src/effects.rs](../src/effects.rs) for level decorations and collectible insights; synthesized audio in [src/audio.rs](../src/audio.rs) |
 | Attempt | Each mode's round resource (`AimRound`, `PlanesRound`, `SortRound`, `VoteRound`, `WordsRound`, `ValuesRound`); `Pressure` for the platform hazards |
 | Input | [src/controls.rs](../src/controls.rs) for platform actions (keyboard, touch, mouse, STEEL button); challenge buttons use [src/ui_kit.rs](../src/ui_kit.rs) |
-| Result and sharing | The concept card ([src/card.rs](../src/card.rs)) shows the round summary and offers continue, journal and share ([src/share.rs](../src/share.rs)); a lost sorting or word round offers retry without leaving the challenge |
+| Result and sharing | The concept card ([src/card.rs](../src/card.rs)) shows the round summary and Continue. A lost sorting or word round offers retry without leaving the challenge. The route map opens the [journal](../src/journal.rs) |
 
 Around the levels, the screens are plain states too. A new game goes `Title → Intro → level`; the title offers start/continue, a new-game option when a save exists, and Settings. During play, the pause menu opens Settings, the route map (`AppState::Route`, [src/route.rs](../src/route.rs)) or the title. The route map lists levels and replays those reached, using `Progress::reached` and `Progress::frontier` in [src/campaign.rs](../src/campaign.rs). Development mode ([src/dev.rs](../src/dev.rs)) is a saved setting that adds a panel and keys to change level; changing level sets `Progress::level` and enters the level's state again, which rebuilds it.
 

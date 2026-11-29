@@ -41,6 +41,7 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
         .init_resource::<crate::i18n::Language>()
         .insert_resource(crate::i18n::Fonts {
             bold: Handle::default(),
+            brand: Handle::default(),
         })
         .init_state::<AppState>()
         .insert_resource(crate::save::SaveStore(store))

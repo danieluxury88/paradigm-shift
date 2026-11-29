@@ -221,6 +221,7 @@ fn spawn(
     commands
         .spawn((
             RouteRoot,
+            bevy_ui_widgets::ScrollArea,
             Node {
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
@@ -333,6 +334,13 @@ fn spawn(
                     &fonts,
                     BackButton,
                 ));
+                if crate::journal::available(&campaign, &progress) {
+                    row.spawn(quiet_button(
+                        ui(lang, Ui::Journal),
+                        &fonts,
+                        crate::journal::OpenJournalButton,
+                    ));
+                }
                 if playable {
                     row.spawn(big_button(
                         format!("{} ›", ui(lang, Ui::Play)),

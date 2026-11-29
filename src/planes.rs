@@ -328,7 +328,12 @@ fn redraw(
                         PickKind::Stake => round.stake == Some(index),
                         PickKind::Fact => round.fact == Some(index),
                     };
-                    let prefix = if chosen { "✓ " } else { "" };
+                    // The UI font has no check mark glyph, so the status is a word.
+                    let prefix = if chosen {
+                        format!("{} · ", ui(lang, Ui::OptionSelected))
+                    } else {
+                        String::new()
+                    };
                     row.spawn(big_button(
                         format!("{} · {prefix}{}", index + 1, current.text(&pick.text, lang)),
                         &fonts,

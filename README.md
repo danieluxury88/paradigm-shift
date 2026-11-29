@@ -21,7 +21,7 @@ The web page shows a lightweight loading screen while the WebAssembly game initi
 | L | Change language (English, Deutsch, Español) |
 | M | Sound off / on (remembered; on a phone, use the settings screen) |
 | E | Steelman: reinforce the nearest platform of the other lens so it holds in both (once per level, from level 12) |
-| J | Open the journal of collected concepts, from a concept card or the title screen (once unlocked) |
+| J | Open the journal of collected concepts, from the route map, a concept card, or the title screen (once unlocked) |
 | ENTER | Continue after a concept card |
 | 1–4 | In a challenge: choose a group (sorting), a voice or an option (voting) |
 | V / ESC | Voting: go to the ballot / back to the voices |
@@ -29,7 +29,7 @@ The web page shows a lightweight loading screen while the WebAssembly game initi
 | S | On the title screen: open Settings (sound and language) |
 | F2 | Development mode on / off (see below) |
 
-Every screen can be played by touch or mouse: the title keeps the main choices to Start or Continue, New Game when a save exists, and Settings. Settings contains separate music and sound-effect controls, a sound test and language. A new game includes the short presentation before its first challenge; the route map is available from the in-game pause menu after progress begins. Other screens include the concept card (continue and journal), journal, name and city questions (tap the HTML text field to type) and challenges. During an active screen, use the compact pause icon at the lower right or Escape to open settings, the route map, the title screen, or the feedback form; choose Continue to return to the same screen. The pause icon sits above the phone controls and away from the lives display. Concept cards scroll vertically when their text exceeds the screen, keeping Continue reachable. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 12 a STEEL button uses the Steelman. Keyboard controls remain available at the same time; on a touch screen the texts that name keys are hidden until a key is pressed. The title shows the game's version at the bottom. In the word search, touch the first and last letter of a word, or drag across it. The phone game is portrait-first; in landscape, a prompt asks the player to rotate back to portrait.
+Every screen can be played by touch or mouse: the title keeps the main choices to Start or Continue, New Game when a save exists, and Settings. Settings contains separate music and sound-effect controls, a sound test and language. A new game includes the short presentation before its first challenge; the route map is available from the in-game pause menu after progress begins. Other screens include the concept card, the journal, name and city questions (tap the HTML text field to type) and challenges. During an active screen, use the compact pause icon at the lower right or Escape to open settings, the route map, the title screen, the feedback form, or About; choose Continue to return to the same screen. The pause icon sits above the phone controls and away from the lives display. Drag on the text or use the mouse wheel to scroll long cards, challenges and the journal. Continue stays below the card, and Vote stays below the voices in the final challenge. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 12 a STEEL button uses the Steelman. Keyboard controls remain available at the same time; on a touch screen the texts that name keys are hidden until a key is pressed. The title shows the game's version at the bottom. In the word search, touch the first and last letter of a word, or drag across it. The phone game is portrait-first; in landscape, a prompt asks the player to rotate back to portrait.
 
 ### Presentation and route map
 
@@ -50,7 +50,7 @@ The first levels are only movement and SHIFT. Further on, the game gains layers,
 | From level | Feature |
 |---|---|
 | 2 | **Music.** Each world has its own loop, in two versions that share the harmony: SHIFT crossfades between them, so you hear the same song through the other lens too. Sound effects play from the first level. |
-| 3 | **The journal.** Every concept you collect is kept; press J on a concept card or the title screen to reread any of them. |
+| 3 | **The journal.** Every concept you collect is kept. Use the Journal button in the route map, or press J on the map, a concept card, or the title screen. |
 | 3 → 4 | **First challenge.** A word search; challenges come every few levels and play differently from the platform levels. |
 | 4 | **Lives.** Each world has a budget of lives shared by its levels; falling or pressing R costs one. Running out opens a retry screen with touch, mouse and keyboard input, then restarts the level in the first world and sends you back to the world's first level later on. Later worlds have fewer lives. |
 | 6 | **Your name.** The game asks for it; from then on it appears in the HUD and in the stories on the concept cards. |
@@ -66,7 +66,7 @@ All sounds are synthesized at startup by `src/synth.rs` (simple tones, no audio 
 
 Browsers do not provide a speaker permission prompt. Tap **Enable sound** on the page to unlock and test Web Audio after a user gesture; Settings also has **Test sound** and remembers independent music and sound-effect mute states. Muting music stops its playback immediately. The M key toggles both categories together. On WSL, native builds need `libasound2-plugins` for sound to reach WSLg's PulseAudio; without it the game runs silently and logs "No audio device found".
 
-The pause menu also has an anonymous feedback form for bug reports and ideas for future versions. Share tips, concepts, mechanics, or challenges through **Idea or suggestion**. It sends the message, category, game version, language, current screen and level to the game's server; it does not include the player's name, city, email address or player ID. The feedback file is stored outside the public web directory. Apache access logs may record request IP addresses separately.
+The pause menu also has an anonymous feedback form for bug reports and ideas for future versions. Share tips, concepts, mechanics, or challenges through **Idea or suggestion**. The form shows which level will be included and returns to the pause menu once a message is saved. It sends the message, category, game version, language, current screen and level to the game's server; it does not include the player's name, city, email address or player ID. The feedback file is stored outside the public web directory. Apache access logs may record request IP addresses separately.
 
 ### Saving
 
@@ -164,4 +164,6 @@ Game Off asks entrants to disclose AI use. This project's code and texts were wr
 
 ## Credits and license
 
-Font: [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) by the Braille Institute, under the SIL Open Font License (`assets/fonts/OFL.txt`). Code: MIT.
+The pause menu’s **About** page credits SeriousDesign and displays the year (2026) in the credits. The SeriousDesign wordmark uses [Protest Guerrilla](https://fonts.google.com/specimen/Protest+Guerrilla), bundled under the [SIL Open Font License](assets/fonts/ProtestGuerrilla-OFL.txt).
+
+Interface font: [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) by the Braille Institute, under the SIL Open Font License (`assets/fonts/OFL.txt`). Code: MIT.

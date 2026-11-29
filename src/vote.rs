@@ -17,7 +17,7 @@ use crate::campaign::Current;
 use crate::i18n::{Fonts, Language, Tr, Ui, ui};
 use crate::level::Mode;
 use crate::minigame::{
-    Feedback, MinigameRoot, RoundSummary, finish, mode_is, paragraph, spawn_frame,
+    Feedback, MinigameRoot, RoundSummary, finish, mode_is, paragraph, spawn_frame_with_footer,
 };
 use crate::player::LevelCompleted;
 use crate::ui_kit::{big_button, button_row, quiet_button};
@@ -302,7 +302,12 @@ fn redraw(
     }
     let lang = *language;
     let data = data(&current);
-    let body = spawn_frame(&mut commands, &current, lang, &fonts);
+    let footer = (round.stage == Stage::Listening).then(|| {
+        commands
+            .spawn(big_button(ui(lang, Ui::GoVote), &fonts, ToBallotButton))
+            .id()
+    });
+    let body = spawn_frame_with_footer(&mut commands, &current, lang, &fonts, footer);
     let soft = Color::srgb(0.72, 0.74, 0.70);
     let accent = Color::srgb(0.95, 0.85, 0.30);
     let text = |tr: &Tr| current.text(tr, lang);
@@ -378,14 +383,11 @@ fn redraw(
                 }
                 body.spawn((
                     button_row(),
-                    children![
-                        quiet_button(
-                            format!("SHIFT · {}", ui(lang, Ui::NextVoice)),
-                            &fonts,
-                            VoiceShift
-                        ),
-                        big_button(ui(lang, Ui::GoVote), &fonts, ToBallotButton),
-                    ],
+                    children![quiet_button(
+                        format!("SHIFT · {}", ui(lang, Ui::NextVoice)),
+                        &fonts,
+                        VoiceShift
+                    )],
                 ));
             }
             Stage::Ballot => {

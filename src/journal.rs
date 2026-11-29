@@ -1,17 +1,13 @@
 //! The journal: every concept the player has collected, unlocked by a level
 //! in `levels/worlds.ron` (`Feature::Journal`).
 //!
-//! J opens it from the concept card or the title screen and returns there;
-//! it is not reachable mid-level, because leaving `Playing` rebuilds the
-//! level. The left column lists the collected concepts by world; UP and DOWN
-//! choose one, and the right side shows its whole card, with the player's
-//! name and city filled in.
+//! Open it from the route map, or press J from the map, a concept card or
+//! the title. The current concept comes first, followed by the collection.
 
 use bevy::prelude::*;
 
 use crate::AppState;
 use crate::campaign::{Campaign, Feature, Progress, fill};
-use crate::card::CardButtons;
 use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::ui_kit::{button_row, quiet_button};
 
@@ -34,9 +30,9 @@ impl Default for JournalView {
 #[derive(Component)]
 struct JournalRoot;
 
-/// The card's button that opens the journal.
+/// The route map's button that opens the journal.
 #[derive(Component)]
-struct OpenJournalButton;
+pub(crate) struct OpenJournalButton;
 
 /// The journal's back button.
 #[derive(Component)]
@@ -53,8 +49,12 @@ impl Plugin for JournalPlugin {
         app.init_resource::<JournalView>()
             .add_systems(
                 Update,
-                (open_journal, show_hint_on_card)
-                    .run_if(in_state(AppState::Card).or_else(in_state(AppState::Title)))
+                open_journal
+                    .run_if(
+                        in_state(AppState::Card)
+                            .or_else(in_state(AppState::Title))
+                            .or_else(in_state(AppState::Route)),
+                    )
                     .run_if(crate::pause::not_paused),
             )
             .add_observer(open_on_button)
@@ -79,7 +79,7 @@ pub fn entries(campaign: &Campaign, progress: &Progress) -> Vec<usize> {
 
 /// The journal is available once unlocked at the level reached and at least
 /// one concept is collected.
-fn available(campaign: &Campaign, progress: &Progress) -> bool {
+pub(crate) fn available(campaign: &Campaign, progress: &Progress) -> bool {
     campaign.is_unlocked(Feature::Journal, progress.level) && !progress.completed.is_empty()
 }
 
@@ -125,29 +125,6 @@ fn open_on_button(
     }
 }
 
-/// Adds a "journal · N concepts" button to the concept card once the
-/// journal is available.
-fn show_hint_on_card(
-    mut commands: Commands,
-    rows: Query<Entity, Added<CardButtons>>,
-    campaign: Res<Campaign>,
-    progress: Res<Progress>,
-    language: Res<Language>,
-    fonts: Res<Fonts>,
-) {
-    let Ok(row) = rows.single() else {
-        return;
-    };
-    if !available(&campaign, &progress) {
-        return;
-    }
-    let count = entries(&campaign, &progress).len();
-    let label = format!("{} · {count}", ui(*language, Ui::Journal));
-    commands
-        .entity(row)
-        .with_child(quiet_button(label, &fonts, OpenJournalButton));
-}
-
 /// Tapping a concept shows it; the back button returns.
 fn journal_buttons(
     activate: On<bevy_ui_widgets::Activate>,
@@ -181,6 +158,7 @@ fn spawn_journal(
     commands
         .spawn((
             JournalRoot,
+            bevy_ui_widgets::ScrollArea,
             Node {
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
@@ -211,18 +189,69 @@ fn spawn_journal(
                 button_row(),
                 children![quiet_button(ui(lang, Ui::Back), &fonts, CloseJournalButton)],
             ));
-            // Two columns on a wide screen; on a phone the card wraps below
-            // the list.
+            root.spawn((
+                Text::new(ui(lang, Ui::JournalHowTo)),
+                size(16.0),
+                TextColor(soft),
+            ));
+            // Keep the definition in view when a reader selects an entry.
             root.spawn(Node {
-                column_gap: Val::Px(40.0),
+                width: Val::Percent(100.0),
+                max_width: Val::Px(680.0),
+                flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(20.0),
-                flex_wrap: FlexWrap::Wrap,
-                flex_grow: 1.0,
                 ..default()
             })
-            .with_children(|columns| {
-                // Left: the concepts, grouped under their world's name.
-                columns
+            .with_children(|content| {
+                // The chosen concept's card.
+                if let Some(&level) = list.get(view.selected) {
+                    let card = &campaign.levels[level].data.card;
+                    content
+                        .spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            row_gap: Val::Px(12.0),
+                            width: Val::Percent(100.0),
+                            ..default()
+                        })
+                        .with_children(|right| {
+                            right.spawn((
+                                Text::new(text(&card.term)),
+                                TextFont {
+                                    font: fonts.bold.clone().into(),
+                                    ..size(36.0)
+                                },
+                            ));
+                            right.spawn((
+                                Text::new(text(&card.origin)),
+                                size(15.0),
+                                TextColor(soft),
+                            ));
+                            if let Some(line) = campaign.builds_on(level, lang) {
+                                right.spawn((Text::new(line), size(15.0), TextColor(accent)));
+                            }
+                            right.spawn((Text::new(text(&card.definition)), size(19.0)));
+                            right.spawn((
+                                Text::new(format!(
+                                    "{}: {}",
+                                    ui(lang, Ui::Example),
+                                    text(&card.example)
+                                )),
+                                size(16.0),
+                                TextColor(soft),
+                            ));
+                            right.spawn((
+                                Text::new(format!(
+                                    "{}: {}",
+                                    ui(lang, Ui::TryIt),
+                                    text(&card.practice)
+                                )),
+                                size(16.0),
+                                TextColor(Color::srgb(0.45, 0.80, 0.70)),
+                            ));
+                        });
+                }
+                // The concepts, grouped under their world's name.
+                content
                     .spawn(Node {
                         flex_direction: FlexDirection::Column,
                         row_gap: Val::Px(6.0),
@@ -270,53 +299,6 @@ fn spawn_journal(
                             ));
                         }
                     });
-                // Right: the chosen concept's card.
-                if let Some(&level) = list.get(view.selected) {
-                    let card = &campaign.levels[level].data.card;
-                    columns
-                        .spawn(Node {
-                            flex_direction: FlexDirection::Column,
-                            row_gap: Val::Px(12.0),
-                            max_width: Val::Px(680.0),
-                            ..default()
-                        })
-                        .with_children(|right| {
-                            right.spawn((
-                                Text::new(text(&card.term)),
-                                TextFont {
-                                    font: fonts.bold.clone().into(),
-                                    ..size(36.0)
-                                },
-                            ));
-                            right.spawn((
-                                Text::new(text(&card.origin)),
-                                size(15.0),
-                                TextColor(soft),
-                            ));
-                            if let Some(line) = campaign.builds_on(level, lang) {
-                                right.spawn((Text::new(line), size(15.0), TextColor(accent)));
-                            }
-                            right.spawn((Text::new(text(&card.definition)), size(19.0)));
-                            right.spawn((
-                                Text::new(format!(
-                                    "{}: {}",
-                                    ui(lang, Ui::Example),
-                                    text(&card.example)
-                                )),
-                                size(16.0),
-                                TextColor(soft),
-                            ));
-                            right.spawn((
-                                Text::new(format!(
-                                    "{}: {}",
-                                    ui(lang, Ui::TryIt),
-                                    text(&card.practice)
-                                )),
-                                size(16.0),
-                                TextColor(Color::srgb(0.45, 0.80, 0.70)),
-                            ));
-                        });
-                }
             });
             root.spawn((
                 Text::new(format!(

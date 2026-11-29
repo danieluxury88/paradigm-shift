@@ -1,10 +1,19 @@
 # Changelog
 
+## 0.2.0-preview.16 - 2026-11-29
+
+- Add a pause-menu About page with SeriousDesign in Protest Guerrilla and the year.
+- Make long challenge text scroll and keep Vote visible while listening to testimony. Fit the web canvas to the current viewport height.
+- Show selections in the virtues and perspectives challenges in words, since the interface font has no check mark. Move the Journal button from each card to the route map, and show the selected concept first on phones.
+- Identify the current level in the feedback form and return to pause with a confirmation after submitting.
+
 ## 0.2.0-preview.15 - 2026-11-29
 
 - Invite tips, concepts, mechanics, and challenge ideas for future versions through the anonymous feedback form. Bug reports have their own prompt.
 - Save the current level and collected stars by stable ID, and migrate existing saves. Add the foundation for one-time rewards and paid unlocks.
 - Add a standalone console prototype of the bridge encounter to compare fictional decisions and their consequences.
+
+Validation: `make check` passed (87 tests, one ignored). The feedback form switched prompts in Chromium and saved a sample suggestion through a local copy of the production receiver. The live HTML, JavaScript and WebAssembly match the deployed build. The server preserved preview.14 as a rollback copy and passed the ownership audit. Touch and keyboard on a physical phone remain open in SD App #795.
 
 ## 0.2.0-preview.14 - 2026-11-29
 

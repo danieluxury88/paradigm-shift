@@ -74,6 +74,19 @@ pub fn spawn_frame(
     language: Language,
     fonts: &Fonts,
 ) -> Entity {
+    spawn_frame_with_footer(commands, current, language, fonts, None)
+}
+
+const MINIGAME_FOOTER_HEIGHT: f32 = 72.0;
+
+/// Reserve a fixed row at the bottom for a primary action.
+pub fn spawn_frame_with_footer(
+    commands: &mut Commands,
+    current: &Current,
+    language: Language,
+    fonts: &Fonts,
+    footer: Option<Entity>,
+) -> Entity {
     let level = &current.level().data;
     let size = crate::hud::text_size;
     let body = commands
@@ -85,12 +98,28 @@ pub fn spawn_frame(
             ..default()
         })
         .id();
-    commands
+    let scroll = commands
         .spawn((
-            MinigameRoot,
+            bevy_ui_widgets::ScrollArea,
             Node {
                 width: Val::Percent(100.0),
-                height: Val::Percent(100.0),
+                position_type: if footer.is_some() {
+                    PositionType::Absolute
+                } else {
+                    PositionType::Relative
+                },
+                top: Val::Px(0.0),
+                bottom: if footer.is_some() {
+                    Val::Px(MINIGAME_FOOTER_HEIGHT)
+                } else {
+                    Val::Auto
+                },
+                height: if footer.is_some() {
+                    Val::Auto
+                } else {
+                    Val::Percent(100.0)
+                },
+                min_height: Val::Px(0.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
                 padding: UiRect::axes(Val::Px(16.0), Val::Px(20.0)),
@@ -99,7 +128,6 @@ pub fn spawn_frame(
                 ..default()
             },
             BackgroundColor(Color::srgb(0.07, 0.08, 0.10)),
-            DespawnOnExit(AppState::Minigame),
         ))
         .with_children(|root| {
             root.spawn((
@@ -133,7 +161,41 @@ pub fn spawn_frame(
                 },
             ));
         })
-        .add_child(body);
+        .add_child(body)
+        .id();
+    if let Some(action) = footer {
+        let footer = commands
+            .spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    bottom: Val::Px(0.0),
+                    width: Val::Percent(100.0),
+                    height: Val::Px(MINIGAME_FOOTER_HEIGHT),
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.09, 0.11, 0.14)),
+            ))
+            .add_child(action)
+            .id();
+        commands
+            .spawn((
+                MinigameRoot,
+                DespawnOnExit(AppState::Minigame),
+                Node {
+                    width: Val::Percent(100.0),
+                    height: Val::Percent(100.0),
+                    flex_direction: FlexDirection::Column,
+                    ..default()
+                },
+            ))
+            .add_children(&[scroll, footer]);
+    } else {
+        commands
+            .entity(scroll)
+            .insert((MinigameRoot, DespawnOnExit(AppState::Minigame)));
+    }
     body
 }
 

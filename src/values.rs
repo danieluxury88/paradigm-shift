@@ -338,17 +338,18 @@ fn redraw(
                 continue;
             };
             let prefix = if round.selected_values.contains(&button.0) {
-                "✓ "
+                Some(Ui::OptionSelected)
             } else if round.touched_red_flags.contains(&button.0) {
-                "× "
+                Some(Ui::ValuesFlagged)
             } else {
-                ""
+                None
             };
             if let Ok(mut label) = labels.get_mut(*label_entity) {
-                label.0 = format!(
-                    "{prefix}{}",
-                    current.text(&level_data.options[button.0].text, *language)
-                );
+                let option = current.text(&level_data.options[button.0].text, *language);
+                label.0 = match prefix {
+                    Some(status) => format!("{} · {option}", ui(*language, status)),
+                    None => option,
+                };
             }
         }
         for mut count in &mut counts {
