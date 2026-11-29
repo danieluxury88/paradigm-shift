@@ -36,7 +36,12 @@
                                 de: "Entweder feiern wir diesen Sommer das Käsefest, oder diese Stadt stirbt vor Langeweile.",
                                 es: "O celebramos la Fiesta del Queso este verano, o este pueblo se muere de aburrimiento.",
                             ),
-                            bin: 1,
+                            full: (
+                                en: "The council's summer plan offers three festival sizes, a concert and a market, all in the same budget. The Cat Party candidate: 'Either we hold the Cheese Festival this summer, or this town dies of boredom.'",
+                                de: "Der Sommerplan der Stadtverwaltung bietet drei Festgrößen, ein Konzert und einen Markt, alles im selben Haushalt. Die Kandidatin der Katzenpartei: „Entweder feiern wir diesen Sommer das Käsefest, oder diese Stadt stirbt vor Langeweile.“",
+                                es: "El plan de verano del ayuntamiento ofrece tres tamaños de fiesta, un concierto y un mercadillo, con el mismo presupuesto. La candidata del Partido Gato: «O celebramos la Fiesta del Queso este verano, o este pueblo se muere de aburrimiento».",
+                            ),
+                            bin: 0,
                             why: (
                                 en: "Only two futures are offered. A concert, a market, a smaller festival or a cheese party next year are left out of the frame.",
                                 de: "Es werden nur zwei Zukünfte angeboten. Ein Konzert, ein Markt, ein kleineres Fest oder ein Käsefest im nächsten Jahr bleiben außerhalb des Rahmens.",
@@ -50,7 +55,12 @@
                                 de: "Entweder du unterstützt unsere Flussreinigung, oder du bist gegen die Enten.",
                                 es: "O estás con nuestra limpieza del río, o estás contra los patos.",
                             ),
-                            bin: 1,
+                            full: (
+                                en: "Three river plans are on the assembly table: the cleanup, a slower filter and letting the reeds grow back; any of them can be amended. The Dog Party candidate: 'You are with our river cleanup, or you are against the ducks.'",
+                                de: "Drei Flusspläne liegen der Versammlung vor: die Reinigung, ein langsamerer Filter und das Zuwachsenlassen der Röhrichte; jeder davon ist änderbar. Der Kandidat der Hundepartei: „Entweder du unterstützt unsere Flussreinigung, oder du bist gegen die Enten.“",
+                                es: "La asamblea tiene sobre la mesa tres planes para el río: la limpieza, un filtro más lento y dejar que crezcan los juncos; cualquiera puede modificarse. El candidato del Partido Perro: «O estás con nuestra limpieza del río, o estás contra los patos».",
+                            ),
+                            bin: 0,
                             why: (
                                 en: "There are many positions in between: supporting it with changes, or preferring another plan for the same river. The ducks were not asked.",
                                 de: "Dazwischen gibt es viele Positionen: sie mit Änderungen zu unterstützen oder einen anderen Plan für denselben Fluss vorzuziehen. Die Enten wurden nicht gefragt.",

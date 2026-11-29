@@ -87,6 +87,16 @@ impl SortData {
         if let Some(item) = self.items.iter().find(|i| i.bin >= self.bins.len()) {
             return Err(format!("item {:?} names bin {}", item.text.en, item.bin));
         }
+        // A group that is never the right answer is a dead button: it also
+        // hides a bins mix-up (an item whose bin was set to the wrong group).
+        if let Some(unused) =
+            (0..self.bins.len()).find(|&bin| !self.items.iter().any(|item| item.bin == bin))
+        {
+            return Err(format!(
+                "no message belongs to the group {:?}; every group needs at least one message",
+                self.bins[unused].en
+            ));
+        }
         Ok(())
     }
 }
@@ -513,5 +523,17 @@ mod tests {
         let mut data = data();
         data.items.push(data.items[0].clone());
         assert!(data.validate().unwrap_err().contains("at most three"));
+    }
+
+    #[test]
+    fn every_group_is_the_right_answer_for_at_least_one_message() {
+        // c6 once shipped a round whose fallacy button was never correct.
+        let mut data = data();
+        data.items[1].bin = 0;
+        let error = data.validate().unwrap_err();
+        assert!(
+            error.contains("group \"b\""),
+            "the message names the unused group: {error}"
+        );
     }
 }

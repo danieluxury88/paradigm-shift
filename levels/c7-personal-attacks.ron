@@ -36,6 +36,11 @@
                                 de: "Sollen wir dem Bibliotheksplan von jemandem trauen, der Socken in Sandalen trägt?",
                                 es: "¿Vamos a fiarnos del plan de bibliotecas de alguien que lleva calcetines con sandalias?",
                             ),
+                            full: (
+                                en: "The library plan adds evening hours and lists its staffing cost and expected visits. The Dog Party candidate, asked about it: 'Should we trust the library plan of someone who wears socks with sandals?'",
+                                de: "Der Bibliotheksplan ergänzt Abendstunden und nennt Personalkosten und erwartete Besuche. Der Kandidat der Hundepartei, danach gefragt: „Sollen wir dem Bibliotheksplan von jemandem trauen, der Socken in Sandalen trägt?“",
+                                es: "El plan de bibliotecas añade horas por la tarde y detalla su coste de personal y las visitas previstas. El candidato del Partido Perro, preguntado por él: «¿Vamos a fiarnos del plan de bibliotecas de alguien que lleva calcetines con sandalias?»",
+                            ),
                             bin: 0,
                             why: (
                                 en: "It judges the candidate's feet instead of the plan. Socks, with or without sandals, say nothing about opening hours or books.",
@@ -49,6 +54,11 @@
                                 en: "The Dog Party wants a rule against night noise? Their candidate snores so loudly the whole street hears him.",
                                 de: "Die Hundepartei will eine Regel gegen nächtlichen Lärm? Ihr Kandidat schnarcht so laut, dass ihn die ganze Straße hört.",
                                 es: "¿El Partido Perro quiere una norma contra el ruido nocturno? Su candidato ronca tan fuerte que lo oye toda la calle.",
+                            ),
+                            full: (
+                                en: "The noise rule sets quiet hours from eleven at night, with exceptions for night work; it says nothing about anyone's snoring. The Cat Party candidate: 'The Dog Party wants a rule against night noise? Their candidate snores so loudly the whole street hears him.'",
+                                de: "Die Lärmregel sieht Ruhezeiten ab elf Uhr abends vor, mit Ausnahmen für Nachtarbeit; von Schnarchen steht darin nichts. Die Kandidatin der Katzenpartei: „Die Hundepartei will eine Regel gegen nächtlichen Lärm? Ihr Kandidat schnarcht so laut, dass ihn die ganze Straße hört.“",
+                                es: "La norma contra el ruido fija el silencio desde las once de la noche, con excepciones para el trabajo nocturno; no menciona ningún ronquido. La candidata del Partido Gato: «¿El Partido Perro quiere una norma contra el ruido nocturno? Su candidato ronca tan fuerte que lo oye toda la calle».",
                             ),
                             bin: 0,
                             why: (
