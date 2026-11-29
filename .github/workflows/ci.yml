@@ -15,8 +15,8 @@ jobs:
           components: clippy, rustfmt
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
-      - name: Install native audio headers
-        run: sudo apt-get update && sudo apt-get install --yes libasound2-dev pkg-config
+      - name: Install native development headers and linker
+        run: sudo apt-get update && sudo apt-get install --yes libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev pkg-config clang lld
       - name: Format, lint and run screen smoke tests
         run: make check
       - name: Check the WebAssembly target
