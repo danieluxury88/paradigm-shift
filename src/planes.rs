@@ -320,6 +320,7 @@ fn redraw(
                     font_size: FontSize::Px(22.0),
                     ..default()
                 },
+                crate::minigame::FitText(22.0),
                 TextColor(Color::srgb(0.95, 0.82, 0.38)),
             ));
             panel.spawn(button_row()).with_children(|row| {

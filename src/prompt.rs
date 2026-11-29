@@ -298,11 +298,23 @@ fn hide_web_profile_input() {
 }
 
 /// Keeps Bevy's profile state synchronized with the browser's native input.
+/// The DOM field sits above the canvas, so it is hidden (and loses focus,
+/// closing the keyboard) while the pause menu is open, keeping its value.
 #[cfg(target_arch = "wasm32")]
-fn sync_web_profile_input(mut fields: Query<&mut EditableText, With<NameInput>>) {
+fn sync_web_profile_input(
+    mut fields: Query<&mut EditableText, With<NameInput>>,
+    pause: Option<Res<crate::pause::PauseMenu>>,
+) {
     let (Some(input), Ok(mut field)) = (web_profile_input(), fields.single_mut()) else {
         return;
     };
+    let paused = !crate::pause::not_paused(pause);
+    if input.hidden() != paused {
+        input.set_hidden(paused);
+        if paused {
+            input.blur().ok();
+        }
+    }
     let value = input.value();
     if field.value().to_string() != value {
         *field = EditableText::new(value);

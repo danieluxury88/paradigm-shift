@@ -108,6 +108,13 @@ struct OpenPauseSettingsButton;
 #[derive(Component)]
 struct OpenAboutButton;
 
+/// The About page's SeriousDesign block, covered by a native link on the web.
+#[derive(Component)]
+struct AboutLink;
+
+/// Shown under the wordmark; the link itself lives in `index.html`.
+const ABOUT_URL_LABEL: &str = "seriousdesign.net";
+
 #[derive(Component)]
 struct PauseRouteButton;
 
@@ -150,6 +157,7 @@ impl Plugin for PausePlugin {
                     sync_pause_menu,
                     sync_feedback_status,
                     sync_feedback_web_input,
+                    sync_about_web_link,
                 )
                     .chain(),
             )
@@ -481,14 +489,33 @@ fn spawn_pause_menu(
                     ));
                 }
                 PausePage::About => {
+                    // On the web a native link is laid over this block (see
+                    // `sync_about_web_link`): a browser only opens a page from
+                    // a real link the player taps.
                     panel.spawn((
-                        Text::new("SeriousDesign"),
-                        TextFont {
-                            font: fonts.brand.clone().into(),
-                            ..size(34.0)
+                        AboutLink,
+                        Node {
+                            flex_direction: FlexDirection::Column,
+                            align_items: AlignItems::Center,
+                            row_gap: Val::Px(2.0),
+                            ..default()
                         },
-                        TextLayout::justify(Justify::Center),
-                        TextColor(Color::srgb(0.95, 0.78, 0.34)),
+                        children![
+                            (
+                                Text::new("SeriousDesign"),
+                                TextFont {
+                                    font: fonts.brand.clone().into(),
+                                    ..size(34.0)
+                                },
+                                TextLayout::justify(Justify::Center),
+                                TextColor(Color::srgb(0.95, 0.78, 0.34)),
+                            ),
+                            (
+                                Text::new(format!("{ABOUT_URL_LABEL} ›")),
+                                size(15.0),
+                                TextColor(Color::srgb(0.48, 0.82, 0.80)),
+                            ),
+                        ],
                     ));
                     panel.spawn((
                         Text::new("© 2026"),
@@ -786,6 +813,57 @@ fn sync_feedback_web_input(
             if !visible {
                 let _ = input.blur();
             }
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (pause, state);
+}
+
+/// Lays the page's native SeriousDesign link over the About block while the
+/// About page is open, and hides it otherwise.
+fn sync_about_web_link(
+    pause: Res<PauseMenu>,
+    state: Res<State<AppState>>,
+    #[cfg(target_arch = "wasm32")] blocks: Query<
+        (&ComputedNode, &UiGlobalTransform),
+        With<AboutLink>,
+    >,
+) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+
+        let Some(link) = web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.get_element_by_id("about-link"))
+            .and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok())
+        else {
+            return;
+        };
+        let mut visible = pause.open && pause.page == PausePage::About && can_pause(*state.get());
+        if visible {
+            match (blocks.single(), web_sys::window()) {
+                (Ok((node, transform)), Some(window)) if node.size().min_element() > 0.0 => {
+                    let center = bevy::math::Affine2::from(*transform).translation;
+                    let size = node.size();
+                    let dpr = window.device_pixel_ratio() as f32;
+                    let style = format!(
+                        "left:{:.2}px;top:{:.2}px;width:{:.2}px;height:{:.2}px",
+                        center.x / dpr,
+                        center.y / dpr,
+                        size.x / dpr,
+                        size.y / dpr
+                    );
+                    if link.get_attribute("style").as_deref() != Some(&style) {
+                        let _ = link.set_attribute("style", &style);
+                    }
+                }
+                // Not laid out yet: wait a frame rather than show it misplaced.
+                _ => visible = false,
+            }
+        }
+        if link.hidden() == visible {
+            link.set_hidden(!visible);
         }
     }
     #[cfg(not(target_arch = "wasm32"))]

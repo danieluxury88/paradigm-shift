@@ -320,6 +320,7 @@ fn redraw(
                 font_size: FontSize::Px(22.0),
                 ..default()
             },
+            crate::minigame::FitText(22.0),
             TextLayout::justify(Justify::Center),
             Node {
                 max_width: Val::Px(680.0),
@@ -374,7 +375,8 @@ fn redraw(
                             ),
                             (
                                 Text::new(format!("«{}»", text(&voice.says))),
-                                crate::hud::text_size(19.0)
+                                crate::hud::text_size(19.0),
+                                crate::minigame::FitText(19.0)
                             ),
                         ],
                     ));

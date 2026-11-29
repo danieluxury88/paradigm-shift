@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-preview.17 - 2026-11-29
+
+- Wrap long answer buttons inside the screen instead of letting them run past its edges (perspectives, virtues and other challenges).
+- On short phone screens, hide the world line and shrink the challenge texts so the choices start on the first screen.
+- Link the SeriousDesign wordmark on the About page to seriousdesign.net.
+- Hide the name and city field while the pause menu is open, so pausing during the question no longer leaves the field over the menu.
+
+Validation: `make check` passes (87 tests, one ignored); `make web` builds the 8.0 MB package. Chromium at 375×620 showed all four options of the perspectives challenge on one screen, the virtues options starting on the first screen, the About link laid over the wordmark, and no profile field over the pause menu during the city question. Real-iPhone play remains open in SD App #795.
+
 ## 0.2.0-preview.16 - 2026-11-29
 
 - Add a pause-menu About page with SeriousDesign in Protest Guerrilla and the year.

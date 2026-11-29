@@ -47,6 +47,8 @@ fn button(
         marker,
         Node {
             min_width: Val::Px(150.0),
+            // Never wider than the screen: a long label wraps instead.
+            max_width: Val::Percent(100.0),
             min_height: Val::Px(56.0),
             padding: UiRect::axes(Val::Px(20.0), Val::Px(8.0)),
             justify_content: JustifyContent::Center,
@@ -67,6 +69,10 @@ fn button(
             },
             TextLayout::justify(Justify::Center),
             TextColor(Color::srgb(0.98, 0.98, 0.95)),
+            Node {
+                max_width: Val::Percent(100.0),
+                ..default()
+            },
         )],
     )
 }
@@ -74,6 +80,8 @@ fn button(
 /// A row of buttons that wraps on a narrow phone screen.
 pub fn button_row() -> Node {
     Node {
+        // Full width, so a button's percentage cap has a width to refer to.
+        width: Val::Percent(100.0),
         flex_direction: FlexDirection::Row,
         flex_wrap: FlexWrap::Wrap,
         justify_content: JustifyContent::Center,

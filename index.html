@@ -93,6 +93,9 @@
       #feedback-input { position: fixed; z-index: 40; top: calc(50% + 44px); left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(342px, calc(90vw - 48px)); height: 112px; padding: 10px; border: 1px solid #40b5bf; border-radius: 8px; background: #1c242b; color: #fafaf2; font: 16px/1.4 system-ui, sans-serif; outline: none; resize: none; touch-action: manipulation; }
       #feedback-input:focus { border-color: #f2c553; box-shadow: 0 0 0 3px #f2c55344; }
       #feedback-input[hidden] { display: none !important; }
+      #about-link { position: fixed; z-index: 40; transform: translate(-50%, -50%); display: block; border-radius: 8px; touch-action: manipulation; -webkit-tap-highlight-color: #edbd4f33; }
+      #about-link:focus-visible { outline: 2px solid #edbd4f; outline-offset: 4px; }
+      #about-link[hidden] { display: none !important; }
       #orientation-warning { display: none; position: fixed; z-index: 50; inset: 0; place-items: center; padding: 24px; background: #15171c; color: #f3f2e8; text-align: center; font: 1rem/1.5 system-ui, sans-serif; }
       .orientation-card { display: grid; justify-items: center; gap: 16px; max-width: 26rem; }
       #orientation-heading { font-size: clamp(1.4rem, 5vw, 2rem); }
@@ -116,6 +119,7 @@
     <canvas id="bevy" tabindex="0"></canvas>
     <button id="enable-audio" type="button">🔊 Activar sonido / Enable sound</button>
     <input id="profile-input" type="text" inputmode="text" enterkeyhint="done" autocapitalize="words" autocomplete="given-name" maxlength="24" aria-label="Player name" hidden>
+    <a id="about-link" href="https://seriousdesign.net" target="_blank" rel="noopener" aria-label="SeriousDesign (seriousdesign.net)" hidden></a>
     <textarea id="feedback-input" inputmode="text" enterkeyhint="send" autocapitalize="sentences" maxlength="2000" aria-label="Bug report or suggestion" hidden></textarea>
     <div id="orientation-warning" role="status" aria-live="polite">
       <div class="orientation-card">

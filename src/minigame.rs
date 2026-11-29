@@ -56,7 +56,53 @@ impl Plugin for MinigamePlugin {
                 Update,
                 show_summary_on_card.run_if(in_state(AppState::Card)),
             )
+            // After the modes rebuild their screens, before the layout.
+            .add_systems(
+                PostUpdate,
+                fit_short_screens
+                    .run_if(in_state(AppState::Minigame))
+                    .before(bevy::ui::UiSystems::Prepare),
+            )
             .add_observer(retry_on_button);
+    }
+}
+
+/// Below this window height (logical pixels) a challenge screen is compact:
+/// the world line is hidden and its texts shrink, so the choices start
+/// within the first screen of a phone instead of below the fold.
+const SHORT_SCREEN: f32 = 740.0;
+const SHORT_SCREEN_TEXT: f32 = 0.85;
+
+/// A challenge text with its full size, scaled down on a short screen.
+#[derive(Component, Clone, Copy)]
+pub struct FitText(pub f32);
+
+/// The frame's world line, hidden on a short screen.
+#[derive(Component)]
+struct WorldLine;
+
+fn fit_short_screens(
+    windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
+    mut texts: Query<(Ref<FitText>, &mut TextFont)>,
+    mut world_lines: Query<(Ref<WorldLine>, &mut Node)>,
+    mut was_short: Local<Option<bool>>,
+) {
+    let Ok(window) = windows.single() else {
+        return;
+    };
+    let short = window.height() < SHORT_SCREEN;
+    let changed = *was_short != Some(short);
+    *was_short = Some(short);
+    let scale = if short { SHORT_SCREEN_TEXT } else { 1.0 };
+    for (fit, mut font) in &mut texts {
+        if changed || fit.is_added() {
+            font.font_size = FontSize::Px(fit.0 * scale);
+        }
+    }
+    for (line, mut node) in &mut world_lines {
+        if changed || line.is_added() {
+            node.display = if short { Display::None } else { Display::Flex };
+        }
     }
 }
 
@@ -131,6 +177,7 @@ pub fn spawn_frame_with_footer(
         ))
         .with_children(|root| {
             root.spawn((
+                WorldLine,
                 Text::new(current.world().name.get(language)),
                 TextFont {
                     font: fonts.bold.clone().into(),
@@ -148,11 +195,13 @@ pub fn spawn_frame_with_footer(
                     font: fonts.bold.clone().into(),
                     ..size(26.0)
                 },
+                FitText(26.0),
                 TextLayout::justify(Justify::Center),
             ));
             root.spawn((
                 Text::new(current.text(&level.hint, language)),
                 size(17.0),
+                FitText(17.0),
                 TextLayout::justify(Justify::Center),
                 TextColor(Color::srgb(0.75, 0.75, 0.72)),
                 Node {
@@ -204,6 +253,7 @@ pub fn paragraph(text: impl Into<String>, px: f32, color: Color) -> impl Bundle 
     (
         Text::new(text),
         crate::hud::text_size(px),
+        FitText(px),
         TextColor(color),
         TextLayout::justify(Justify::Center),
         Node {

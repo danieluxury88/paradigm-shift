@@ -413,6 +413,7 @@ fn redraw(
                     font_size: FontSize::Px(22.0),
                     ..default()
                 },
+                crate::minigame::FitText(22.0),
                 TextLayout::justify(Justify::Center),
             )],
         ));
