@@ -27,6 +27,7 @@ mod player;
 mod prompt;
 mod route;
 mod save;
+mod scroll;
 mod settings_menu;
 #[cfg(test)]
 mod sim_tests;
@@ -92,6 +93,8 @@ fn main() {
         // First: it replaces the default font that the other plugins' texts use.
         i18n::I18nPlugin,
         ui_kit::UiKitPlugin,
+        // Scrolls the screens that mark a container with `ScrollArea`.
+        scroll::ScrollPlugin,
         camera::CameraPlugin,
         campaign::CampaignPlugin,
         // After the campaign and the language: the save restores both.

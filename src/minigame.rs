@@ -88,6 +88,7 @@ pub fn spawn_frame(
     commands
         .spawn((
             MinigameRoot,
+            bevy_ui_widgets::ScrollArea,
             Node {
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),

@@ -181,6 +181,7 @@ fn spawn_journal(
     commands
         .spawn((
             JournalRoot,
+            bevy_ui_widgets::ScrollArea,
             Node {
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
