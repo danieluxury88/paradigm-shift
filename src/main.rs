@@ -28,7 +28,6 @@ mod prompt;
 mod route;
 mod save;
 mod settings_menu;
-mod share;
 #[cfg(test)]
 mod sim_tests;
 #[cfg(test)]
@@ -136,7 +135,6 @@ fn main() {
         lives::LivesPlugin,
         timer::TimerPlugin,
         gadgets::GadgetsPlugin,
-        share::SharePlugin,
         // Testing shortcuts, off unless F2 or `?dev=1` turns them on.
         dev::DevPlugin,
     ));

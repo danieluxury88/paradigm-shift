@@ -43,6 +43,7 @@ serve: ## Play the optimized web build locally with live reload (http://localhos
 web: ## Build the optimized web version and zip it for itch.io (set SHARE_URL to the game's page)
 	CARGO_TARGET_DIR=$(WEB_TARGET) RUSTFLAGS="$(WEB_RUSTFLAGS)" trunk build --release --public-url ./ --dist $(WEB_DIST)
 	@if grep -q "$(HOME)" $(WEB_DIST)/*.wasm $(WEB_DIST)/*.js; then echo "error: absolute local paths left in the web build"; exit 1; fi
+	cp favicon.svg llms.txt $(WEB_DIST)/
 	@mkdir -p build && rm -f $(ZIP)
 	cd $(WEB_DIST) && zip -qr ../../$(ZIP) . -x '.stage/*' '.trunk-lock'
 	@echo "Upload $(ZIP) to itch.io as an HTML game (\"This file will be played in the browser\")."

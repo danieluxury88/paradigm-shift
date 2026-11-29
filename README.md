@@ -1,6 +1,6 @@
 # Paradigm Shift
 
-A puzzle game about seeing the same world through different paradigms. In its platform levels, SHIFT changes lens: ground that is solid in one way of seeing is only a faint outline in the other. Between them, short challenges play differently: a word search, sorting campaign messages into fallacies, and a vote that first asks "are you ready to vote?". Each level or challenge makes you experience one idea from philosophy, anthropology, communication, argumentation or politics, then a concept card names it and lets you share it.
+A puzzle game about seeing the same world through different paradigms. In its platform levels, SHIFT changes lens: ground that is solid in one way of seeing is only a faint outline in the other. Between them, short challenges play differently: a word search, sorting campaign messages into fallacies, and a vote that first asks "are you ready to vote?". Each level or challenge makes you experience one idea from philosophy, anthropology, communication, argumentation or politics, then a concept card names it.
 
 The longer-term story follows one traveler across multiple worlds, entering the perspectives of the people who live in them. Three worlds are playable: eighteen platform levels and eleven challenges across six challenge modes, where each concept builds on earlier ones.
 
@@ -8,7 +8,7 @@ Made in Rust with [Bevy](https://bevyengine.org) for [GitHub Game Off 2026](http
 
 Last verified: 2026-11-29
 
-The web page shows a lightweight loading screen while the WebAssembly game initializes, then reveals the game canvas.
+The web page shows a lightweight loading screen while the WebAssembly game initializes, then reveals the game canvas. On mobile, the name and city questions use a native HTML field so the browser can open its virtual keyboard.
 
 ## Controls
 
@@ -29,7 +29,7 @@ The web page shows a lightweight loading screen while the WebAssembly game initi
 | S | On the title screen: open Settings (sound and language) |
 | F2 | Development mode on / off (see below) |
 
-Every screen can be played by touch or mouse: the title keeps the main choices to Start or Continue, New Game when a save exists, and Settings. Settings contains sound and language. A new game includes the short presentation before its first challenge; the route map is available from the in-game pause menu after progress begins. Other screens include the concept card (continue, journal, share), journal, name and city questions (tap or click the visible text field to type) and challenges. During an active screen, use the top-right **Pause** button or Escape to open settings, the route map or the title screen; choose Continue to return to the same screen. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 12 a STEEL button uses the Steelman. Keyboard controls remain available at the same time; on a touch screen the texts that name keys are hidden until a key is pressed. The title shows the game's version at the bottom. In the word search, touch the first and last letter of a word, or drag across it.
+Every screen can be played by touch or mouse: the title keeps the main choices to Start or Continue, New Game when a save exists, and Settings. Settings contains sound and language. A new game includes the short presentation before its first challenge; the route map is available from the in-game pause menu after progress begins. Other screens include the concept card (continue and journal), journal, name and city questions (tap the HTML text field to type) and challenges. During an active screen, use the top-right **Pause** button or Escape to open settings, the route map or the title screen; choose Continue to return to the same screen. While playing a platform level, hold the left and right buttons to move and tap Jump or Shift; from level 12 a STEEL button uses the Steelman. Keyboard controls remain available at the same time; on a touch screen the texts that name keys are hidden until a key is pressed. The title shows the game's version at the bottom. In the word search, touch the first and last letter of a word, or drag across it. The phone game is portrait-first; in landscape, a prompt asks the player to rotate back to portrait.
 
 ### Presentation and route map
 
@@ -64,7 +64,7 @@ Some levels change their own rules (`rules:` in the level file), without retunin
 
 All sounds are synthesized at startup by `src/synth.rs` (simple tones, no audio files), which keeps the web bundle small. They are all reached through the `SoundBank` that `build_bank` in `src/audio.rs` fills, and the rest of the game only sends messages (jump, shift, respawn, goal). To use recorded audio, load the files in `build_bank` with the `AssetServer` (for example `assets/audio/jump.ogg`) and add the matching format feature (`vorbis` for .ogg) to Bevy in `Cargo.toml`; nothing else changes. Keep both music versions of a world the same length so the crossfade stays in sync.
 
-The browser audio context waits for the first keyboard, mouse or touch gesture before it starts. The settings screen's **Test sound** button turns sound on and plays an effect; use it to check browser audio output. On WSL, native builds need `libasound2-plugins` for sound to reach WSLg's PulseAudio; without it the game runs silently and logs "No audio device found".
+Browsers do not provide a speaker permission prompt. Tap **Enable sound** on the page to unlock and test Web Audio after a user gesture; Settings also has **Test sound** and remembers mute state. On WSL, native builds need `libasound2-plugins` for sound to reach WSLg's PulseAudio; without it the game runs silently and logs "No audio device found".
 
 ### Saving
 

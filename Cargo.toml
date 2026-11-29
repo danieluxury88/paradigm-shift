@@ -1,6 +1,6 @@
 [package]
 name = "paradigm-shift"
-version = "0.2.0-preview.8"
+version = "0.2.0-preview.9"
 edition = "2024"
 description = "A puzzle platformer about seeing the same world through different paradigms. GitHub Game Off 2026 (theme: SHIFT)."
 license = "MIT"
@@ -16,12 +16,11 @@ serde = { version = "1.0.229", features = ["derive"] }
 # Remote control for coding agents (BRP), only with the `brp` feature. No gamepad support needed.
 bevy_brp_extras = { version = "0.23.0", optional = true, default-features = false, features = ["diagnostics", "ui"] }
 
-# Browser APIs, web build only: localStorage for the save, the language, sharing.
+# Browser APIs, web build only: localStorage, DOM profile input and audio activation.
 # Same versions Bevy already pulls in.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-web-sys = { version = "0.3.107", features = ["Window", "Document", "Element", "Storage", "Navigator", "ShareData", "Clipboard", "Location"] }
-# Checks whether the browser offers sharing before calling it (share.rs).
-js-sys = "0.3.107"
+web-sys = { version = "0.3.107", features = ["Window", "Document", "Element", "HtmlInputElement", "Storage", "Navigator", "Location"] }
+wasm-bindgen = "0.2.100"
 
 [features]
 # Faster incremental native builds while developing (`make run`). Never use it for release or web builds.

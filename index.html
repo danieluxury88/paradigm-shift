@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#15171c">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <title>Paradigm Shift</title>
     <script>
       (() => {
@@ -26,13 +28,47 @@
         const resumeAudio = () => {
           hasUserGesture = true;
           for (const context of contexts) {
-            if (context.state === "suspended") context.resume().catch(() => {});
+            if (context.state !== "running") context.resume().catch(() => {});
           }
-          document.removeEventListener("pointerdown", resumeAudio, true);
-          document.removeEventListener("keydown", resumeAudio, true);
         };
+        window.paradigmShiftResumeAudio = resumeAudio;
         document.addEventListener("pointerdown", resumeAudio, true);
+        document.addEventListener("touchend", resumeAudio, true);
         document.addEventListener("keydown", resumeAudio, true);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && hasUserGesture) resumeAudio();
+        });
+        document.addEventListener("DOMContentLoaded", () => {
+          const enableButton = document.getElementById("enable-audio");
+          if (!enableButton) return;
+          enableButton.addEventListener("click", async (event) => {
+            event.stopPropagation();
+            resumeAudio();
+            try {
+              const context = [...contexts].find((candidate) => candidate.state === "running")
+                || [...contexts][0]
+                || new NativeAudioContext();
+              contexts.add(context);
+              const resumed = context.state === "running" ? Promise.resolve() : context.resume();
+              const tone = context.createOscillator();
+              const gain = context.createGain();
+              tone.frequency.value = 660;
+              gain.gain.value = 0.12;
+              tone.connect(gain);
+              gain.connect(context.destination);
+              tone.start();
+              tone.stop(context.currentTime + 0.16);
+              await resumed;
+              if (context.state !== "running") throw new Error("Audio remains suspended");
+              document.documentElement.setAttribute("data-audio-enabled", "true");
+              enableButton.textContent = "✓ Sonido activado / Sound enabled";
+              window.setTimeout(() => { enableButton.hidden = true; }, 1000);
+            } catch (error) {
+              enableButton.textContent = "🔊 Toca para reintentar / Tap to retry";
+              console.warn("Paradigm Shift could not resume browser audio", error);
+            }
+          });
+        });
       })();
     </script>
     <!-- Rust emits modern WASM features (bulk memory, reference types...) that every current browser supports; wasm-opt must be told to accept them. -->
@@ -47,6 +83,21 @@
       .loading-mark { width: 2.5rem; height: 2.5rem; margin: auto; border: .2rem solid #52616a; border-top-color: #edbd4f; border-radius: 50%; animation: spin .8s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) { .loading-mark { animation-duration: 2s; } }
+      #enable-audio { position: fixed; z-index: 30; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); min-height: 48px; padding: 0 16px; border: 1px solid #edbd4f; border-radius: 12px; background: #20242b; color: #f3f2e8; font: 600 15px/1.2 system-ui, sans-serif; touch-action: manipulation; }
+      #enable-audio[hidden] { display: none; }
+      #profile-input { position: fixed; z-index: 20; top: calc(50% - 15px); left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(360px, calc(100vw - 48px)); height: 58px; padding: 8px 14px; border: 2px solid #40b5bf; border-radius: 4px; background: #1e232b; color: #fafaf2; font: 30px/1.2 system-ui, sans-serif; outline: none; touch-action: manipulation; }
+      #profile-input:focus { border-color: #f2c553; box-shadow: 0 0 0 3px #f2c55344; }
+      #profile-input[hidden] { display: none !important; }
+      #orientation-warning { display: none; position: fixed; z-index: 50; inset: 0; place-items: center; padding: 24px; background: #15171c; color: #f3f2e8; text-align: center; font: 1rem/1.5 system-ui, sans-serif; }
+      .orientation-card { display: grid; justify-items: center; gap: 16px; max-width: 26rem; }
+      #orientation-heading { font-size: clamp(1.4rem, 5vw, 2rem); }
+      #orientation-instruction { color: #b8c0c3; }
+      .orientation-icon { color: #edbd4f; font-size: 4rem; line-height: 1; }
+      @media (orientation: landscape) and (max-height: 720px) and (pointer: coarse) {
+        #orientation-warning { display: grid; }
+        #bevy { visibility: hidden; }
+        #enable-audio, #profile-input { display: none !important; }
+      }
     </style>
   </head>
   <body>
@@ -56,5 +107,35 @@
       <p>Preparando el juego… / Preparing the game…</p>
     </main>
     <canvas id="bevy" tabindex="0"></canvas>
+    <button id="enable-audio" type="button">🔊 Activar sonido / Enable sound</button>
+    <input id="profile-input" type="text" inputmode="text" enterkeyhint="done" autocapitalize="words" autocomplete="given-name" maxlength="24" aria-label="Player name" hidden>
+    <div id="orientation-warning" role="status" aria-live="polite">
+      <div class="orientation-card">
+        <span class="orientation-icon" aria-hidden="true">↻</span>
+        <strong id="orientation-heading">Gira el teléfono</strong>
+        <span id="orientation-instruction">Vuelve a la orientación vertical para jugar.</span>
+      </div>
+    </div>
+    <script>
+      document.getElementById("profile-input").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          event.currentTarget.setAttribute("data-confirm", "true");
+        }
+      });
+      const audioButton = document.getElementById("enable-audio");
+      const browserLanguage = navigator.language || "es";
+      if (browserLanguage.startsWith("de")) audioButton.textContent = "🔊 Ton aktivieren";
+      else if (browserLanguage.startsWith("en")) audioButton.textContent = "🔊 Enable sound";
+      const orientationHeading = document.getElementById("orientation-heading");
+      const orientationInstruction = document.getElementById("orientation-instruction");
+      if (browserLanguage.startsWith("de")) {
+        orientationHeading.textContent = "Dreh dein Telefon";
+        orientationInstruction.textContent = "Dreh es ins Hochformat, um weiterzuspielen.";
+      } else if (browserLanguage.startsWith("en")) {
+        orientationHeading.textContent = "Rotate your phone";
+        orientationInstruction.textContent = "Return to portrait orientation to keep playing.";
+      }
+    </script>
   </body>
 </html>

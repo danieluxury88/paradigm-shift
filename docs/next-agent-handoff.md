@@ -8,10 +8,10 @@ Last verified: 2026-11-29
 
 - Repository: `git@github.com:danieluxury88/paradigm-shift.git`, branch `main` (work directly on `main`: Core's branching mode for this project is `default`). Checked out on flex13 at `/home/daniel24/Projects/hackathons/paradigm-shift` and on the Mac mini at `~/Projects/hackathons/paradigm-shift`. `main` and the tags are pushed.
 - Version `0.2.0-preview.7`, tagged and deployed: clearer, funnier challenge texts (the Cat Party and the Dog Party, four named residents, a fourth vote option, new examples on the cards of levels 8, 9 and 15) and a fix for a crash when changing level with the dev keys during a challenge. Earlier: `v0.2.0-preview.6` (18 platform levels with nested concepts, "Builds on"; it also contains preview.5: settings screen, key hints hidden on touch screens, version on the title). See `CHANGELOG.md`. The submission tag `v0.2.0` is reserved for the build the author validates and uploads.
-- Version `0.2.0-preview.8` groups the rotating-angle opening shot, Leibniz introduction, collectible insight stars, two all-directions word searches, short thematic sorting rounds, the emotional/rational perspective-shift challenge and reusable timed virtue selection. It was built and deployed on 2026-11-29 as a phone-validation preview. The author's real-phone playthrough is still pending; `v0.2.0` remains reserved for the build validated and uploaded to itch.io.
+- Version `0.2.0-preview.9` includes the mobile Web Audio activation control, native HTML name and city input, SVG favicon and `/llms.txt`, alongside the campaign and gameplay changes from preview.8. The real-phone audio and keyboard playthrough is still pending; `v0.2.0` remains reserved for the build validated and uploaded to itch.io.
 - Preview: `make serve` on `http://localhost:4173`. Trunk's server owns `dist/` and `target/wasm32-unknown-unknown`; `make web` uses `build/web` and `target/web`, so both can coexist (avoid editing sources while `make web` runs, or the server starts a rebuild that competes for CPU).
-- `build/paradigm-shift-web.zip` was rebuilt from the current source and deployed to the SeriousDesign server for phone testing. It has not been uploaded to itch.io or submitted to the jam.
-- Server: live at https://paradigm-shift.seriousdesign.net (Apache vhost with HTTPS, compressed wasm, long cache for hashed files). It serves the `make web` build from `vps-daniel:/var/www/sites/paradigm-shift/public` (`make deploy`; see [Submission](submission.md#our-own-server)); `public.previous` holds the version before the phone-test deploy (preview.7). The 2026-11-29 deployment passed HTTP 200, the served WASM hash matched the local build, and `sites-perms audit paradigm-shift` was clean.
+- `build/paradigm-shift-web.zip` is the deployment package; it contains `index.html`, one `.js`, one `.wasm`, `favicon.svg` and `llms.txt`. The preview has not been uploaded to itch.io or submitted to the jam.
+- Server: live at https://paradigm-shift.seriousdesign.net (Apache vhost with HTTPS, compressed wasm, long cache for hashed files). It serves the `make web` build from `vps-daniel:/var/www/sites/paradigm-shift/public` (`make deploy`; see [Submission](submission.md#our-own-server)); `public.previous` holds the previous phone-test build (preview.8). Verify the `.9` deployment and run `sites-perms audit paradigm-shift` after deploy.
 - Bevy 0.20.1. Game Off closes 2026-12-01 13:37 PST. SD App task #665 stays open until the submission is made.
 
 ## What the game has now
@@ -28,16 +28,16 @@ Last verified: 2026-11-29
 | SHIFT | Optional in level 2 by design; required in every other platform level | `SHIFT_OPTIONAL` in `src/sim_tests.rs` |
 | Steelman | Unlocked in level 12; required in levels 13, 17 and 18; STEEL touch button | `NEEDS_STEELMAN` in `src/sim_tests.rs`, `src/controls.rs` |
 | Touch | Every screen has buttons: title, settings, card, journal, questions, challenges; texts marked `KeyHint` hide on a touch screen (`TouchFirst`) | `src/ui_kit.rs` |
-| Profile questions | Name and city use a directly editable Bevy text field, with keyboard and touch focus; settings includes a test sound button | `src/prompt.rs`, `src/audio.rs`, `src/settings_menu.rs` |
+| Profile questions | Name and city use a native HTML input on web so mobile keyboards open; settings includes a test sound button | `src/prompt.rs`, `src/audio.rs`, `src/settings_menu.rs` |
 | Pause | A visible pause button and Escape open settings and navigation without closing the current screen | `src/pause.rs` |
-| Sharing | Concept card: clipboard plus share sheet; link from `SHARE_URL` at build time | `src/share.rs` |
+| Sharing | Not exposed in the current concept card | `src/card.rs` |
 | Language | Spanish default, browser language for English/German, saved choice wins | `src/i18n.rs` |
 | Submission build | Path-free WebAssembly, zip in `build/` | `Makefile`, [Submission](submission.md) |
 
 ## How it was validated
 
-- `make check`: format and Clippy with warnings as errors pass; 77 tests pass and one design helper is ignored. Coverage includes the simplified title, aim and emotional/rational screen startup, the timed virtues selection round, the three-message sorting limit, route map, presentation, settings and campaign validation. The solver plays every platform level; levels 13, 17 and 18 fail without the Steelman.
-- `cargo check --target wasm32-unknown-unknown` passes. The current unreleased build still needs a browser playthrough, including the opening aim, all thematic sorts and the emotional/rational challenge before vote.
+- `make check`: format and Clippy with warnings as errors pass; 78 tests pass and one design helper is ignored. Coverage includes the simplified title, aim and emotional/rational screen startup, the timed virtues selection round, the three-message sorting limit, route map, presentation, settings and campaign validation. The solver plays every platform level; levels 13, 17 and 18 fail without the Steelman.
+- The current preview still needs a browser playthrough, including the opening aim, all thematic sorts and the emotional/rational challenge before vote.
 - Not verified: play on a real phone. In headless Chromium, both ways of emulating a high-density screen (device pixel ratio 2) gave a canvas size inconsistent with the reported ratio, and taps then missed the buttons. This may be an emulation artifact, but it must be checked on a real phone before the submission: open the preview or the itch.io draft, and tap Continue on the title screen, the touch controls in a level, and a challenge button.
 
 ## Remaining work

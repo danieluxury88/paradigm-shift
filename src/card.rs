@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use crate::AppState;
 use crate::campaign::{Campaign, Current, Progress};
 use crate::i18n::{Fonts, Language, Ui, ui};
-use crate::ui_kit::{big_button, button_row};
+use crate::ui_kit::{KeyHint, big_button, button_row};
 
 #[derive(Component)]
 struct CardRoot;
@@ -172,8 +172,7 @@ fn spawn_card(
                     TextColor(Color::srgb(0.95, 0.85, 0.30)),
                 ),
                 (
-                    // Features (the journal, sharing) add their own buttons
-                    // here, next to the main one.
+                    // Features can add optional controls next to the main one.
                     CardButtons,
                     button_row(),
                     children![big_button(next, &fonts, ContinueButton)],
@@ -186,6 +185,7 @@ fn spawn_card(
                     )),
                     size(15.0),
                     soft,
+                    KeyHint,
                 ),
             ]
         )],

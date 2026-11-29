@@ -12,14 +12,15 @@ The jam closes on 2026-12-01 at 13:37 PST (21:37 UTC on the same day). Uploading
 SHARE_URL=https://<your-itch-user>.itch.io/paradigm-shift make web
 ```
 
-- `SHARE_URL` is optional. When set, the concept card's share button includes that link; without it, the shared text has no link. Use the final itch.io page address.
+- `SHARE_URL` is optional and currently unused by the player interface; sharing is not exposed in this preview.
 - `make web` builds into `build/web` with its own Cargo target folder (`target/web`), so it does not disturb `make serve` on port 4173. The first run compiles Bevy for the web from scratch and takes several minutes.
 - The build replaces absolute local paths in the WebAssembly with neutral names (`--remap-path-prefix`) and fails if any path under your home folder is left.
-- The result is `build/paradigm-shift-web.zip` with `index.html`, one `.js` and one `.wasm` file at the top level.
+- The result is `build/paradigm-shift-web.zip` with `index.html`, one `.js`, one `.wasm`, `favicon.svg` and `llms.txt` at the top level.
 - `index.html` shows a loading screen until the Bevy app initializes; verify that it disappears and the title appears in the browser.
-- On Chrome and Firefox, open Settings and press **Test sound** after the first user gesture; confirm the effect is audible on the target device. Chrome may report that its audio context starts suspended before this gesture.
+- Tap **Enable sound** on the page to unlock browser audio and hear a short confirmation tone. There is no separate browser permission for speaker output. Settings also has **Test sound**; confirm game audio is audible on the target device. A mobile browser may suspend audio again after its tab is backgrounded.
 - Start a level, presentation or profile question; verify the top-right **Pause** button and Escape open the overlay, Settings returns to the same screen, and Continue resumes play.
-- In the profile question, type a name directly after the page opens, then confirm with Enter and with the button on a second run.
+- In the profile question, tap the native HTML field to open the mobile keyboard, type a name, then confirm with Enter and with the button on a second run.
+- On a phone, rotate to landscape and check that the game is covered by a rotate-back-to-portrait prompt; rotate upright and verify the current screen resumes.
 
 ## 2. Check it before uploading
 
@@ -42,7 +43,7 @@ Play the title screen, level 2, level 6 and one challenge. On a phone, open the 
 
 ## Our own server
 
-The same build is served at https://paradigm-shift.seriousdesign.net, to test on phones without itch.io. Build with that address as the share link, then upload:
+The same build is served at https://paradigm-shift.seriousdesign.net, to test on phones without itch.io. Build and deploy it with:
 
 ```bash
 SHARE_URL=https://paradigm-shift.seriousdesign.net make web

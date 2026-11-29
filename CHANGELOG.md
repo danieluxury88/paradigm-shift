@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-preview.9 - 2026-11-29
+
+- Add an explicit page-level audio activation control and retry Web Audio resumption after touch, keyboard input and returning to a visible tab.
+- Use a native HTML input for web name and city questions so mobile browsers can open their virtual keyboard; synchronize it with the Bevy profile and confirmation flow.
+- Hide keyboard-only card hints on touch screens, remove the share button from the concept card, and show a rotate-back prompt on portrait-first phones.
+- Explain browser audio activation and mobile text input in the play and submission guides.
+- Add a branded SVG favicon and publish the project guide as `/llms.txt`.
+- Remove the unused sharing module and correct the sorting validator test so it exercises an actually unused group.
+
 ## 0.2.0-preview.8 - 2026-11-29
 
 - Turn the values prototype into a reusable timed selection mode: each authored scenario defines a pool of desirable qualities and red flags, and each run samples and shuffles a configurable number of options for touch-friendly play.
@@ -22,7 +31,7 @@
 - Browser audio resumes WebAudio on the first user gesture so effects can play after the browser's autoplay gate.
 - An in-game pause button and Escape open a menu to continue, adjust settings, return to the route map or title while preserving the current screen.
 - The web page shows a branded loading screen while WebAssembly initializes, then reveals the game.
-- Validation: `make check` passes (77 tests, one ignored); `cargo check --target wasm32-unknown-unknown` and `make web` pass. The deployment on 2026-11-29 returns HTTP 200, serves the same WASM hash as the local build and passes `sites-perms audit paradigm-shift`. The owner’s real-phone playthrough is still pending, so this preview is deployed for validation and is not the final Game Off submission. Physical audio output and Firefox remain unverified; Chrome may still report its autoplay-gate and Trunk preload-integrity warnings.
+- Validation: `make check` passes (78 tests, one ignored); `SHARE_URL=https://paradigm-shift.seriousdesign.net make web` builds the 8.0 MB package with the favicon and `llms.txt`. Real-phone audio, keyboard and orientation checks in Chrome Android remain pending; Safari on iPhone is an additional target. Firefox may report that `WEBGL_debug_renderer_info` is deprecated; the game does not request that extension directly.
 
 ## 0.2.0-preview.7 - 2026-11-28
 

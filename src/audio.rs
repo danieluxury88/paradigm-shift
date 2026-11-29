@@ -90,6 +90,23 @@ impl Plugin for AudioPlugin {
             )
             .add_systems(Update, (toggle_mute, crossfade_music).chain())
             .add_observer(play_test_sound);
+        #[cfg(target_arch = "wasm32")]
+        app.add_systems(Update, enable_web_audio_request);
+    }
+}
+
+/// Applies the explicit browser audio gesture requested by the page-level button.
+#[cfg(target_arch = "wasm32")]
+fn enable_web_audio_request(mut settings: ResMut<Settings>) {
+    let Some(root) = web_sys::window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.document_element())
+    else {
+        return;
+    };
+    if root.get_attribute("data-audio-enabled").is_some() {
+        settings.muted = false;
+        let _ = root.remove_attribute("data-audio-enabled");
     }
 }
 

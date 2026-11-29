@@ -1,0 +1,25 @@
+# Paradigm Shift
+
+> A touch-friendly puzzle game about seeing the same world through different paradigms and preparing thoughtfully to vote.
+
+Paradigm Shift is a Rust and Bevy game made for GitHub Game Off 2026, whose theme is SHIFT. Players switch between two lenses in platform levels and play short challenges about philosophy, evidence, public reasoning and civic responsibility. The game supports Spanish, English and German.
+
+## Play
+
+- [Play the web build](https://paradigm-shift.seriousdesign.net/)
+
+## Project information
+
+- [Source repository](https://github.com/danieluxury88/paradigm-shift)
+- [README](https://raw.githubusercontent.com/danieluxury88/paradigm-shift/main/README.md)
+- [Game design](https://raw.githubusercontent.com/danieluxury88/paradigm-shift/main/docs/design.md)
+- [Game structure](https://raw.githubusercontent.com/danieluxury88/paradigm-shift/main/docs/game-structure.md)
+- [Gameplay architecture](https://raw.githubusercontent.com/danieluxury88/paradigm-shift/main/docs/gameplay-architecture.md)
+- [Changelog](https://raw.githubusercontent.com/danieluxury88/paradigm-shift/main/CHANGELOG.md)
+
+## Notes
+
+- The game is an evolving prototype; campaign order and mechanics may change.
+- Browser audio requires a user gesture. The web page provides an audio activation control.
+- The web build uses a native HTML text field for name and city questions so mobile browsers can open their virtual keyboards.
+- Political examples are fictional and do not endorse real candidates or parties.

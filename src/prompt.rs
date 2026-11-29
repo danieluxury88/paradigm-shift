@@ -24,6 +24,9 @@ use crate::hud::{HudSlot, Slot, new_slot};
 use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::ui_kit::big_button;
 
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
+
 #[derive(Component)]
 pub(crate) struct ConfirmButton;
 
@@ -47,6 +50,13 @@ impl Plugin for PromptPlugin {
             )
             .add_systems(Update, spawn_traveler_widget)
             .add_observer(confirm_on_button);
+        #[cfg(target_arch = "wasm32")]
+        app.add_systems(OnEnter(AppState::Prompt), show_web_profile_input)
+            .add_systems(OnExit(AppState::Prompt), hide_web_profile_input)
+            .add_systems(
+                Update,
+                sync_web_profile_input.run_if(in_state(AppState::Prompt)),
+            );
     }
 }
 
@@ -105,6 +115,7 @@ fn spawn_prompt(
                     ..default()
                 },
                 TextCursorStyle::default(),
+                web_field_visibility(),
                 size(30.0),
                 TextColor(Color::srgb(0.98, 0.98, 0.95)),
                 Node {
@@ -168,10 +179,10 @@ fn confirm_on_enter(
     mut progress: ResMut<Progress>,
     mut next: ResMut<NextState<AppState>>,
 ) {
-    if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])
+    if (keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter]) || web_enter_requested())
         && let Ok(field) = fields.single()
     {
-        let answer = field.value().to_string();
+        let answer = current_answer(field);
         if !answer.trim().is_empty() {
             save_answer(&answer, &campaign, &mut progress, &mut next);
         }
@@ -204,10 +215,85 @@ fn confirm_on_button(
         return;
     }
     if let Ok(field) = fields.single() {
-        let answer = field.value().to_string();
+        let answer = current_answer(field);
         if !answer.trim().is_empty() {
             save_answer(&answer, &campaign, &mut progress, &mut next);
         }
+    }
+}
+
+fn current_answer(field: &EditableText) -> String {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(input) = web_profile_input() {
+        return input.value();
+    }
+    field.value().to_string()
+}
+
+fn web_enter_requested() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(input) = web_profile_input()
+        && input.get_attribute("data-confirm").as_deref() == Some("true")
+    {
+        let _ = input.remove_attribute("data-confirm");
+        return true;
+    }
+    false
+}
+
+fn web_field_visibility() -> Visibility {
+    #[cfg(target_arch = "wasm32")]
+    {
+        Visibility::Hidden
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        Visibility::Inherited
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn web_profile_input() -> Option<web_sys::HtmlInputElement> {
+    web_sys::window()?
+        .document()?
+        .get_element_by_id("profile-input")?
+        .dyn_into()
+        .ok()
+}
+
+/// Shows a real DOM input so mobile browsers can open their native keyboard.
+#[cfg(target_arch = "wasm32")]
+fn show_web_profile_input(progress: Res<Progress>, campaign: Res<Campaign>) {
+    let Some(input) = web_profile_input() else {
+        return;
+    };
+    let existing = match progress.pending_question(&campaign) {
+        Some(ProfileField::Name) => progress.profile.name.as_deref(),
+        Some(ProfileField::City) => progress.profile.city.as_deref(),
+        None => None,
+    };
+    input.set_value(existing.unwrap_or_default());
+    let _ = input.remove_attribute("data-confirm");
+    input.set_hidden(false);
+}
+
+#[cfg(target_arch = "wasm32")]
+fn hide_web_profile_input() {
+    if let Some(input) = web_profile_input() {
+        input.set_hidden(true);
+        input.blur().ok();
+    }
+}
+
+/// Keeps Bevy's profile state synchronized with the browser's native input.
+#[cfg(target_arch = "wasm32")]
+fn sync_web_profile_input(mut fields: Query<&mut EditableText, With<NameInput>>) {
+    let (Some(input), Ok(mut field)) = (web_profile_input(), fields.single_mut()) else {
+        return;
+    };
+    let value = input.value();
+    if field.value().to_string() != value {
+        *field = EditableText::new(value);
     }
 }
 
