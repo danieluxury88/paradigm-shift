@@ -6,11 +6,12 @@ Last verified: 2026-11-28
 
 ## Current snapshot
 
-- Repository: `/home/daniel24/Projects/hackathons/paradigm-shift`, branch `main`. `main` and the tags are pushed to GitHub.
-- Version `0.2.0-preview.6` (18 platform levels with nested concepts, "Builds on" on cards and in the journal; SD App #807). `0.2.0-preview.5` (settings screen, key hints hidden on touch screens, version on the title) was built and deployed from the Mac mini. Neither is tagged yet; `v0.2.0-preview.4` (presentation, route map, development mode) is the last tag. The submission tag `v0.2.0` is reserved for the build the author validates and uploads.
+- Repository: `git@github.com:danieluxury88/paradigm-shift.git`, branch `main` (work directly on `main`: Core's branching mode for this project is `default`). Checked out on flex13 at `/home/daniel24/Projects/hackathons/paradigm-shift` and on the Mac mini at `~/Projects/hackathons/paradigm-shift`. `main` and the tags are pushed.
+- Version `0.2.0-preview.7`, tagged and deployed: clearer, funnier challenge texts (the Cat Party and the Dog Party, four named residents, a fourth vote option, new examples on the cards of levels 8, 9 and 15) and a fix for a crash when changing level with the dev keys during a challenge. Earlier: `v0.2.0-preview.6` (18 platform levels with nested concepts, "Builds on"; it also contains preview.5: settings screen, key hints hidden on touch screens, version on the title). See `CHANGELOG.md`. The submission tag `v0.2.0` is reserved for the build the author validates and uploads.
+- Waiting for the author's validation (SD App tasks `in_progress`, close them only when the author confirms): #801 key hints on touch, #802 settings screen, #803 version on the title, #807 nested levels, #808 challenge texts. Each `CHANGELOG.md` entry says what to check.
 - Preview: `make serve` on `http://localhost:4173`. Trunk's server owns `dist/` and `target/wasm32-unknown-unknown`; `make web` uses `build/web` and `target/web`, so both can coexist (avoid editing sources while `make web` runs, or the server starts a rebuild that competes for CPU).
-- Submission package: `build/paradigm-shift-web.zip` (7.8 MB; `index.html`, one `.js`, one `.wasm`) was built with `make web` from the `v0.2.0-preview.3` code (rebuild it for preview 4), without `SHARE_URL`, and smoke-tested by serving `build/web` locally (title, level 5 on desktop, the sorting challenge in a phone viewport). No `/home/` path is left in it. Rebuild it with `SHARE_URL` once the itch.io address exists. Nothing has been uploaded.
-- Server: live at https://paradigm-shift.seriousdesign.net (Apache vhost with HTTPS, compressed wasm, long cache for hashed files). It serves the `make web` build from `vps-daniel:/var/www/sites/paradigm-shift/public` (`make deploy`; see [Submission](submission.md#our-own-server)).
+- Submission package: `build/paradigm-shift-web.zip` (about 8 MB; `index.html`, one `.js`, one `.wasm`) is rebuilt by every `make web`; the last one is preview.7 with `SHARE_URL=https://paradigm-shift.seriousdesign.net`, checked for absolute paths (`grep -c /Users build/web/*.js build/web/*.html` gives 0). Rebuild it with the itch.io address as `SHARE_URL` once that page exists. Nothing has been uploaded to itch.io.
+- Server: live at https://paradigm-shift.seriousdesign.net (Apache vhost with HTTPS, compressed wasm, long cache for hashed files). It serves the `make web` build from `vps-daniel:/var/www/sites/paradigm-shift/public` (`make deploy`; see [Submission](submission.md#our-own-server)); `public.previous` holds the version before the last deploy (now preview.6). Last deploy: preview.7 from the Mac mini on 2026-11-28, `sites-perms audit` clean.
 - Bevy 0.20.1. Game Off closes 2026-12-01 13:37 PST. SD App task #665 stays open until the submission is made.
 
 ## What the game has now
@@ -39,7 +40,7 @@ Last verified: 2026-11-28
 
 ## Remaining work
 
-Planning lives in SD App (project "Hackathons > Github Game Off 2026 - The Shift", `python3 ~/Clients/ProtonSystems/core/scripts/sd_app_tasks.py list --project paradigm-shift`); the umbrella task #665 stays open until the submission. `TASKS.md` is gitignored and machine-local, so do not rely on it on another computer.
+Planning lives in SD App (project "Hackathons > Github Game Off 2026 - The Shift", `python3 <core>/scripts/sd_app_tasks.py list --project paradigm-shift`, where `<core>` is `~/Clients/ProtonSystems/core` on flex13 and `~/Projects/core` on the Mac mini); the umbrella task #665 stays open until the submission. `TASKS.md` is gitignored and machine-local, so do not rely on it on another computer.
 
 Before submitting (2026-12-01 13:37 PST):
 
@@ -60,7 +61,18 @@ After the jam, or if time allows:
 
 - Clone `git@github.com:danieluxury88/paradigm-shift.git`; `main` and the `v0.2.0-preview.*` tags are pushed.
 - Install Rust with rustup (the `wasm32-unknown-unknown` target comes from `rust-toolchain.toml`), `cargo install --locked trunk`, and the native packages listed in the README's Development section.
-- On macOS: `~/.cargo/bin` must be on the shell's `PATH` (Make 3.81 ignores the Makefile's export), and a minimal rustup profile needs `rustup component add rustfmt clippy`. Do not install Rust or LLVM with Homebrew on the Intel Mac mini: it builds them from source for hours. `make deploy` does not work from macOS yet: `/usr/bin/rsync` is openrsync, which rejects `--chmod=D2755,F644` (and ignores symbolic `--chmod`); see the 0.2.0-preview.5 entry in `CHANGELOG.md` for the manual steps.
-- `make check` first (71 tests), then `make serve` for the preview on port 4173. The first web build takes about 20 minutes.
+- On macOS: `~/.cargo/bin` must be on the shell's `PATH` (Make 3.81 ignores the Makefile's export), and a minimal rustup profile needs `rustup component add rustfmt clippy`. Do not install Rust or LLVM with Homebrew on the Intel Mac mini: it builds them from source for hours. `make deploy` does not work from macOS yet: `/usr/bin/rsync` is openrsync, which rejects `--chmod=D2755,F644` (and ignores symbolic `--chmod`); deploy by hand instead, as `daniel`, after `SHARE_URL=https://paradigm-shift.seriousdesign.net make web`:
+
+  ```sh
+  D=/var/www/sites/paradigm-shift/public
+  ssh vps-daniel "whoami && cp -a $D $D.previous.new && rm -rf $D.previous && mv $D.previous.new $D.previous"
+  rsync -rlptz --no-owner --no-group --exclude '.trunk-lock' --exclude '.stage' --delete build/web/ vps-daniel:$D/
+  ssh vps-daniel "chmod 2755 $D && chgrp webdev $D/* && ~/bin/sites-perms audit paradigm-shift"
+  ```
+
+  Then check that the site answers 200 and serves the same `*_bg.wasm` as `build/web`. To roll back: `ssh vps-daniel 'D=/var/www/sites/paradigm-shift; rm -rf $D/public && cp -a $D/public.previous $D/public'`. Proposed but not done: make the Makefile work on macOS (full `cargo` path, `chmod`/`chgrp` over ssh instead of `--chmod`).
+- `make check` first (71 tests), then `make serve` for the preview on port 4173. On the Intel Mac mini the first `make check` takes about 20 minutes and the first `make web` about 13; later runs take 1.5 and 4–8 minutes. Run `make web` in the background.
+- Writing texts: every text is in English, German and Spanish in `levels/*.ron`; the game's font has no emoji. Keep the sorting challenge balanced (both parties commit the same fallacies and make one fair argument each) and the vote without a right answer.
+- Designing a platform level: `LEVEL=<id> cargo test --features dev check_one_level -- --ignored --nocapture` (see README "Adding a level").
 - `make deploy` needs the `vps-daniel` SSH alias; on a machine without it, ask the author or deploy from the original one.
 - Browser screenshots: the game needs WebGL, so headless Chromium must run with `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`; seed `localStorage["paradigm-shift-save"]` (a RON save; `settings: (dev: true)` and `completed: [...]` help) to start at any level.

@@ -1,8 +1,9 @@
-// Challenge closing world 2: a sorting round. Two fictional candidacies,
-// Lighthouse and Root, hand out messages; the player sorts each one. The
-// lenses are two ways of reading: the headline, and the full quote that
-// SHIFT reveals. Both candidacies commit the same number of fallacies and
-// each makes one fair argument: neither side is the right one.
+// Challenge closing world 2: a sorting round. Two fictional parties, the
+// Cat Party and the Dog Party, hand out messages in a small town; a few
+// neighbours join in. The player sorts each one. The lenses are two ways of
+// reading: the headline, and the full quote that SHIFT reveals. Both parties
+// commit the same fallacies (one straw man, one false dilemma, one attack on
+// the person) and each makes one fair argument: neither side is the right one.
 (
     title: (
         en: "The campaign square",
@@ -10,9 +11,9 @@
         es: "La plaza de campaña",
     ),
     hint: (
-        en: "Two fictional candidacies hand out messages. Sort each one; SHIFT shows the full quote before you judge.",
-        de: "Zwei erfundene Kandidaturen verteilen Botschaften. Ordne jede ein; SHIFT zeigt das ganze Zitat, bevor du urteilst.",
-        es: "Dos candidaturas ficticias reparten mensajes. Clasifica cada uno; con SHIFT lees la cita completa antes de juzgar.",
+        en: "Election week: the Cat Party and the Dog Party hand out messages. Sort each one; SHIFT shows the full quote before you judge.",
+        de: "Wahlwoche: Die Katzenpartei und die Hundepartei verteilen Botschaften. Ordne jede ein; SHIFT zeigt das ganze Zitat, bevor du urteilst.",
+        es: "Semana electoral: el Partido Gato y el Partido Perro reparten mensajes. Clasifica cada uno; con SHIFT lees la cita completa antes de juzgar.",
     ),
     lenses: (
         (
@@ -36,77 +37,77 @@
         ],
         items: [
             (
-                speaker: (en: "A Root flyer", de: "Ein Flugblatt der Liste Wurzel", es: "Un folleto de la candidatura Raíz"),
+                speaker: (en: "A Dog Party flyer", de: "Ein Flugblatt der Hundepartei", es: "Un folleto del Partido Perro"),
                 text: (
-                    en: "Lighthouse wants to tear down the old market.",
-                    de: "Leuchtturm will den alten Markt abreißen.",
-                    es: "Faro quiere derribar el mercado viejo.",
+                    en: "The Cat Party wants the whole town to sleep all day.",
+                    de: "Die Katzenpartei will, dass die ganze Stadt den ganzen Tag schläft.",
+                    es: "El Partido Gato quiere que el pueblo entero se pase el día durmiendo.",
                 ),
                 full: (
-                    en: "Lighthouse said: 'Let's repair the old market's roof before winter.' The Root flyer: 'Lighthouse wants to tear down the old market.'",
-                    de: "Leuchtturm sagte: „Reparieren wir vor dem Winter das Dach des alten Markts.“ Das Flugblatt der Liste Wurzel: „Leuchtturm will den alten Markt abreißen.“",
-                    es: "Faro dijo: «Reparemos el techo del mercado viejo antes del invierno». El folleto de Raíz: «Faro quiere derribar el mercado viejo».",
+                    en: "The Cat Party said: 'Let's put a few benches in the shade of the square, so older people can rest on hot afternoons.' The Dog Party flyer: 'The Cat Party wants the whole town to sleep all day.'",
+                    de: "Die Katzenpartei sagte: „Stellen wir ein paar Bänke in den Schatten am Platz, damit ältere Leute sich an heißen Nachmittagen ausruhen können.“ Das Flugblatt der Hundepartei: „Die Katzenpartei will, dass die ganze Stadt den ganzen Tag schläft.“",
+                    es: "El Partido Gato dijo: «Pongamos unos bancos a la sombra en la plaza, para que la gente mayor descanse en las tardes de calor». El folleto del Partido Perro: «El Partido Gato quiere que el pueblo entero se pase el día durmiendo».",
                 ),
                 bin: 0,
                 why: (
-                    en: "The flyer swaps a repair plan for a demolition nobody proposed: a weaker version that is easier to attack.",
-                    de: "Das Flugblatt macht aus einem Reparaturplan einen Abriss, den niemand vorgeschlagen hat: eine schwächere Fassung, die sich leichter angreifen lässt.",
-                    es: "El folleto cambia un plan de reparación por un derribo que nadie propuso: una versión más débil y fácil de atacar.",
+                    en: "A few shaded benches become a town asleep: the flyer attacks a sillier plan than the one proposed.",
+                    de: "Aus ein paar Schattenbänken wird eine schlafende Stadt: Das Flugblatt greift einen alberneren Plan an als den vorgeschlagenen.",
+                    es: "Unos bancos a la sombra se convierten en un pueblo dormido: el folleto ataca un plan más ridículo que el propuesto.",
                 ),
             ),
             (
-                speaker: (en: "The Lighthouse candidate", de: "Die Kandidatur Leuchtturm", es: "La candidatura Faro"),
+                speaker: (en: "The Cat Party candidate", de: "Die Kandidatin der Katzenpartei", es: "La candidata del Partido Gato"),
                 text: (
-                    en: "Either we build the new bridge this year, or this town is finished.",
-                    de: "Entweder bauen wir dieses Jahr die neue Brücke, oder diese Stadt ist am Ende.",
-                    es: "O construimos el puente nuevo este año, o este pueblo está acabado.",
+                    en: "Either we hold the Cheese Festival this summer, or this town dies of boredom.",
+                    de: "Entweder feiern wir diesen Sommer das Käsefest, oder diese Stadt stirbt vor Langeweile.",
+                    es: "O celebramos la Fiesta del Queso este verano, o este pueblo se muere de aburrimiento.",
                 ),
                 bin: 1,
                 why: (
-                    en: "Only two outcomes are offered. A repair, a ferry or a later date are left out of the frame.",
-                    de: "Es werden nur zwei Ausgänge angeboten. Eine Reparatur, eine Fähre oder ein späterer Termin bleiben außerhalb des Rahmens.",
-                    es: "Solo ofrece dos salidas. Una reparación, una barca o una fecha posterior quedan fuera del marco.",
+                    en: "Only two futures are offered. A concert, a market, a smaller festival or a cheese party next year are left out of the frame.",
+                    de: "Es werden nur zwei Zukünfte angeboten. Ein Konzert, ein Markt, ein kleineres Fest oder ein Käsefest im nächsten Jahr bleiben außerhalb des Rahmens.",
+                    es: "Solo ofrece dos futuros. Un concierto, un mercadillo, una fiesta más pequeña o la del queso el año que viene quedan fuera del marco.",
                 ),
             ),
             (
-                speaker: (en: "The Root candidate", de: "Die Kandidatur Wurzel", es: "La candidatura Raíz"),
+                speaker: (en: "The Dog Party candidate", de: "Der Kandidat der Hundepartei", es: "El candidato del Partido Perro"),
                 text: (
-                    en: "Why listen to Lighthouse about schools? Their candidate never even finished university.",
-                    de: "Warum auf Leuchtturm hören, wenn es um Schulen geht? Ihre Spitzenkraft hat nicht einmal das Studium beendet.",
-                    es: "¿Por qué escuchar a Faro sobre escuelas? Su cabeza de lista ni siquiera terminó la universidad.",
+                    en: "Should we trust the library plan of someone who wears socks with sandals?",
+                    de: "Sollen wir dem Bibliotheksplan von jemandem trauen, der Socken in Sandalen trägt?",
+                    es: "¿Vamos a fiarnos del plan de bibliotecas de alguien que lleva calcetines con sandalias?",
                 ),
                 bin: 2,
                 why: (
-                    en: "It judges the person instead of the proposal. A degree, or its absence, does not make a school plan good or bad.",
-                    de: "Es beurteilt die Person statt des Vorschlags. Ein Abschluss oder sein Fehlen macht einen Schulplan weder gut noch schlecht.",
-                    es: "Juzga a la persona en lugar de la propuesta. Un título, o su ausencia, no hace bueno ni malo un plan escolar.",
+                    en: "It judges the candidate's feet instead of the plan. Socks, with or without sandals, say nothing about opening hours or books.",
+                    de: "Es beurteilt die Füße der Kandidatin statt des Plans. Socken, mit oder ohne Sandalen, sagen nichts über Öffnungszeiten oder Bücher.",
+                    es: "Juzga los pies de la candidata en lugar del plan. Los calcetines, con o sin sandalias, no dicen nada de horarios ni de libros.",
                 ),
             ),
             (
-                speaker: (en: "The Lighthouse candidate", de: "Die Kandidatur Leuchtturm", es: "La candidatura Faro"),
+                speaker: (en: "The Cat Party candidate", de: "Die Kandidatin der Katzenpartei", es: "La candidata del Partido Gato"),
                 text: (
-                    en: "Bus 4 runs nearly empty after nine, while line 7 is full. Moving two night buses to line 7 would carry more people at the same cost.",
-                    de: "Bus 4 fährt nach neun fast leer, während Linie 7 voll ist. Zwei Nachtbusse auf Linie 7 zu verlegen, würde bei gleichen Kosten mehr Menschen befördern.",
-                    es: "El autobús 4 va casi vacío después de las nueve y la línea 7 va llena. Pasar dos autobuses nocturnos a la 7 llevaría a más gente con el mismo coste.",
+                    en: "We counted: after nine, bus 4 carries three passengers and a dog, while bus 7 is packed. Moving two night buses to line 7 would carry more people at the same cost.",
+                    de: "Wir haben gezählt: Nach neun fährt Bus 4 mit drei Fahrgästen und einem Hund, während Bus 7 voll ist. Zwei Nachtbusse auf Linie 7 zu verlegen, würde bei gleichen Kosten mehr Menschen befördern.",
+                    es: "Lo hemos contado: después de las nueve, el autobús 4 lleva tres pasajeros y un perro, y el 7 va lleno. Pasar dos autobuses nocturnos a la línea 7 llevaría a más gente con el mismo coste.",
                 ),
                 bin: 3,
                 why: (
-                    en: "It gives a reason, evidence and a cost. You may disagree, but you can check it.",
-                    de: "Es nennt einen Grund, Belege und Kosten. Du kannst anderer Meinung sein, aber du kannst es überprüfen.",
-                    es: "Da una razón, datos y un coste. Puedes no estar de acuerdo, pero puedes comprobarlo.",
+                    en: "It gives a reason, a count and a cost. You may disagree (the dog might), but you can check it.",
+                    de: "Es nennt einen Grund, eine Zählung und Kosten. Du kannst anderer Meinung sein (der Hund vielleicht auch), aber du kannst es überprüfen.",
+                    es: "Da una razón, un recuento y un coste. Puedes no estar de acuerdo (el perro quizá tampoco), pero puedes comprobarlo.",
                 ),
             ),
             (
                 speaker: (en: "A newspaper headline", de: "Eine Zeitungsschlagzeile", es: "Un titular de periódico"),
                 text: (
-                    en: "Root admits: 'We will raise taxes.'",
-                    de: "Wurzel gibt zu: „Wir werden Steuern erhöhen.“",
-                    es: "Raíz lo admite: «Subiremos impuestos».",
+                    en: "The Dog Party admits: 'We will raise taxes.'",
+                    de: "Die Hundepartei gibt zu: „Wir werden Steuern erhöhen.“",
+                    es: "El Partido Perro lo admite: «Subiremos impuestos».",
                 ),
                 full: (
-                    en: "Root said: 'We will raise the tax on houses left empty for years, so that more of them are rented and rents can come down.'",
-                    de: "Wurzel sagte: „Wir werden die Steuer auf seit Jahren leerstehende Häuser erhöhen, damit mehr vermietet werden und die Mieten sinken können.“",
-                    es: "Raíz dijo: «Subiremos el impuesto a las casas vacías desde hace años, para que se alquilen más y puedan bajar los alquileres».",
+                    en: "The Dog Party said: 'We will raise the tax on houses left empty for years, so that more of them are rented and rents can come down.'",
+                    de: "Die Hundepartei sagte: „Wir werden die Steuer auf seit Jahren leerstehende Häuser erhöhen, damit mehr vermietet werden und die Mieten sinken können.“",
+                    es: "El Partido Perro dijo: «Subiremos el impuesto a las casas que llevan años vacías, para que se alquilen más y puedan bajar los alquileres».",
                 ),
                 bin: 3,
                 why: (
@@ -116,50 +117,78 @@
                 ),
             ),
             (
-                speaker: (en: "The Lighthouse candidate", de: "Die Kandidatur Leuchtturm", es: "La candidatura Faro"),
+                speaker: (en: "The Cat Party candidate", de: "Die Kandidatin der Katzenpartei", es: "La candidata del Partido Gato"),
                 text: (
-                    en: "Root's people only care about their own street. Nothing they say about the park can be trusted.",
-                    de: "Den Leuten von Wurzel geht es nur um ihre eigene Straße. Nichts, was sie über den Park sagen, ist glaubwürdig.",
-                    es: "A la gente de Raíz solo le importa su propia calle. Nada de lo que digan sobre el parque es de fiar.",
+                    en: "The Dog Party wants a rule against night noise? Their candidate snores so loudly the whole street hears him.",
+                    de: "Die Hundepartei will eine Regel gegen nächtlichen Lärm? Ihr Kandidat schnarcht so laut, dass ihn die ganze Straße hört.",
+                    es: "¿El Partido Perro quiere una norma contra el ruido nocturno? Su candidato ronca tan fuerte que lo oye toda la calle.",
                 ),
                 bin: 2,
                 why: (
-                    en: "It dismisses every argument because of who makes it, without looking at a single one.",
-                    de: "Es verwirft jedes Argument wegen der Leute, die es vorbringen, ohne auch nur eines anzusehen.",
-                    es: "Descarta cualquier argumento por quién lo dice, sin mirar ni uno solo.",
+                    en: "Whether he snores does not make the noise rule good or bad. The attack aims at the man and skips the rule.",
+                    de: "Ob er schnarcht, macht die Lärmregel weder gut noch schlecht. Der Angriff zielt auf den Mann und überspringt die Regel.",
+                    es: "Que ronque no hace buena ni mala la norma contra el ruido. El ataque apunta al hombre y se salta la norma.",
                 ),
             ),
             (
-                speaker: (en: "The Root candidate", de: "Die Kandidatur Wurzel", es: "La candidatura Raíz"),
+                speaker: (en: "The Dog Party candidate", de: "Der Kandidat der Hundepartei", es: "El candidato del Partido Perro"),
                 text: (
-                    en: "You are with our river cleanup, or you are against nature.",
-                    de: "Entweder du unterstützt unsere Flussreinigung, oder du bist gegen die Natur.",
-                    es: "O estás con nuestra limpieza del río, o estás contra la naturaleza.",
+                    en: "You are with our river cleanup, or you are against the ducks.",
+                    de: "Entweder du unterstützt unsere Flussreinigung, oder du bist gegen die Enten.",
+                    es: "O estás con nuestra limpieza del río, o estás contra los patos.",
                 ),
                 bin: 1,
                 why: (
-                    en: "There are many positions in between: supporting it with changes, or preferring another plan for the same river.",
-                    de: "Dazwischen gibt es viele Positionen: sie mit Änderungen zu unterstützen oder einen anderen Plan für denselben Fluss vorzuziehen.",
-                    es: "Hay muchas posturas intermedias: apoyarla con cambios, o preferir otro plan para el mismo río.",
+                    en: "There are many positions in between: supporting it with changes, or preferring another plan for the same river. The ducks were not asked.",
+                    de: "Dazwischen gibt es viele Positionen: sie mit Änderungen zu unterstützen oder einen anderen Plan für denselben Fluss vorzuziehen. Die Enten wurden nicht gefragt.",
+                    es: "Hay muchas posturas intermedias: apoyarla con cambios, o preferir otro plan para el mismo río. A los patos nadie les ha preguntado.",
                 ),
             ),
             (
-                speaker: (en: "A Lighthouse poster", de: "Ein Plakat der Liste Leuchtturm", es: "Un cartel de la candidatura Faro"),
+                speaker: (en: "A Cat Party poster", de: "Ein Plakat der Katzenpartei", es: "Un cartel del Partido Gato"),
                 text: (
-                    en: "Root wants children to walk to school along the highway.",
-                    de: "Wurzel will, dass Kinder an der Schnellstraße entlang zur Schule laufen.",
-                    es: "Raíz quiere que los niños vayan a la escuela andando por la autovía.",
+                    en: "The Dog Party wants children to walk to school along the motorway.",
+                    de: "Die Hundepartei will, dass Kinder an der Autobahn entlang zur Schule laufen.",
+                    es: "El Partido Perro quiere que los niños vayan al colegio andando por la autovía.",
                 ),
                 full: (
-                    en: "Root proposed a walking and cycling lane beside the ring road, behind a safety barrier. The Lighthouse poster: 'Root wants children to walk to school along the highway.'",
-                    de: "Wurzel schlug einen Fuß- und Radweg neben der Ringstraße vor, hinter einer Schutzbarriere. Das Plakat von Leuchtturm: „Wurzel will, dass Kinder an der Schnellstraße entlang zur Schule laufen.“",
-                    es: "Raíz propuso un carril para caminar e ir en bici junto a la ronda, tras una barrera de seguridad. El cartel de Faro: «Raíz quiere que los niños vayan a la escuela andando por la autovía».",
+                    en: "The Dog Party proposed a walking and cycling lane beside the ring road, behind a safety barrier. The Cat Party poster: 'The Dog Party wants children to walk to school along the motorway.'",
+                    de: "Die Hundepartei schlug einen Fuß- und Radweg neben der Ringstraße vor, hinter einer Schutzbarriere. Das Plakat der Katzenpartei: „Die Hundepartei will, dass Kinder an der Autobahn entlang zur Schule laufen.“",
+                    es: "El Partido Perro propuso un carril para ir a pie y en bici junto a la ronda, tras una barrera de seguridad. El cartel del Partido Gato: «El Partido Perro quiere que los niños vayan al colegio andando por la autovía».",
                 ),
                 bin: 0,
                 why: (
-                    en: "A protected lane becomes 'walking on the highway': the poster attacks a scarier plan than the one proposed.",
-                    de: "Aus einem geschützten Weg wird „an der Schnellstraße laufen“: Das Plakat greift einen beängstigenderen Plan an als den vorgeschlagenen.",
+                    en: "A protected lane becomes 'walking on the motorway': the poster attacks a scarier plan than the one proposed.",
+                    de: "Aus einem geschützten Weg wird „an der Autobahn laufen“: Das Plakat greift einen beängstigenderen Plan an als den vorgeschlagenen.",
                     es: "Un carril protegido se convierte en «andar por la autovía»: el cartel ataca un plan más temible que el propuesto.",
+                ),
+            ),
+            (
+                speaker: (en: "A comment online", de: "Ein Kommentar im Netz", es: "Un comentario en internet"),
+                text: (
+                    en: "If you don't share this post, you don't care about our town.",
+                    de: "Wer diesen Beitrag nicht teilt, dem ist unsere Stadt egal.",
+                    es: "Si no compartes esto, es que te da igual el pueblo.",
+                ),
+                bin: 1,
+                why: (
+                    en: "Sharing a post and caring about a town are not the only two boxes. You can care a lot and still not share it, or check it first.",
+                    de: "Einen Beitrag teilen und sich um die Stadt kümmern sind nicht die einzigen zwei Kästchen. Man kann sich sehr kümmern und ihn trotzdem nicht teilen, oder ihn erst prüfen.",
+                    es: "Compartir una publicación y querer al pueblo no son las dos únicas casillas. Puedes quererlo mucho y no compartirla, o comprobarla antes.",
+                ),
+            ),
+            (
+                speaker: (en: "A neighbour at the town meeting", de: "Eine Nachbarin bei der Bürgerversammlung", es: "Una vecina en el pleno"),
+                text: (
+                    en: "Whoever wins: the meter says the fountain in the square leaks two thousand litres a day. Fixing it costs less than one year of that water.",
+                    de: "Egal, wer gewinnt: Laut Zähler verliert der Brunnen am Platz zweitausend Liter am Tag. Ihn zu reparieren kostet weniger als ein Jahr dieses Wassers.",
+                    es: "Gane quien gane: según el contador, la fuente de la plaza pierde dos mil litros al día. Arreglarla cuesta menos que un año de esa agua.",
+                ),
+                bin: 3,
+                why: (
+                    en: "It names a measurement, a cost and a comparison, and it attacks nobody. Fair arguments can come from outside either party.",
+                    de: "Es nennt eine Messung, Kosten und einen Vergleich und greift niemanden an. Faire Argumente können auch von außerhalb beider Parteien kommen.",
+                    es: "Da una medición, un coste y una comparación, y no ataca a nadie. Los argumentos razonables también pueden venir de fuera de los partidos.",
                 ),
             ),
         ],
@@ -181,9 +210,9 @@
             es: "Rechazar una afirmación por quién la hace, por su carácter, su grupo o su pasado, en lugar de por las razones que ofrece.",
         ),
         example: (
-            en: "The Root candidate said nothing about the Lighthouse school plan, only about a degree. {name} noticed that the plan was still unexamined.",
-            de: "Die Kandidatur Wurzel sagte nichts über den Schulplan von Leuchtturm, nur etwas über einen Abschluss. {name} bemerkte, dass der Plan noch gar nicht geprüft war.",
-            es: "La candidatura Raíz no dijo nada del plan escolar de Faro, solo habló de un título. {name} notó que el plan seguía sin examinarse.",
+            en: "The Dog Party said nothing about the library plan, only about socks and sandals. {name} noticed that the plan itself was still unexamined.",
+            de: "Die Hundepartei sagte nichts über den Bibliotheksplan, nur etwas über Socken und Sandalen. {name} bemerkte, dass der Plan selbst noch gar nicht geprüft war.",
+            es: "El Partido Perro no dijo nada del plan de bibliotecas, solo habló de calcetines y sandalias. {name} notó que el plan seguía sin examinarse.",
         ),
         practice: (
             en: "When you hear a claim attacked, ask: if someone I trust had said it, would the reasons still hold?",

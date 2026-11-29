@@ -69,7 +69,7 @@ Challenges come every few levels and are named "Challenge" rather than numbered:
 | Level 13 | The campaign square | Sorting: put fictional campaign messages into fallacy groups; SHIFT shows the full quote | Ad hominem, with straw man and false dilemma revisited |
 | Level 18 | Ready to vote? | Voting: hear fictional residents, then vote; "are you ready to vote?" comes before the ballot | Deliberative democracy |
 
-The sorting challenge has right answers because fallacies can be identified; both fictional candidacies commit the same number and each makes one fair argument. The vote has no right answer: the result shows what the chosen option changes and for whom, a mock assembly labelled as sample data, and how many voices were heard first.
+The sorting challenge has right answers because fallacies can be identified; both fictional parties (the Cat Party and the Dog Party) commit the same fallacies and each makes one fair argument, and two neighbours add one fallacy and one fair argument from outside either party. The vote has no right answer: the result shows what the chosen option changes and for whom, a mock assembly labelled as sample data, and how many voices were heard first.
 
 ## Worlds and levels
 

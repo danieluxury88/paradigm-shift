@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0-preview.7 - 2026-11-28
+
+Content:
+
+- The campaign square (SD App #808): the two fictional candidacies are now the Cat Party and the Dog Party, with clearer and funnier messages (shaded benches turned into "a town asleep", the Cheese Festival or boredom, socks with sandals, a snoring candidate, the ducks). Two new messages from outside either party, an online comment (false dilemma) and a neighbour at the town meeting (fair argument): ten messages instead of eight. Both parties still commit the same fallacies and make one fair argument each.
+- Ready to vote?: the voices are Rosa the ferry woman, Hugo the engineer, Lola from the island and Max the baker, each with a concrete detail (a goat, forty-two cracks, a grandmother's Tuesdays, cold croissants). A fourth option, "Decide at the next assembly", shows the cost of postponing.
+- Clearer card examples: The shift uses Semmelweis and hand-washing instead of repeating level 1's astronomy, Signal and noise a phone call from a stadium ("gate four" heard as "four"), and The slippery slope a dog on the sofa.
+
+Fixes:
+
+- Changing level with the development keys (`[` / `]`) while a challenge was open could crash the game: the challenge's systems checked their mode once per frame, so a level change in the middle of the frame reached the rest of them. Each system now checks the mode itself.
+
+Validation: `make check` passes (71 tests). Both challenges were checked in Spanish in the browser (ten messages with their full quotes, four voices, the fourth option and its result), and the dev keys now cross the word search without a crash. The new texts have not been reviewed by native German and Spanish speakers yet (SD App #800).
+
 ## 0.2.0-preview.6 - 2026-11-28
 
 Gameplay:

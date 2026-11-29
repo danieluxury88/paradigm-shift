@@ -96,7 +96,7 @@ Each concept leaves a mechanic that comes back later, combined with others, and 
 | 18 | The Common Ground | Overlapping ground | Platform, straw, countdown, needs the Steelman | My reasons / Your reasons | Overlapping consensus (Rawls) | Veil of ignorance, ethics of care, synthesis, principle of charity |
 | Challenge | The Common Ground | Ready to vote? | Voting | Four residents | Deliberative democracy | Dialogue, principle of charity, veil of ignorance |
 
-Challenges are named "Challenge" in the game rather than numbered, so adding one never renumbers the levels around it. All candidacies, people and places are fictional; the sorting round gives both candidacies the same number of fallacies, and the vote has no right answer. The planned concepts and the full design are in [docs/design.md](docs/design.md); the current state and remaining work are in [docs/next-agent-handoff.md](docs/next-agent-handoff.md).
+Challenges are named "Challenge" in the game rather than numbered, so adding one never renumbers the levels around it. All parties, people and places are fictional; the sorting round gives the Cat Party and the Dog Party the same fallacies, and the vote has no right answer. The planned concepts and the full design are in [docs/design.md](docs/design.md); the current state and remaining work are in [docs/next-agent-handoff.md](docs/next-agent-handoff.md).
 
 ## Development
 

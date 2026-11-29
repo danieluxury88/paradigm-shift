@@ -166,7 +166,9 @@ impl Plugin for VotePlugin {
                     // before the state changes to the card.
                     .before(crate::campaign::record_completion)
                     .run_if(in_state(AppState::Minigame))
-                    .run_if(mode_is(is_vote)),
+                    // Each system checks the mode itself: a level change
+                    // (the dev keys) inside the chain must not reach the rest.
+                    .distributive_run_if(mode_is(is_vote)),
             )
             .add_observer(read_buttons)
             .add_observer(shift_on_button);

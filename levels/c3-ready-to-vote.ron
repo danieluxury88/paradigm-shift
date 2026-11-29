@@ -22,35 +22,35 @@
         ),
         voices: [
             (
-                name: (en: "Amara, the ferry pilot", de: "Amara, die Fährfrau", es: "Amara, que lleva la barca"),
+                name: (en: "Rosa, the ferry woman", de: "Rosa, die Fährfrau", es: "Rosa, la barquera"),
                 says: (
-                    en: "If the bridge closes, my boat can carry people for a while. But I can't take wheelchairs or carts across safely.",
-                    de: "Wenn die Brücke schließt, kann mein Boot eine Weile Leute übersetzen. Aber Rollstühle oder Karren kann ich nicht sicher hinüberbringen.",
-                    es: "Si cierran el puente, mi barca puede llevar gente un tiempo. Pero no puedo cruzar sillas de ruedas ni carros con seguridad.",
+                    en: "If the bridge closes, my boat can carry people for a while, and a goat if it behaves. But I can't take wheelchairs or carts across safely.",
+                    de: "Wenn die Brücke schließt, kann mein Boot eine Weile Leute übersetzen, und eine Ziege, wenn sie brav ist. Aber Rollstühle oder Karren kann ich nicht sicher hinüberbringen.",
+                    es: "Si cierran el puente, mi barca puede llevar gente un tiempo, y alguna cabra si se porta bien. Pero no puedo cruzar sillas de ruedas ni carros con seguridad.",
                 ),
             ),
             (
-                name: (en: "Joel, the engineer", de: "Joel, der Ingenieur", es: "Joel, el ingeniero"),
+                name: (en: "Hugo, the engineer", de: "Hugo, der Ingenieur", es: "Hugo, el ingeniero"),
                 says: (
-                    en: "It is safe for walking for two more years; heavy carts are the problem. Repairing it now costs half of building a new one later.",
-                    de: "Zu Fuß ist sie noch zwei Jahre sicher; das Problem sind schwere Karren. Eine Reparatur jetzt kostet die Hälfte eines Neubaus später.",
-                    es: "Para caminar es seguro dos años más; el problema son los carros pesados. Repararlo ahora cuesta la mitad que construir uno nuevo después.",
+                    en: "I have measured all forty-two cracks. It is safe for walking for two more years; heavy carts are the problem. Repairing it now costs half of building a new one later.",
+                    de: "Ich habe alle zweiundvierzig Risse vermessen. Zu Fuß ist sie noch zwei Jahre sicher; das Problem sind schwere Karren. Eine Reparatur jetzt kostet die Hälfte eines Neubaus später.",
+                    es: "He medido las cuarenta y dos grietas. Para caminar es seguro dos años más; el problema son los carros pesados. Repararlo ahora cuesta la mitad que construir uno nuevo después.",
                 ),
             ),
             (
-                name: (en: "Nora, from the island", de: "Nora, von der Insel", es: "Nora, que vive en la isla"),
+                name: (en: "Lola, from the island", de: "Lola, von der Insel", es: "Lola, que vive en la isla"),
                 says: (
-                    en: "My mother goes to the clinic on the other bank every week. A plan that closes the bridge for months closes her life too.",
-                    de: "Meine Mutter muss jede Woche zur Klinik am anderen Ufer. Ein Plan, der die Brücke monatelang sperrt, sperrt auch ihr Leben.",
-                    es: "Mi madre va cada semana a la clínica de la otra orilla. Un plan que cierre el puente durante meses también le cierra la vida.",
+                    en: "My grandmother crosses every Tuesday to the clinic, and on Thursdays to play cards. A plan that closes the bridge for months closes her week too.",
+                    de: "Meine Oma geht jeden Dienstag hinüber zur Klinik und donnerstags zum Kartenspielen. Ein Plan, der die Brücke monatelang sperrt, sperrt auch ihre Woche.",
+                    es: "Mi abuela cruza cada martes a la clínica y los jueves a jugar a las cartas. Un plan que cierre el puente durante meses también le cierra la semana.",
                 ),
             ),
             (
-                name: (en: "Pim, the shopkeeper", de: "Pim, der Ladenbesitzer", es: "Pim, que tiene la tienda"),
+                name: (en: "Max, the baker", de: "Max, der Bäcker", es: "Max, el panadero"),
                 says: (
-                    en: "Every month the bridge is closed I lose customers. I would pay a toll if it meant the bridge stayed open.",
-                    de: "Jeden Monat, den die Brücke gesperrt ist, verliere ich Kundschaft. Ich würde eine Maut zahlen, wenn sie dafür offen bliebe.",
-                    es: "Cada mes que el puente está cerrado pierdo clientela. Pagaría un peaje si así siguiera abierto.",
+                    en: "Every month the bridge is closed, my croissants arrive cold on the other bank and I lose customers. I would pay a toll if it meant the bridge stayed open.",
+                    de: "Jeden Monat, den die Brücke gesperrt ist, kommen meine Croissants kalt am anderen Ufer an, und ich verliere Kundschaft. Ich würde eine Maut zahlen, wenn sie dafür offen bliebe.",
+                    es: "Cada mes que el puente está cerrado, mis cruasanes llegan fríos a la otra orilla y pierdo clientela. Pagaría un peaje si así siguiera abierto.",
                 ),
             ),
         ],
@@ -58,29 +58,37 @@
             (
                 label: (en: "Repair it now", de: "Jetzt reparieren", es: "Repararlo ya"),
                 outcome: (
-                    en: "The bridge lasts twenty more years. For six weeks it is closed: Amara's ferry carries whoever it can, Nora's mother takes the long road by the dam, and Pim loses some customers.",
-                    de: "Die Brücke hält zwanzig weitere Jahre. Sechs Wochen lang ist sie gesperrt: Amaras Fähre bringt hinüber, wen sie kann, Noras Mutter nimmt den langen Weg über den Damm, und Pim verliert etwas Kundschaft.",
-                    es: "El puente dura veinte años más. Durante seis semanas está cerrado: la barca de Amara lleva a quien puede, la madre de Nora da la vuelta larga por la presa y Pim pierde algo de clientela.",
+                    en: "The bridge lasts twenty more years. For six weeks it is closed: Rosa's ferry carries whoever it can, Lola's grandmother takes the long road by the dam (and misses two card games), and Max sells fewer croissants.",
+                    de: "Die Brücke hält zwanzig weitere Jahre. Sechs Wochen lang ist sie gesperrt: Rosas Fähre bringt hinüber, wen sie kann, Lolas Oma nimmt den langen Weg über den Damm (und verpasst zwei Kartenabende), und Max verkauft weniger Croissants.",
+                    es: "El puente dura veinte años más. Durante seis semanas está cerrado: la barca de Rosa lleva a quien puede, la abuela de Lola da la vuelta larga por la presa (y se pierde dos partidas de cartas) y Max vende menos cruasanes.",
                 ),
             ),
             (
                 label: (en: "Walkers only, for now", de: "Vorerst nur zu Fuß", es: "Solo a pie, de momento"),
                 outcome: (
-                    en: "Nothing closes and nobody pays now. Carts and Pim's deliveries take the long road, and in two years the question returns, at a higher price.",
-                    de: "Nichts wird gesperrt, und niemand zahlt jetzt. Karren und Pims Lieferungen nehmen den langen Weg, und in zwei Jahren kommt die Frage zurück, teurer.",
-                    es: "No se cierra nada y nadie paga ahora. Los carros y los repartos de Pim dan la vuelta larga, y dentro de dos años la pregunta vuelve, más cara.",
+                    en: "Nothing closes and nobody pays now. Carts and Max's deliveries take the long road, and in two years the question returns, with more cracks and a higher price.",
+                    de: "Nichts wird gesperrt, und niemand zahlt jetzt. Karren und Max' Lieferungen nehmen den langen Weg, und in zwei Jahren kommt die Frage zurück, mit mehr Rissen und teurer.",
+                    es: "No se cierra nada y nadie paga ahora. Los carros y los repartos de Max dan la vuelta larga, y dentro de dos años la pregunta vuelve, con más grietas y más cara.",
                 ),
             ),
             (
                 label: (en: "A new bridge with a toll", de: "Neue Brücke mit Maut", es: "Puente nuevo con peaje"),
                 outcome: (
-                    en: "A wide, step-free bridge in three years, paid for by those who cross. Pim is glad to pay; Amara's ferry loses its work, and the toll weighs most on those who have least.",
-                    de: "In drei Jahren eine breite, stufenlose Brücke, bezahlt von allen, die sie nutzen. Pim zahlt gern; Amaras Fähre verliert ihre Arbeit, und die Maut belastet am meisten, wer am wenigsten hat.",
-                    es: "En tres años, un puente ancho y sin escalones, pagado por quienes lo cruzan. A Pim no le importa pagar; la barca de Amara se queda sin trabajo y el peaje pesa más a quien menos tiene.",
+                    en: "A wide, step-free bridge in three years, paid for by those who cross. Max is glad to pay; Rosa's ferry loses its work, and the toll weighs most on those who have least.",
+                    de: "In drei Jahren eine breite, stufenlose Brücke, bezahlt von allen, die sie nutzen. Max zahlt gern; Rosas Fähre verliert ihre Arbeit, und die Maut belastet am meisten, wer am wenigsten hat.",
+                    es: "En tres años, un puente ancho y sin escalones, pagado por quienes lo cruzan. A Max no le importa pagar; la barca de Rosa se queda sin trabajo y el peaje pesa más a quien menos tiene.",
+                ),
+            ),
+            (
+                label: (en: "Decide at the next assembly", de: "Bei der nächsten Versammlung", es: "Decidirlo en la próxima asamblea"),
+                outcome: (
+                    en: "Nobody loses today, and nobody wins. The bridge keeps creaking, Hugo counts a forty-third crack, and the next assembly has the same question and less time to answer it.",
+                    de: "Heute verliert niemand, und niemand gewinnt. Die Brücke knarrt weiter, Hugo zählt einen dreiundvierzigsten Riss, und die nächste Versammlung hat dieselbe Frage und weniger Zeit für die Antwort.",
+                    es: "Hoy no pierde nadie, y tampoco gana nadie. El puente sigue crujiendo, Hugo cuenta una grieta más, la cuarenta y tres, y la próxima asamblea tiene la misma pregunta y menos tiempo para responderla.",
                 ),
             ),
         ],
-        sample: [41, 35, 24],
+        sample: [36, 31, 21, 12],
     )),
     card: (
         term: (
@@ -99,9 +107,9 @@
             es: "Una votación cuenta preferencias. La deliberación pide sopesar antes las razones, también las de quienes se verán afectados por la decisión.",
         ),
         example: (
-            en: "Joel's numbers, Nora's weekly trip and Pim's shop were all true at once. Hearing them did not choose {name}'s vote, but it changed what that vote knew.",
-            de: "Joels Zahlen, Noras wöchentlicher Weg und Pims Laden waren alle zugleich wahr. Nachdem {name} sie gehört hatte, stand die Stimme nicht fest, aber sie wusste mehr.",
-            es: "Los números de Joel, el viaje semanal de Nora y la tienda de Pim eran ciertos a la vez. Escucharlos no decidió el voto de {name}, pero cambió lo que ese voto sabía.",
+            en: "It was all true at once: Hugo's cracks, the grandmother's Tuesdays, Max's cold croissants. Hearing them did not choose {name}'s vote, but it changed what that vote knew.",
+            de: "Alles war zugleich wahr: Hugos Risse, die Dienstage der Oma, die kalten Croissants von Max. Nachdem {name} sie gehört hatte, stand die Stimme nicht fest, aber sie wusste mehr.",
+            es: "Todo era verdad a la vez: las grietas de Hugo, los martes de la abuela, los cruasanes fríos de Max. Escucharlos no decidió el voto de {name}, pero cambió lo que ese voto sabía.",
         ),
         practice: (
             en: "Before your next vote in {city}, find one person who would lose if your option won, and listen until you can say their reason in your own words.",
