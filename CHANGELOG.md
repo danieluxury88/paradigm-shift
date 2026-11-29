@@ -31,7 +31,7 @@
 - Browser audio resumes WebAudio on the first user gesture so effects can play after the browser's autoplay gate.
 - An in-game pause button and Escape open a menu to continue, adjust settings, return to the route map or title while preserving the current screen.
 - The web page shows a branded loading screen while WebAssembly initializes, then reveals the game.
-- Validation: `make check` passes (78 tests, one ignored); `SHARE_URL=https://paradigm-shift.seriousdesign.net make web` builds the 8.0 MB package with the favicon and `llms.txt`. Real-phone audio, keyboard and orientation checks in Chrome Android remain pending; Safari on iPhone is an additional target. Firefox may report that `WEBGL_debug_renderer_info` is deprecated; the game does not request that extension directly.
+- Validation: `make check` passes (78 tests, one ignored); `SHARE_URL=https://paradigm-shift.seriousdesign.net make web` builds the 8.0 MB package with the favicon and `llms.txt`. Deployment returns HTTP 200, serves both public files, and the live WASM checksum matches the local build; `sites-perms audit paradigm-shift` exits 0. Real-phone audio, keyboard and orientation checks in Chrome Android remain pending; Safari on iPhone is an additional target. Firefox may report that `WEBGL_debug_renderer_info` is deprecated; the game does not request that extension directly.
 
 ## 0.2.0-preview.7 - 2026-11-28
 
