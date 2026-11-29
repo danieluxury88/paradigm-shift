@@ -28,9 +28,12 @@ struct SaveFile {
 /// Player preferences, saved with the progress.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Settings {
-    /// All sound off: M, or the settings screen's sound button.
+    /// Music off: the settings screen's music button.
     #[serde(default)]
-    pub muted: bool,
+    pub music_muted: bool,
+    /// Sound effects off: the settings screen's effects button.
+    #[serde(default)]
+    pub effects_muted: bool,
     /// Development mode: level skipping and a route map with every level
     /// open (see `dev.rs`). F2 or `?dev=1` turns it on.
     #[serde(default)]
@@ -228,7 +231,8 @@ mod tests {
             ..default()
         };
         let settings = Settings {
-            muted: true,
+            music_muted: true,
+            effects_muted: false,
             dev: true,
         };
         let text = serialize(&progress, Language::Es, settings);

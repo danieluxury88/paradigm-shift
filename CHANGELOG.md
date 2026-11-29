@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0-preview.10 - 2026-11-29
+
+- Make the concept card vertically scrollable so the continue button remains reachable on short screens and long cards.
+- Move the campaign-square challenge directly after the echo chamber, and place the checkable-reasons challenge between the nearby-need and overlapping-ground levels.
+- Connect the emotional/rational challenge and candidate-qualities round through one fictional bridge decision; keep the timed choice list to five or six shorter options and twenty seconds.
+- Make the emotional/rational challenge ask the player to identify a human stake and a checkable fact before continuing; show visible choice numbers for keyboard play.
+- Update the final reflection and the game-structure guide to distinguish the playable candidate round from future profession and weakness profiles.
+- Update value selections in place, without rebuilding the challenge screen on each tap.
+- Replace the labelled pause button with a compact icon above the phone's right-hand controls, away from the lives display.
+- Give music and sound effects separate saved controls in Settings and the pause menu; muting music now sets its playback volume to zero immediately. M still toggles both.
+
 ## 0.2.0-preview.9 - 2026-11-29
 
 - Add an explicit page-level audio activation control and retry Web Audio resumption after touch, keyboard input and returning to a visible tab.

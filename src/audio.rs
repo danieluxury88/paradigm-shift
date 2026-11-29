@@ -9,8 +9,8 @@
 //! The audio listens to messages the game already sends (jump, shift,
 //! respawn, goal), so no gameplay module knows about sound. Each world's
 //! music has two versions, one per lens, that play in sync; SHIFT crossfades
-//! between them, so the same song is heard another way. M mutes everything
-//! (on a phone, the settings screen's sound button), and the choice is saved.
+//! between them, so the same song is heard another way. M toggles both music
+//! and effects; Settings can control them separately, and both choices persist.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -105,7 +105,8 @@ fn enable_web_audio_request(mut settings: ResMut<Settings>) {
         return;
     };
     if root.get_attribute("data-audio-enabled").is_some() {
-        settings.muted = false;
+        settings.music_muted = false;
+        settings.effects_muted = false;
         let _ = root.remove_attribute("data-audio-enabled");
     }
 }
@@ -120,7 +121,7 @@ fn play_test_sound(
     if buttons.get(activate.entity).is_err() {
         return;
     }
-    settings.muted = false;
+    settings.effects_muted = false;
     commands.spawn((AudioPlayer(bank.test_sound()), PlaybackSettings::DESPAWN));
 }
 
@@ -182,7 +183,7 @@ fn play_effects(
     mut cues: SoundCues,
 ) {
     let effects = cues.effects();
-    if settings.muted {
+    if settings.effects_muted {
         return;
     }
     for effect in effects {
@@ -225,7 +226,9 @@ fn toggle_mute(
 ) {
     // While typing an answer, M is just a letter.
     if *state.get() != AppState::Prompt && keys.just_pressed(KeyCode::KeyM) {
-        settings.muted = !settings.muted;
+        let mute_all = !(settings.music_muted && settings.effects_muted);
+        settings.music_muted = mute_all;
+        settings.effects_muted = mute_all;
     }
 }
 
@@ -237,7 +240,11 @@ fn crossfade_music(
 ) {
     let step = CROSSFADE_SPEED * time.delta_secs();
     for (track, mut sink) in &mut tracks {
-        let target = if settings.muted || track.lens != lens.0 {
+        if settings.music_muted {
+            sink.set_volume(Volume::Linear(0.0));
+            continue;
+        }
+        let target = if track.lens != lens.0 {
             0.0
         } else {
             MUSIC_VOLUME

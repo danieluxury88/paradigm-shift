@@ -12,10 +12,10 @@ use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::ui_kit::{KeyHint, big_button, button_row};
 
 #[derive(Component)]
-struct CardRoot;
+pub(crate) struct CardRoot;
 
 #[derive(Component)]
-struct ContinueButton;
+pub(crate) struct ContinueButton;
 
 /// Marks the node on the concept card where features add their lines.
 #[derive(Component)]
@@ -62,18 +62,22 @@ fn spawn_card(
         Node {
             width: Val::Percent(100.0),
             height: Val::Percent(100.0),
-            justify_content: JustifyContent::Center,
+            flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
+            padding: UiRect::vertical(Val::Px(16.0)),
+            overflow: Overflow::scroll_y(),
             ..default()
         },
         BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.94)),
         DespawnOnExit(AppState::Card),
         children![(
             Node {
+                width: Val::Percent(100.0),
                 max_width: Val::Px(760.0),
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(14.0),
                 padding: UiRect::all(Val::Px(28.0)),
+                margin: UiRect::vertical(Val::Auto),
                 ..default()
             },
             children![

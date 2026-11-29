@@ -70,7 +70,7 @@ Treat these as independent axes that can be mixed into future worlds. A new axis
 | Existence and reality | Why is there something rather than nothing? | Leibniz context, immanentism, ideal and material planes | Intro and SHIFT exist; immanentism still needs a playable level |
 | Civic readiness | What does it mean to vote responsibly? | Hear emotional stakes, inspect evidence in the rational plane, choose qualities for a candidate, then make a fictional choice and reflect on consequences | Plane-shift, values-selection and vote challenges in the campaign |
 | Professions | What kinds of knowledge should shape a public decision? | Branches that specialize into combinations such as “ingeniero electrónico y filósofo” | Later expansion |
-| Values and limits | Which strengths guide a choice, and which weakness must be acknowledged? | Candidate qualities are in the campaign; a later profile round can reuse the mode for a citizen or profession | Extend the current selection mode |
+| Values and limits | Which strengths guide a choice, and which weakness must be acknowledged? | Candidate qualities are in the campaign; future citizen or profession rounds can reuse the mode | Extend the current selection mode with a separate weakness acknowledgement step |
 | Debate tools and schools | How do arguments and philosophical traditions shape what we notice? | Short scenarios using fallacies, charitable reading and philosophical lenses | Existing concepts plus future additions |
 
 The profession flow is still design direction, not a scoring system already present. Current [`Progress`](../src/campaign.rs) stores the current level, profile, best times, completed concepts and unique insight fragments. The values-selection mode stores only temporary round choices; it does not yet persist a candidate profile between levels.
@@ -92,15 +92,15 @@ The first choice can be a broad field such as care, engineering, education or pu
 
 ### Values and weaknesses
 
-The values world is planned after the profession branches. Its reusable mode engine is in [`src/values.rs`](../src/values.rs); a localized authored level and campaign placement are still needed. It is a timed collection round: gather as many values as time allows, then choose at least one vice or weakness to acknowledge. The weakness is a trade-off to consider, not a wrong answer.
+The candidate-quality round is playable before the vote and uses the reusable mode engine in [`src/values.rs`](../src/values.rs). Each run samples and shuffles a variable-size list from its localized authored pool; the current round uses five or six options and a twenty-second timer. Future citizen, profession or broader values rounds can reuse the engine. A separate acknowledgement step requiring at least one vice or weakness has not been implemented; that remains a design direction, where a weakness should be a trade-off to consider rather than a wrong answer.
 
 | Stage | Player action | Feedback |
 |---|---|---|
-| Gather | Select any values that fit the candidate within the timer | Show the selected set and the time remaining; do not mark values right or wrong |
-| Acknowledge | Choose at least one limitation or vice | Require a choice before continuing; allow several when the player wants to describe a more complex profile |
-| Reflect | See how the combination could help and where it could fail | Ask what guardrail, evidence or accountability would keep the weakness in check |
+| Gather (implemented) | Choose desirable qualities from a variable, shuffled list mixed with red flags | Short timer and immediate selection feedback; the player can inspect all options |
+| Acknowledge (future) | Choose at least one limitation or vice | Require a choice before continuing; allow several when the player wants to describe a more complex profile |
+| Reflect (future) | See how the combination could help and where it could fail | Ask what guardrail, evidence or accountability would keep the weakness in check |
 
-This mode needs a finite authored set of values and weaknesses in each language. Avoid a single “ideal” combination; the useful question is how the player handles tension between values and their limits.
+Future rounds need a finite authored set of values and weaknesses in each language. Avoid a single “ideal” combination; the useful question is how the player handles tension between values and their limits.
 
 ### Debate and philosophy sequence
 

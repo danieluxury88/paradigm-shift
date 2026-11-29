@@ -62,7 +62,11 @@ impl PlanesData {
         if self.picks.len() < 2 || self.picks.len() > 6 {
             return Err("a plane-shift round needs 2 to 6 statements to classify".into());
         }
-        let stakes = self.picks.iter().filter(|p| p.kind == PickKind::Stake).count();
+        let stakes = self
+            .picks
+            .iter()
+            .filter(|p| p.kind == PickKind::Stake)
+            .count();
         if stakes == 0 || stakes == self.picks.len() {
             return Err("the statements need at least one stake and at least one fact".into());
         }
@@ -79,7 +83,7 @@ enum Plane {
 
 /// The round being played. `needed` is derived from the choices: a stake
 /// first, then a fact.
-#[derive(Debug, Default, Clone, PartialEq)]
+#[derive(Resource, Debug, Default, Clone, PartialEq)]
 pub struct PlanesRound {
     current: Plane,
     saw_emotional: bool,
@@ -113,7 +117,7 @@ struct SwitchPlaneButton;
 struct ReadyToVoteButton;
 
 #[derive(Component)]
-struct PickButton(usize);
+pub(crate) struct PickButton(pub(crate) usize);
 
 #[derive(Message, Debug, Clone, Copy)]
 enum PlanesInput {
@@ -204,6 +208,7 @@ fn read_buttons(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn play(
     mut input: MessageReader<PlanesInput>,
     language: Res<Language>,
@@ -230,9 +235,7 @@ fn play(
                 };
             }
             PlanesInput::Pick(index)
-                if round.both_planes_seen()
-                    && !round.picks_done()
-                    && index < data.picks.len() =>
+                if round.both_planes_seen() && !round.picks_done() && index < data.picks.len() =>
             {
                 if data.picks[index].kind == round.needed() {
                     match round.needed() {
@@ -327,7 +330,7 @@ fn redraw(
                     };
                     let prefix = if chosen { "✓ " } else { "" };
                     row.spawn(big_button(
-                        format!("{prefix}{}", current.text(&pick.text, lang)),
+                        format!("{} · {prefix}{}", index + 1, current.text(&pick.text, lang)),
                         &fonts,
                         PickButton(index),
                     ));
@@ -395,19 +398,25 @@ mod tests {
     fn a_round_needs_both_a_stake_and_a_fact() {
         data().validate().unwrap();
         let mut only_stakes = data();
-        only_stakes.picks.retain(|pick| pick.kind == PickKind::Stake);
-        assert!(only_stakes
-            .validate()
-            .unwrap_err()
-            .contains("at least one fact"));
+        for pick in &mut only_stakes.picks {
+            pick.kind = PickKind::Stake;
+        }
+        assert!(
+            only_stakes
+                .validate()
+                .unwrap_err()
+                .contains("at least one stake and at least one fact")
+        );
     }
 
     #[test]
     fn the_stake_is_asked_for_first_and_wrong_kinds_do_not_record() {
         let data = data();
-        let mut round = PlanesRound::default();
-        round.saw_emotional = true;
-        round.saw_rational = true;
+        let mut round = PlanesRound {
+            saw_emotional: true,
+            saw_rational: true,
+            ..default()
+        };
         assert_eq!(round.needed(), PickKind::Stake);
 
         // A fact is the wrong kind while a stake is missing.

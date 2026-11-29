@@ -16,7 +16,10 @@ use crate::ui_kit::{KeyHint, big_button, quiet_button};
 struct SettingsRoot;
 
 #[derive(Component)]
-pub(crate) struct SoundButton;
+pub(crate) struct MusicButton;
+
+#[derive(Component)]
+pub(crate) struct EffectsButton;
 
 #[derive(Component)]
 pub(crate) struct LanguageButton;
@@ -75,9 +78,22 @@ fn spawn(
                 },
             ),
             big_button(
-                format!("{} · {}", ui(lang, Ui::Sound), switch(!settings.muted)),
+                format!(
+                    "{} · {}",
+                    ui(lang, Ui::Music),
+                    switch(!settings.music_muted)
+                ),
                 &fonts,
-                SoundButton,
+                MusicButton,
+            ),
+            big_button(
+                format!(
+                    "{} · {}",
+                    ui(lang, Ui::Effects),
+                    switch(!settings.effects_muted)
+                ),
+                &fonts,
+                EffectsButton,
             ),
             quiet_button(ui(lang, Ui::TestSound), &fonts, AudioTestButton),
             big_button(
@@ -129,7 +145,8 @@ fn rebuild(
 fn activate_buttons(
     activate: On<Activate>,
     opener: Query<(), With<OpenSettingsButton>>,
-    sound: Query<(), With<SoundButton>>,
+    music: Query<(), With<MusicButton>>,
+    effects: Query<(), With<EffectsButton>>,
     language_button: Query<(), With<LanguageButton>>,
     back: Query<(), With<BackButton>>,
     mut settings: ResMut<Settings>,
@@ -139,8 +156,10 @@ fn activate_buttons(
     let entity = activate.entity;
     if opener.get(entity).is_ok() {
         next.set(AppState::Settings);
-    } else if sound.get(entity).is_ok() {
-        settings.muted = !settings.muted;
+    } else if music.get(entity).is_ok() {
+        settings.music_muted = !settings.music_muted;
+    } else if effects.get(entity).is_ok() {
+        settings.effects_muted = !settings.effects_muted;
     } else if language_button.get(entity).is_ok() {
         *language = language.next();
     } else if back.get(entity).is_ok() {

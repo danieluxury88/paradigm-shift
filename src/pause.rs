@@ -9,7 +9,7 @@ use crate::AppState;
 use crate::audio::AudioTestButton;
 use crate::i18n::{Fonts, Language, Ui, ui};
 use crate::save::Settings;
-use crate::ui_kit::{big_button, quiet_button};
+use crate::ui_kit::{TouchFirst, big_button, quiet_button};
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum PausePage {
@@ -26,16 +26,16 @@ pub(crate) struct PauseMenu {
 }
 
 #[derive(Component)]
-struct PauseButton;
+pub(crate) struct PauseButton;
 
 #[derive(Component)]
-struct PauseButtonBuiltFor(Language);
+struct PauseButtonBuiltFor(Language, bool);
 
 #[derive(Component)]
 struct PauseMenuRoot;
 
 #[derive(Component)]
-struct PauseMenuBuiltFor(Language, PausePage, bool);
+struct PauseMenuBuiltFor(Language, PausePage, bool, bool);
 
 #[derive(Component)]
 struct ResumeButton;
@@ -53,7 +53,10 @@ struct PauseTitleButton;
 struct PauseBackButton;
 
 #[derive(Component)]
-struct PauseSoundButton;
+struct PauseMusicButton;
+
+#[derive(Component)]
+struct PauseEffectsButton;
 
 #[derive(Component)]
 struct PauseLanguageButton;
@@ -139,13 +142,14 @@ fn sync_pause_button(
     mut commands: Commands,
     state: Res<State<AppState>>,
     language: Res<Language>,
+    touch: Res<TouchFirst>,
     buttons: Query<(Entity, &PauseButtonBuiltFor), With<PauseButton>>,
     fonts: Res<Fonts>,
 ) {
     let wanted = can_pause(*state.get());
     let mut present = false;
     for (entity, built_for) in &buttons {
-        if wanted && built_for.0 == *language {
+        if wanted && built_for.0 == *language && built_for.1 == touch.0 {
             present = true;
         } else {
             commands.entity(entity).despawn();
@@ -156,18 +160,18 @@ fn sync_pause_button(
     }
 
     let lang = *language;
+    let compact = touch.0;
     commands.spawn((
         Button,
         ActivateOnPress,
         PauseButton,
-        PauseButtonBuiltFor(lang),
+        PauseButtonBuiltFor(lang, compact),
         Node {
             position_type: PositionType::Absolute,
-            top: Val::Px(12.0),
-            right: Val::Px(12.0),
-            min_width: Val::Px(96.0),
-            height: Val::Px(52.0),
-            padding: UiRect::horizontal(Val::Px(14.0)),
+            bottom: Val::Px(if compact { 140.0 } else { 16.0 }),
+            right: Val::Px(16.0),
+            width: Val::Px(44.0),
+            height: Val::Px(44.0),
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
             border_radius: BorderRadius::all(Val::Px(12.0)),
@@ -177,7 +181,7 @@ fn sync_pause_button(
         BorderColor::all(Color::srgb(0.25, 0.70, 0.75)),
         GlobalZIndex(10),
         children![(
-            Text::new(format!("II  {}", ui(lang, Ui::Pause))),
+            Text::new("Ⅱ"),
             TextFont {
                 font: fonts.bold.clone().into(),
                 font_size: FontSize::Px(17.0),
@@ -203,7 +207,8 @@ fn sync_pause_menu(
         if wanted
             && built_for.0 == *language
             && built_for.1 == pause.page
-            && built_for.2 == settings.muted
+            && built_for.2 == settings.music_muted
+            && built_for.3 == settings.effects_muted
         {
             present = true;
         } else {
@@ -215,7 +220,8 @@ fn sync_pause_menu(
             &mut commands,
             *language,
             pause.page,
-            settings.muted,
+            settings.music_muted,
+            settings.effects_muted,
             *state.get(),
             &fonts,
         );
@@ -226,14 +232,15 @@ fn spawn_pause_menu(
     commands: &mut Commands,
     language: Language,
     page: PausePage,
-    muted: bool,
+    music_muted: bool,
+    effects_muted: bool,
     state: AppState,
     fonts: &Fonts,
 ) {
     let root = commands
         .spawn((
             PauseMenuRoot,
-            PauseMenuBuiltFor(language, page, muted),
+            PauseMenuBuiltFor(language, page, music_muted, effects_muted),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
@@ -306,9 +313,14 @@ fn spawn_pause_menu(
                     }
                     PausePage::Settings => {
                         panel.spawn(big_button(
-                            format!("{} · {}", ui(language, Ui::Sound), switch(!muted)),
+                            format!("{} · {}", ui(language, Ui::Music), switch(!music_muted)),
                             fonts,
-                            PauseSoundButton,
+                            PauseMusicButton,
+                        ));
+                        panel.spawn(big_button(
+                            format!("{} · {}", ui(language, Ui::Effects), switch(!effects_muted)),
+                            fonts,
+                            PauseEffectsButton,
                         ));
                         panel.spawn(quiet_button(
                             ui(language, Ui::TestSound),
@@ -340,7 +352,8 @@ fn activate_pause_buttons(
     route: Query<(), With<PauseRouteButton>>,
     title: Query<(), With<PauseTitleButton>>,
     back: Query<(), With<PauseBackButton>>,
-    sound: Query<(), With<PauseSoundButton>>,
+    music: Query<(), With<PauseMusicButton>>,
+    effects: Query<(), With<PauseEffectsButton>>,
     language_button: Query<(), With<PauseLanguageButton>>,
     state: Res<State<AppState>>,
     mut pause: ResMut<PauseMenu>,
@@ -369,8 +382,10 @@ fn activate_pause_buttons(
         next.set(AppState::Title);
     } else if back.get(entity).is_ok() {
         pause.page = PausePage::Menu;
-    } else if sound.get(entity).is_ok() {
-        settings.muted = !settings.muted;
+    } else if music.get(entity).is_ok() {
+        settings.music_muted = !settings.music_muted;
+    } else if effects.get(entity).is_ok() {
+        settings.effects_muted = !settings.effects_muted;
     } else if language_button.get(entity).is_ok() {
         *language = language.next();
     }

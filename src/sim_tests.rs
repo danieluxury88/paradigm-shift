@@ -36,6 +36,7 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
         .init_resource::<ButtonInput<MouseButton>>()
         .init_resource::<bevy::input::touch::Touches>()
         .init_resource::<ClearColor>()
+        .init_resource::<bevy::input_focus::InputFocus>()
         // Screens need a language and a bold font; no text is rendered here.
         .init_resource::<crate::i18n::Language>()
         .insert_resource(crate::i18n::Fonts {
@@ -70,6 +71,7 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
             crate::route::RoutePlugin,
             crate::intro::IntroPlugin,
             crate::settings_menu::SettingsMenuPlugin,
+            crate::pause::PausePlugin,
             crate::title::TitlePlugin,
             crate::ui_kit::UiKitPlugin,
         ));
@@ -991,9 +993,54 @@ fn the_opening_aim_challenge_spawns_its_controls() {
         .iter(app.world())
         .count();
     assert_eq!(
-        buttons, 2,
-        "the aim challenge should offer fire and retry controls"
+        buttons, 3,
+        "the aim challenge should offer fire, retry, and the persistent pause controls"
     );
+}
+
+#[test]
+fn a_long_concept_card_scrolls_to_its_continue_button() {
+    let mut app = game(level_index("c9-emotional-and-rational"));
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::Card);
+    run(&mut app, 2);
+
+    let root = app
+        .world_mut()
+        .query_filtered::<&Node, With<crate::card::CardRoot>>()
+        .single(app.world())
+        .unwrap();
+    assert_eq!(root.overflow, Overflow::scroll_y());
+    assert_eq!(root.width, Val::Percent(100.0));
+    assert_eq!(
+        app.world_mut()
+            .query_filtered::<Entity, With<crate::card::ContinueButton>>()
+            .iter(app.world())
+            .count(),
+        1,
+        "the continue control stays in the scrollable card"
+    );
+}
+
+#[test]
+fn the_phone_pause_icon_sits_below_the_lives_hud_and_above_touch_controls() {
+    let mut app = game(level_index("04-either-or"));
+    app.world_mut()
+        .resource_mut::<crate::ui_kit::TouchFirst>()
+        .0 = true;
+    run(&mut app, 2);
+
+    let pause = app
+        .world_mut()
+        .query_filtered::<&Node, With<crate::pause::PauseButton>>()
+        .single(app.world())
+        .unwrap();
+    assert_eq!(pause.width, Val::Px(44.0));
+    assert_eq!(pause.height, Val::Px(44.0));
+    assert_eq!(pause.bottom, Val::Px(140.0));
+    assert_eq!(pause.right, Val::Px(16.0));
+    assert!(app.world().resource::<Lives>().left.is_some());
 }
 
 #[test]
@@ -1011,9 +1058,44 @@ fn the_emotional_and_rational_planes_are_both_seen_before_the_vote_reflection() 
 
     tap(&mut app, KeyCode::ShiftLeft);
     run(&mut app, 1);
+
+    let level = app.world().resource::<Progress>().level;
+    let crate::level::Mode::Planes(data) =
+        &app.world().resource::<Campaign>().levels[level].data.mode
+    else {
+        panic!("expected the planes mode");
+    };
+    let data = data.clone();
+    let pick_button = |app: &mut App, kind| {
+        let mut query = app
+            .world_mut()
+            .query::<(Entity, &crate::planes::PickButton)>();
+        query
+            .iter(app.world())
+            .find(|(_, button)| data.picks[button.0].kind == kind)
+            .expect("each plane round offers a stake and a fact")
+            .0
+    };
+
+    // A fact cannot satisfy the first prompt, which asks for a human stake.
+    let wrong = pick_button(&mut app, crate::planes::PickKind::Fact);
+    app.world_mut()
+        .trigger(bevy_ui_widgets::Activate { entity: wrong });
+    run(&mut app, 1);
+    assert_eq!(state(&app), AppState::Minigame);
+
+    let stake = pick_button(&mut app, crate::planes::PickKind::Stake);
+    app.world_mut()
+        .trigger(bevy_ui_widgets::Activate { entity: stake });
+    run(&mut app, 1);
+    let fact = pick_button(&mut app, crate::planes::PickKind::Fact);
+    app.world_mut()
+        .trigger(bevy_ui_widgets::Activate { entity: fact });
+    run(&mut app, 1);
     tap(&mut app, KeyCode::Enter);
     run(&mut app, 2);
     assert_eq!(state(&app), AppState::Card);
+    assert!(!app.world().resource::<crate::minigame::RoundSummary>().0[0].is_empty());
 }
 
 #[test]
@@ -1042,6 +1124,16 @@ fn the_values_round_mixes_choices_and_finishes_when_its_timer_expires() {
     app.world_mut()
         .trigger(bevy_ui_widgets::Activate { entity: desirable });
     run(&mut app, 1);
+    let after_pick: Vec<(Entity, usize)> = app
+        .world_mut()
+        .query::<(Entity, &crate::values::OptionButton)>()
+        .iter(app.world())
+        .map(|(entity, option)| (entity, option.0))
+        .collect();
+    assert_eq!(
+        after_pick, options,
+        "selection must update in place without rebuilding the list"
+    );
     let red_flag = app
         .world_mut()
         .query::<(Entity, &crate::values::OptionButton)>()
@@ -1052,7 +1144,7 @@ fn the_values_round_mixes_choices_and_finishes_when_its_timer_expires() {
     app.world_mut()
         .trigger(bevy_ui_widgets::Activate { entity: red_flag });
     run(&mut app, 1);
-    run(&mut app, 730);
+    run(&mut app, 1_300);
     assert_eq!(state(&app), AppState::Card);
     let summary = &app.world().resource::<crate::minigame::RoundSummary>().0;
     assert!(!summary[0].is_empty());
@@ -1076,28 +1168,40 @@ fn the_title_menu_only_shows_start_and_settings() {
 }
 
 #[test]
-fn the_settings_screen_switches_sound_and_returns_to_the_title() {
+fn the_settings_screen_controls_music_and_effects_separately() {
     let mut app = game(level_index("01-two-ways-of-seeing"));
     app.world_mut()
         .resource_mut::<NextState<AppState>>()
         .set(AppState::Settings);
     run(&mut app, 2);
     assert_eq!(state(&app), AppState::Settings);
-    let muted = |app: &App| app.world().resource::<crate::save::Settings>().muted;
-    let before = muted(&app);
+    let settings = |app: &App| *app.world().resource::<crate::save::Settings>();
+    let before = settings(&app);
 
-    // A tap on the sound button switches it, and the screen shows the new
-    // choice on a new button.
-    for expected in [!before, before] {
+    // Each button changes only its own saved preference.
+    for expected in [!before.music_muted, before.music_muted] {
         let button = app
             .world_mut()
-            .query_filtered::<Entity, With<crate::settings_menu::SoundButton>>()
+            .query_filtered::<Entity, With<crate::settings_menu::MusicButton>>()
             .single(app.world())
             .unwrap();
         app.world_mut()
             .trigger(bevy_ui_widgets::Activate { entity: button });
         run(&mut app, 2);
-        assert_eq!(muted(&app), expected);
+        assert_eq!(settings(&app).music_muted, expected);
+        assert_eq!(settings(&app).effects_muted, before.effects_muted);
+    }
+    for expected in [!before.effects_muted, before.effects_muted] {
+        let button = app
+            .world_mut()
+            .query_filtered::<Entity, With<crate::settings_menu::EffectsButton>>()
+            .single(app.world())
+            .unwrap();
+        app.world_mut()
+            .trigger(bevy_ui_widgets::Activate { entity: button });
+        run(&mut app, 2);
+        assert_eq!(settings(&app).effects_muted, expected);
+        assert_eq!(settings(&app).music_muted, before.music_muted);
     }
 
     let language_before = *app.world().resource::<crate::i18n::Language>();

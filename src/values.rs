@@ -99,6 +99,9 @@ struct ValuesClock {
 pub(crate) struct OptionButton(pub usize);
 
 #[derive(Component)]
+struct PickedCount;
+
+#[derive(Component)]
 struct TimerDisplay(u32);
 
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
@@ -310,6 +313,7 @@ fn play(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn redraw(
     mut commands: Commands,
     roots: Query<Entity, With<MinigameRoot>>,
@@ -318,16 +322,49 @@ fn redraw(
     language: Res<Language>,
     current: Current,
     fonts: Res<Fonts>,
+    buttons: Query<(&OptionButton, &Children)>,
+    mut labels: Query<&mut Text, Without<PickedCount>>,
+    mut counts: Query<&mut Text, With<PickedCount>>,
 ) {
     let first = roots.is_empty();
-    if !first && !round.is_changed() && !language.is_changed() {
+    let locale_changed = language.is_changed();
+    if !first && !round.is_changed() && !locale_changed {
+        return;
+    }
+    let level_data = data(&current);
+    if !first && !locale_changed {
+        for (button, children) in &buttons {
+            let Some(label_entity) = children.first() else {
+                continue;
+            };
+            let prefix = if round.selected_values.contains(&button.0) {
+                "✓ "
+            } else if round.touched_red_flags.contains(&button.0) {
+                "× "
+            } else {
+                ""
+            };
+            if let Ok(mut label) = labels.get_mut(*label_entity) {
+                label.0 = format!(
+                    "{prefix}{}",
+                    current.text(&level_data.options[button.0].text, *language)
+                );
+            }
+        }
+        for mut count in &mut counts {
+            count.0 = format!(
+                "{}: {}",
+                ui(*language, Ui::ValuesPicked),
+                round.selected_values.len()
+            );
+        }
         return;
     }
     for root in &roots {
         commands.entity(root).despawn();
     }
     let lang = *language;
-    let data = data(&current);
+    let data = level_data;
     let body = spawn_frame(&mut commands, &current, lang, &fonts);
     commands.entity(body).with_children(|body| {
         let remaining = (data.duration - clock.elapsed).ceil().max(0.0) as u32;
@@ -347,26 +384,22 @@ fn redraw(
             16.0,
             Color::srgb(0.72, 0.74, 0.70),
         ));
-        body.spawn(paragraph(
-            format!(
-                "{}: {}",
-                ui(lang, Ui::ValuesPicked),
-                round.selected_values.len()
+        body.spawn((
+            paragraph(
+                format!(
+                    "{}: {}",
+                    ui(lang, Ui::ValuesPicked),
+                    round.selected_values.len()
+                ),
+                16.0,
+                Color::srgb(0.45, 0.80, 0.70),
             ),
-            16.0,
-            Color::srgb(0.45, 0.80, 0.70),
+            PickedCount,
         ));
         body.spawn(button_row()).with_children(|row| {
             for &index in &round.visible_options {
-                let prefix = if round.selected_values.contains(&index) {
-                    "✓ "
-                } else if round.touched_red_flags.contains(&index) {
-                    "× "
-                } else {
-                    ""
-                };
                 row.spawn(big_button(
-                    format!("{prefix}{}", current.text(&data.options[index].text, lang)),
+                    current.text(&data.options[index].text, lang),
                     &fonts,
                     OptionButton(index),
                 ));
