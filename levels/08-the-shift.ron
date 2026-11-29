@@ -39,7 +39,7 @@
         "#####......####............###",
     ],
     rules: (jump: 1.4),
-    effects: [Star((7, 6))],
+    effects: [Star(id: "shared-crossing-star", at: (7, 6))],
     card: (
         term: (
             en: "Paradigm shift",

@@ -6,6 +6,12 @@
 //! does, and is what gets saved. A level can unlock a `Feature`; a feature
 //! plugin gates its systems with `run_if(unlocked(Feature::X))`, so the game
 //! grows as the player advances without the plugins knowing about levels.
+//!
+//! Integrator example after an encounter reports stable IDs:
+//! `progress.grant_once("encounter:debate-01", "resource:insight", 2)`;
+//! campaign code chooses the award. A paid unlock is
+//! `progress.unlock_once("capability:retry", "resource:insight", cost)`.
+//! Persist the changed `Progress` through `SavePlugin` as usual.
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -276,12 +282,81 @@ pub struct Progress {
     /// Unique evidence fragments collected in platform levels.
     #[serde(default)]
     pub collectibles: std::collections::BTreeSet<String>,
+    /// Stable level ids discovered during play, independent of campaign order.
+    #[serde(default)]
+    pub discoveries: std::collections::BTreeSet<String>,
+    /// Idempotency keys for progression grants already applied.
+    #[serde(default)]
+    pub grants: std::collections::BTreeSet<String>,
+    /// Spendable quantities, keyed by stable resource id.
+    #[serde(default)]
+    pub resources: std::collections::BTreeMap<String, u32>,
+    /// Persisted capacity limits, keyed separately from spendable resources.
+    #[serde(default)]
+    pub capacities: std::collections::BTreeMap<String, u32>,
+    /// Stable ID of the location represented by `level` (file stem).
+    #[serde(default)]
+    pub location_id: Option<String>,
 }
 
 impl Progress {
+    /// Record a stable discovery ID once (for example `level:06-anomaly`).
+    pub fn discover_once(&mut self, discovery_id: impl Into<String>) -> bool {
+        self.discoveries.insert(discovery_id.into())
+    }
+
+    /// Apply a named award once. The encounter layer supplies IDs; campaign
+    /// policy decides the resource and amount here at its call site.
+    pub fn grant_once(
+        &mut self,
+        grant_id: impl Into<String>,
+        resource_id: impl Into<String>,
+        amount: u32,
+    ) -> bool {
+        let grant_id = grant_id.into();
+        if !self.grants.insert(grant_id) {
+            return false;
+        }
+        let balance = self.resources.entry(resource_id.into()).or_default();
+        *balance = balance.saturating_add(amount);
+        true
+    }
+
+    /// Spend a resource exactly once to unlock a capability. A repeated
+    /// unlock is a no-op and never charges again.
+    pub fn unlock_once(
+        &mut self,
+        capability_id: impl Into<String>,
+        resource_id: impl Into<String>,
+        cost: u32,
+    ) -> bool {
+        let capability_id = capability_id.into();
+        if self.capacities.contains_key(&capability_id) {
+            return false;
+        }
+        let Some(balance) = self.resources.get_mut(&resource_id.into()) else {
+            return false;
+        };
+        if *balance < cost {
+            return false;
+        }
+        *balance -= cost;
+        self.capacities.insert(capability_id, 1);
+        true
+    }
+
+    pub fn has_capacity(&self, capability_id: &str) -> bool {
+        self.capacities
+            .get(capability_id)
+            .copied()
+            .unwrap_or_default()
+            > 0
+    }
+
     /// Moves to the next level, wrapping around after the last one.
     pub fn advance(&mut self, campaign: &Campaign) {
         self.level = (self.level + 1) % campaign.levels.len();
+        self.location_id = Some(campaign.levels[self.level].id.clone());
     }
 
     pub fn is_last(&self, campaign: &Campaign) -> bool {
@@ -452,7 +527,23 @@ mod tests {
     fn the_embedded_campaign_is_valid() {
         let campaign = Campaign::load();
         assert_eq!(campaign.levels.len(), LEVEL_FILES.len());
+        assert_eq!(campaign.levels.len(), 29);
         assert_eq!(campaign.worlds[0].first_level, 0);
+    }
+
+    #[test]
+    fn grants_and_paid_unlocks_are_idempotent() {
+        let mut progress = Progress::default();
+        assert!(progress.discover_once("discovery:anomaly"));
+        assert!(!progress.discover_once("discovery:anomaly"));
+        assert!(progress.grant_once("encounter:crossing", "insight", 3));
+        assert!(!progress.grant_once("encounter:crossing", "insight", 3));
+        assert_eq!(progress.resources.get("insight"), Some(&3));
+        assert!(!progress.unlock_once("retry", "insight", 4));
+        assert!(progress.unlock_once("retry", "insight", 2));
+        assert!(!progress.unlock_once("retry", "insight", 2));
+        assert_eq!(progress.resources.get("insight"), Some(&1));
+        assert!(progress.has_capacity("retry"));
     }
 
     #[test]

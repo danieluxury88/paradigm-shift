@@ -40,7 +40,7 @@
         "######......##################",
     ],
     rules: (jump: 1.4),
-    effects: [Star((8, 6))],
+    effects: [Star(id: "unfitting-star", at: (8, 6))],
     card: (
         term: (
             en: "Anomaly",

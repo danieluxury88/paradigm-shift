@@ -158,13 +158,43 @@ fn parse(text: &str, campaign: &Campaign) -> Option<(Progress, Language, Setting
     if file.version != VERSION || file.progress.level >= campaign.levels.len() {
         return None;
     }
-    Some((file.progress, file.language, file.settings))
+    let mut progress = file.progress;
+    // Old saves only stored an index. Keep its original meaning on the first
+    // load, then persist the stable level id on the next write.
+    if let Some(id) = progress.location_id.clone() {
+        progress.level = campaign.levels.iter().position(|level| level.id == id)?;
+    }
+    progress.location_id = Some(campaign.levels[progress.level].id.clone());
+    // Legacy collectible keys used an array position. Translate the existing
+    // two campaign stars so current players retain their collection state.
+    for (old, new) in [
+        (
+            "06-the-unfitting-star:0",
+            "06-the-unfitting-star:unfitting-star",
+        ),
+        ("08-the-shift:0", "08-the-shift:shared-crossing-star"),
+    ] {
+        if progress.collectibles.remove(old) {
+            progress.collectibles.insert(new.into());
+        }
+    }
+    Some((progress, file.language, file.settings))
 }
 
-fn serialize(progress: &Progress, language: Language, settings: Settings) -> String {
+fn serialize(
+    progress: &Progress,
+    language: Language,
+    settings: Settings,
+    campaign: &Campaign,
+) -> String {
+    let mut progress = progress.clone();
+    progress.location_id = campaign
+        .levels
+        .get(progress.level)
+        .map(|level| level.id.clone());
     let file = SaveFile {
         version: VERSION,
-        progress: progress.clone(),
+        progress,
         language,
         settings,
     };
@@ -209,13 +239,16 @@ impl Plugin for SavePlugin {
 fn write_on_change(
     store: Res<SaveStore>,
     progress: Res<Progress>,
+    campaign: Res<Campaign>,
     language: Res<Language>,
     settings: Res<Settings>,
 ) {
     let changed = progress.is_changed() || language.is_changed() || settings.is_changed();
     let first_frame = progress.is_added() && language.is_added() && settings.is_added();
     if changed && !first_frame {
-        store.0.save(&serialize(&progress, *language, *settings));
+        store
+            .0
+            .save(&serialize(&progress, *language, *settings, &campaign));
     }
 }
 
@@ -235,10 +268,47 @@ mod tests {
             effects_muted: false,
             dev: true,
         };
-        let text = serialize(&progress, Language::Es, settings);
+        let text = serialize(&progress, Language::Es, settings, &campaign);
+        let mut expected = progress.clone();
+        expected.location_id = Some(campaign.levels[progress.level].id.clone());
         assert_eq!(
             parse(&text, &campaign),
-            Some((progress, Language::Es, settings))
+            Some((expected, Language::Es, settings))
+        );
+    }
+
+    #[test]
+    fn rewards_remain_idempotent_after_reload() {
+        let campaign = Campaign::load();
+        let mut progress = Progress::default();
+        assert!(progress.grant_once("encounter:one", "resource:insight", 2));
+        assert!(progress.unlock_once("capability:retry", "resource:insight", 1));
+        let text = serialize(&progress, Language::En, Settings::default(), &campaign);
+        let (mut loaded, _, _) = parse(&text, &campaign).unwrap();
+        assert!(!loaded.grant_once("encounter:one", "resource:insight", 2));
+        assert!(!loaded.unlock_once("capability:retry", "resource:insight", 1));
+        assert_eq!(loaded.resources.get("resource:insight"), Some(&1));
+    }
+
+    #[test]
+    fn old_index_only_saves_keep_their_location_and_star() {
+        let campaign = Campaign::load();
+        let mut progress = Progress {
+            level: 7,
+            ..default()
+        };
+        progress
+            .collectibles
+            .insert("06-the-unfitting-star:0".into());
+        let text = serialize(&progress, Language::En, Settings::default(), &campaign)
+            .replace("location_id: Some(\"06-the-unfitting-star\"),", "");
+        let (loaded, _, _) = parse(&text, &campaign).unwrap();
+        assert_eq!(loaded.level, 7);
+        assert_eq!(loaded.location_id.as_deref(), Some("06-the-unfitting-star"));
+        assert!(
+            loaded
+                .collectibles
+                .contains("06-the-unfitting-star:unfitting-star")
         );
     }
 
@@ -246,8 +316,13 @@ mod tests {
     fn ignores_broken_old_or_out_of_range_saves() {
         let campaign = Campaign::load();
         assert_eq!(parse("not ron", &campaign), None);
-        let old = serialize(&Progress::default(), Language::En, Settings::default())
-            .replace("version: 1", "version: 0");
+        let old = serialize(
+            &Progress::default(),
+            Language::En,
+            Settings::default(),
+            &campaign,
+        )
+        .replace("version: 1", "version: 0");
         assert_eq!(parse(&old, &campaign), None);
         let beyond = Progress {
             level: campaign.levels.len(),
@@ -255,7 +330,7 @@ mod tests {
         };
         assert_eq!(
             parse(
-                &serialize(&beyond, Language::En, Settings::default()),
+                &serialize(&beyond, Language::En, Settings::default(), &campaign),
                 &campaign
             ),
             None

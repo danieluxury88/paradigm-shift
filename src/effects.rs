@@ -11,10 +11,10 @@ use crate::level::LevelGrid;
 use crate::player::Player;
 
 /// One decoration, placed by map cell `(column, row)` like the map itself.
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 pub enum VisualEffect {
     /// A twinkling star: a mark that appears on neither lens's map.
-    Star((usize, usize)),
+    Star { id: String, at: (usize, usize) },
 }
 
 /// A spawned star; `.0` offsets its twinkle so several stars do not pulse
@@ -50,13 +50,13 @@ const STAR: Color = Color::srgb(1.0, 0.93, 0.55);
 
 fn spawn_effects(mut commands: Commands, current: Current, grid: Res<LevelGrid>) {
     for (index, effect) in current.level().data.effects.iter().enumerate() {
-        match *effect {
-            VisualEffect::Star((col, row)) => {
-                let key = format!("{}:{index}", current.level().id);
+        match effect {
+            VisualEffect::Star { id, at: (col, row) } => {
+                let key = format!("{}:{id}", current.level().id);
                 if current.progress.collectibles.contains(&key) {
                     continue;
                 }
-                let center = grid.cell_center(col, row);
+                let center = grid.cell_center(*col, *row);
                 // Two squares, one turned 45°, read as an eight-pointed star.
                 commands
                     .spawn((
@@ -74,6 +74,28 @@ fn spawn_effects(mut commands: Commands, current: Current, grid: Res<LevelGrid>)
                             ));
                         }
                     });
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::campaign::Campaign;
+
+    #[test]
+    fn declared_star_ids_are_stable_and_unique_in_campaign() {
+        let campaign = Campaign::load();
+        let mut ids = std::collections::BTreeSet::new();
+        for level in &campaign.levels {
+            for effect in &level.data.effects {
+                let VisualEffect::Star { id, .. } = effect;
+                assert!(!id.is_empty(), "level {} has an empty star id", level.id);
+                assert!(
+                    ids.insert(format!("{}:{id}", level.id)),
+                    "duplicate star id {id}"
+                );
             }
         }
     }
