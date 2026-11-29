@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.0-preview.15 - 2026-11-29
+
+- Invite tips, concepts, mechanics, and challenge ideas for future versions through the anonymous feedback form. Bug reports have their own prompt.
+- Save the current level and collected stars by stable ID, and migrate existing saves. Add the foundation for one-time rewards and paid unlocks.
+- Add a standalone console prototype of the bridge encounter to compare fictional decisions and their consequences.
+
+## 0.2.0-preview.14 - 2026-11-29
+
+- Keep the orientation warning from hiding the profile and feedback fields while either text field is focused, so the iPhone keyboard cannot trigger a false landscape state.
+
+Validation: `make check` passes (82 tests, one ignored); `make web` builds the 8.0 MB package with no local paths in the WASM or JavaScript. Deployed to `https://paradigm-shift.seriousdesign.net`; the game, favicon and `/llms.txt` return HTTP 200, the feedback endpoint returns 405 to GET, 204 for an itch.io preflight and 403 for an untrusted origin. The live WASM checksum matches the build, `public.previous` retains preview.13, and `sites-perms audit paradigm-shift` reports no unexpected owners. Browser automation and real-iPhone keyboard entry were unavailable; verify both profile and feedback fields on the iPhone after deployment.
+
+## 0.2.0-preview.13 - 2026-11-29
+
+- Keep the pause-menu feedback field visible without forcing focus, so tapping the field itself opens the mobile keyboard.
+
+Validation: `make check` passes (82 tests, one ignored); `make web` builds the 8.0 MB package with no local paths in the WASM or JavaScript. Deployed to `https://paradigm-shift.seriousdesign.net`; the game, favicon and `/llms.txt` return HTTP 200, the feedback endpoint returns 405 to GET, 204 for an itch.io preflight and 403 for an untrusted origin. The live WASM checksum matches the build, `public.previous` retains preview.12, and `sites-perms audit paradigm-shift` is clean. The feedback field now requires a direct tap to open the mobile keyboard; real-iPhone typing still needs confirmation.
+
+## 0.2.0-preview.12 - 2026-11-29
+
+- Replace the pause button's font-dependent glyph with a clear, high-contrast pause icon.
+- Make the mobile pause control smaller and raise it to leave more separation from gameplay touch controls, including the Steelman button.
+- Center the name and city prompt headings and supporting text across the available screen width.
+- Keep the concept card's continue button in a fixed footer while the explanation scrolls above it.
+
+Validation: `make check` passes (82 tests, one ignored), and `make web` builds the 8.0 MB package with no local paths in the WASM or JavaScript. Deployed to `https://paradigm-shift.seriousdesign.net`; the game, favicon and `/llms.txt` return HTTP 200, the feedback endpoint returns 405 to GET, allows the itch.io preflight (204) and rejects an untrusted origin (403). The live WASM checksum matches the build, `public.previous` retains the previous WASM checksum, and `sites-perms audit paradigm-shift` is clean. Real-device play remains to be checked.
+
 ## 0.2.0-preview.11 - 2026-11-29
 
 - Add an optional, anonymous bug-report and suggestion form to the pause menu, available in the web build and localized in English, German and Spanish.

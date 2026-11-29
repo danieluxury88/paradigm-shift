@@ -64,135 +64,159 @@ fn spawn_card(
             height: Val::Percent(100.0),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
-            padding: UiRect::vertical(Val::Px(16.0)),
             overflow: Overflow::scroll_y(),
             ..default()
         },
         BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.94)),
         DespawnOnExit(AppState::Card),
-        children![(
-            Node {
-                width: Val::Percent(100.0),
-                max_width: Val::Px(760.0),
-                flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(14.0),
-                padding: UiRect::all(Val::Px(28.0)),
-                margin: UiRect::vertical(Val::Auto),
-                ..default()
-            },
-            children![
-                (
-                    Text::new(current.world().name.get(lang)),
-                    TextFont {
-                        font: fonts.bold.clone().into(),
-                        ..size(15.0)
-                    },
-                    TextColor(Color::srgb(0.65, 0.70, 0.70)),
-                ),
-                (
-                    Text::new(ui(lang, Ui::ConceptUnlocked)),
-                    TextFont {
-                        font: fonts.bold.clone().into(),
-                        ..size(15.0)
-                    },
-                    TextColor(Color::srgb(0.95, 0.85, 0.30)),
-                ),
-                (
-                    Text::new(current.text(&card.term, lang)),
-                    TextFont {
-                        font: fonts.bold.clone().into(),
-                        ..size(42.0)
-                    },
-                ),
-                (
-                    Text::new(current.text(&card.origin, lang)),
-                    size(16.0),
-                    soft
-                ),
-                (
-                    Text::new(builds_on.clone().unwrap_or_default()),
+        children![
+            (
+                Node {
+                    width: Val::Percent(100.0),
+                    flex_grow: 1.0,
+                    min_height: Val::Px(0.0),
+                    align_items: AlignItems::Center,
+                    overflow: Overflow::scroll_y(),
+                    ..default()
+                },
+                children![(
                     Node {
-                        display: if builds_on.is_some() {
-                            Display::Flex
-                        } else {
-                            Display::None
-                        },
-                        ..default()
-                    },
-                    size(16.0),
-                    TextColor(Color::srgb(0.95, 0.85, 0.30)),
-                ),
-                (Text::new(current.text(&card.definition, lang)), size(21.0)),
-                (
-                    Text::new(format!(
-                        "{}: {}",
-                        ui(lang, Ui::Example),
-                        current.text(&card.example, lang)
-                    )),
-                    size(17.0),
-                    soft
-                ),
-                (
-                    Text::new(format!(
-                        "{}: {}",
-                        ui(lang, Ui::TryIt),
-                        current.text(&card.practice, lang)
-                    )),
-                    size(17.0),
-                    TextColor(Color::srgb(0.45, 0.80, 0.70)),
-                ),
-                (
-                    Text::new(if current.progress.collectibles.is_empty() {
-                        String::new()
-                    } else {
-                        format!(
-                            "{}: {}",
-                            ui(lang, Ui::Insights),
-                            current.progress.collectibles.len()
-                        )
-                    }),
-                    Node {
-                        display: if current.progress.collectibles.is_empty() {
-                            Display::None
-                        } else {
-                            Display::Flex
-                        },
-                        ..default()
-                    },
-                    size(15.0),
-                    TextColor(Color::srgb(1.0, 0.88, 0.42)),
-                ),
-                (
-                    CardSlot,
-                    Node {
+                        width: Val::Percent(100.0),
+                        max_width: Val::Px(760.0),
                         flex_direction: FlexDirection::Column,
-                        row_gap: Val::Px(6.0),
+                        row_gap: Val::Px(14.0),
+                        padding: UiRect::all(Val::Px(24.0)),
                         ..default()
                     },
-                ),
-                (
-                    Text::new(closing),
-                    size(17.0),
-                    TextColor(Color::srgb(0.95, 0.85, 0.30)),
-                ),
-                (
-                    // Features can add optional controls next to the main one.
-                    CardButtons,
-                    button_row(),
-                    children![big_button(next, &fonts, ContinueButton)],
-                ),
-                (
-                    Text::new(format!(
-                        "ENTER: {next}   ·   [L] {} · {}",
-                        ui(lang, Ui::LanguageKey),
-                        lang.code()
-                    )),
-                    size(15.0),
-                    soft,
-                    KeyHint,
-                ),
-            ]
-        )],
+                    children![
+                        (
+                            Text::new(current.world().name.get(lang)),
+                            TextFont {
+                                font: fonts.bold.clone().into(),
+                                ..size(15.0)
+                            },
+                            TextColor(Color::srgb(0.65, 0.70, 0.70)),
+                        ),
+                        (
+                            Text::new(ui(lang, Ui::ConceptUnlocked)),
+                            TextFont {
+                                font: fonts.bold.clone().into(),
+                                ..size(15.0)
+                            },
+                            TextColor(Color::srgb(0.95, 0.85, 0.30)),
+                        ),
+                        (
+                            Text::new(current.text(&card.term, lang)),
+                            TextFont {
+                                font: fonts.bold.clone().into(),
+                                ..size(42.0)
+                            },
+                        ),
+                        (
+                            Text::new(current.text(&card.origin, lang)),
+                            size(16.0),
+                            soft
+                        ),
+                        (
+                            Text::new(builds_on.clone().unwrap_or_default()),
+                            Node {
+                                display: if builds_on.is_some() {
+                                    Display::Flex
+                                } else {
+                                    Display::None
+                                },
+                                ..default()
+                            },
+                            size(16.0),
+                            TextColor(Color::srgb(0.95, 0.85, 0.30)),
+                        ),
+                        (Text::new(current.text(&card.definition, lang)), size(21.0)),
+                        (
+                            Text::new(format!(
+                                "{}: {}",
+                                ui(lang, Ui::Example),
+                                current.text(&card.example, lang)
+                            )),
+                            size(17.0),
+                            soft
+                        ),
+                        (
+                            Text::new(format!(
+                                "{}: {}",
+                                ui(lang, Ui::TryIt),
+                                current.text(&card.practice, lang)
+                            )),
+                            size(17.0),
+                            TextColor(Color::srgb(0.45, 0.80, 0.70)),
+                        ),
+                        (
+                            Text::new(if current.progress.collectibles.is_empty() {
+                                String::new()
+                            } else {
+                                format!(
+                                    "{}: {}",
+                                    ui(lang, Ui::Insights),
+                                    current.progress.collectibles.len()
+                                )
+                            }),
+                            Node {
+                                display: if current.progress.collectibles.is_empty() {
+                                    Display::None
+                                } else {
+                                    Display::Flex
+                                },
+                                ..default()
+                            },
+                            size(15.0),
+                            TextColor(Color::srgb(1.0, 0.88, 0.42)),
+                        ),
+                        (
+                            CardSlot,
+                            Node {
+                                flex_direction: FlexDirection::Column,
+                                row_gap: Val::Px(6.0),
+                                ..default()
+                            },
+                        ),
+                        (
+                            Text::new(closing),
+                            size(17.0),
+                            TextColor(Color::srgb(0.95, 0.85, 0.30)),
+                        ),
+                    ]
+                )],
+            ),
+            (
+                Node {
+                    width: Val::Percent(100.0),
+                    max_width: Val::Px(760.0),
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::Center,
+                    row_gap: Val::Px(6.0),
+                    padding: UiRect::axes(Val::Px(16.0), Val::Px(10.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.98)),
+                children![
+                    (
+                        // Features can add optional controls next to the main one.
+                        CardButtons,
+                        button_row(),
+                        children![big_button(next, &fonts, ContinueButton)],
+                    ),
+                    (
+                        Text::new(format!(
+                            "ENTER: {next}   ·   [L] {} · {}",
+                            ui(lang, Ui::LanguageKey),
+                            lang.code()
+                        )),
+                        size(15.0),
+                        soft,
+                        KeyHint,
+                    ),
+                ]
+            ),
+        ],
     ));
 }
 

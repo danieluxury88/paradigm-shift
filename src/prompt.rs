@@ -92,11 +92,23 @@ fn spawn_prompt(
                     font: fonts.bold.clone().into(),
                     ..size(34.0)
                 },
+                TextLayout::justify(Justify::Center),
+                Node {
+                    width: Val::Percent(100.0),
+                    max_width: Val::Percent(92.0),
+                    ..default()
+                },
             ),
             (
                 Text::new(ui(lang, why)),
                 size(18.0),
+                TextLayout::justify(Justify::Center),
                 TextColor(Color::srgb(0.72, 0.74, 0.70)),
+                Node {
+                    width: Val::Percent(100.0),
+                    max_width: Val::Percent(92.0),
+                    ..default()
+                },
             ),
             (
                 Text::new(ui(lang, Ui::TapToType)),

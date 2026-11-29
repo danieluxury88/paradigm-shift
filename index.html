@@ -97,9 +97,11 @@
       #orientation-instruction { color: #b8c0c3; }
       .orientation-icon { color: #edbd4f; font-size: 4rem; line-height: 1; }
       @media (orientation: landscape) and (max-height: 720px) and (pointer: coarse) {
-        #orientation-warning { display: grid; }
-        #bevy { visibility: hidden; }
-        #enable-audio, #profile-input, #feedback-input { display: none !important; }
+        html:not(.text-entry-active) #orientation-warning { display: grid; }
+        html:not(.text-entry-active) #bevy { visibility: hidden; }
+        html:not(.text-entry-active) #enable-audio,
+        html:not(.text-entry-active) #profile-input,
+        html:not(.text-entry-active) #feedback-input { display: none !important; }
       }
     </style>
   </head>
@@ -121,7 +123,21 @@
       </div>
     </div>
     <script>
-      document.getElementById("profile-input").addEventListener("keydown", (event) => {
+      const profileInput = document.getElementById("profile-input");
+      const feedbackInput = document.getElementById("feedback-input");
+      const textEntryFields = [profileInput, feedbackInput];
+      const syncTextEntryFocus = () => {
+        document.documentElement.classList.toggle(
+          "text-entry-active",
+          textEntryFields.includes(document.activeElement),
+        );
+      };
+      for (const field of textEntryFields) {
+        field.addEventListener("focus", syncTextEntryFocus);
+        field.addEventListener("blur", () => window.setTimeout(syncTextEntryFocus, 0));
+      }
+
+      profileInput.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
           event.preventDefault();
           event.currentTarget.setAttribute("data-confirm", "true");

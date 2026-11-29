@@ -66,7 +66,7 @@ All sounds are synthesized at startup by `src/synth.rs` (simple tones, no audio 
 
 Browsers do not provide a speaker permission prompt. Tap **Enable sound** on the page to unlock and test Web Audio after a user gesture; Settings also has **Test sound** and remembers independent music and sound-effect mute states. Muting music stops its playback immediately. The M key toggles both categories together. On WSL, native builds need `libasound2-plugins` for sound to reach WSLg's PulseAudio; without it the game runs silently and logs "No audio device found".
 
-The pause menu also has an anonymous feedback form for bug reports and suggestions. It sends the message, category, game version, language, current screen and level to the game's server; it does not include the player's name, city, email address or player ID. The feedback file is stored outside the public web directory. Apache access logs may record request IP addresses separately.
+The pause menu also has an anonymous feedback form for bug reports and ideas for future versions. Share tips, concepts, mechanics, or challenges through **Idea or suggestion**. It sends the message, category, game version, language, current screen and level to the game's server; it does not include the player's name, city, email address or player ID. The feedback file is stored outside the public web directory. Apache access logs may record request IP addresses separately.
 
 ### Saving
 

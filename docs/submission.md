@@ -17,11 +17,11 @@ SHARE_URL=https://<your-itch-user>.itch.io/paradigm-shift make web
 - The build replaces absolute local paths in the WebAssembly with neutral names (`--remap-path-prefix`) and fails if any path under your home folder is left.
 - The result is `build/paradigm-shift-web.zip` with `index.html`, one `.js`, one `.wasm`, `favicon.svg` and `llms.txt` at the top level; the PHP feedback receiver is deployed only to our server and excluded from the itch.io zip.
 - `index.html` shows a loading screen until the Bevy app initializes; verify that it disappears and the title appears in the browser.
-- Tap **Enable sound** on the page to unlock browser audio and hear a short confirmation tone. There is no separate browser permission for speaker output. Settings also has **Test sound**; confirm game audio is audible on the target device. A mobile browser may suspend audio again after its tab is backgrounded.
-- Start a level, presentation or profile question; verify the top-right **Pause** button and Escape open the overlay, Settings returns to the same screen, and Continue resumes play.
-- Open the pause menu's feedback form, switch between Bug and Suggestion, submit at least eight characters and confirm the success message. A message sent from itch.io is delivered to our server; the feedback file excludes the player's name, city and email.
+- Tap **Enable sound** on the page to unlock browser audio and hear a short confirmation tone. There is no separate browser permission for speaker output. On iPhone, turn off Silent mode if Web Audio is inaudible; Settings also has **Test sound**. A mobile browser may suspend or lose audio after its tab is backgrounded.
+- Start a level, presentation or profile question; verify the **Pause** button above the touch controls and Escape open the overlay, Settings returns to the same screen, and Continue resumes play.
+- Open the pause menu's feedback form, tap the message field to open the mobile keyboard, switch between **Bug** and **Idea or suggestion**, and check that the instructions change with the category. Send a suggestion about a concept or mechanic using at least eight characters and confirm the success message. A message sent from itch.io is delivered to our server; the feedback file excludes the player's name, city and email.
 - In the profile question, tap the native HTML field to open the mobile keyboard, type a name, then confirm with Enter and with the button on a second run.
-- On a phone, rotate to landscape and check that the game is covered by a rotate-back-to-portrait prompt; rotate upright and verify the current screen resumes.
+- On a phone, rotate to landscape and check that the game is covered by a rotate-back-to-portrait prompt; rotate upright and verify the current screen resumes. Open the name/city and feedback fields and confirm that the keyboard does not trigger the rotation prompt or hide the active field.
 
 ## 2. Check it before uploading
 

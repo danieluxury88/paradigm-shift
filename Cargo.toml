@@ -1,6 +1,6 @@
 [package]
 name = "paradigm-shift"
-version = "0.2.0-preview.11"
+version = "0.2.0-preview.15"
 edition = "2024"
 description = "A puzzle platformer about seeing the same world through different paradigms. GitHub Game Off 2026 (theme: SHIFT)."
 license = "MIT"

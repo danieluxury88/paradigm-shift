@@ -1036,9 +1036,9 @@ fn the_phone_pause_icon_sits_below_the_lives_hud_and_above_touch_controls() {
         .query_filtered::<&Node, With<crate::pause::PauseButton>>()
         .single(app.world())
         .unwrap();
-    assert_eq!(pause.width, Val::Px(44.0));
-    assert_eq!(pause.height, Val::Px(44.0));
-    assert_eq!(pause.bottom, Val::Px(140.0));
+    assert_eq!(pause.width, Val::Px(36.0));
+    assert_eq!(pause.height, Val::Px(36.0));
+    assert_eq!(pause.bottom, Val::Px(156.0));
     assert_eq!(pause.right, Val::Px(16.0));
     assert!(app.world().resource::<Lives>().left.is_some());
 }

@@ -231,7 +231,6 @@ fn sync_pause_button(
     language: Res<Language>,
     touch: Res<TouchFirst>,
     buttons: Query<(Entity, &PauseButtonBuiltFor), With<PauseButton>>,
-    fonts: Res<Fonts>,
 ) {
     let wanted = can_pause(*state.get());
     let mut present = false;
@@ -255,28 +254,42 @@ fn sync_pause_button(
         PauseButtonBuiltFor(lang, compact),
         Node {
             position_type: PositionType::Absolute,
-            bottom: Val::Px(if compact { 140.0 } else { 16.0 }),
+            // Keep the pause control clearly above the touch buttons, with
+            // extra room for the optional Steelman button on small screens.
+            bottom: Val::Px(if compact { 156.0 } else { 16.0 }),
             right: Val::Px(16.0),
-            width: Val::Px(44.0),
-            height: Val::Px(44.0),
+            width: Val::Px(if compact { 36.0 } else { 40.0 }),
+            height: Val::Px(if compact { 36.0 } else { 40.0 }),
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
-            border_radius: BorderRadius::all(Val::Px(12.0)),
+            border_radius: BorderRadius::MAX,
             ..default()
         },
-        BackgroundColor(Color::srgba(0.12, 0.18, 0.22, 0.88)),
-        BorderColor::all(Color::srgb(0.25, 0.70, 0.75)),
+        BackgroundColor(Color::srgba(0.07, 0.11, 0.14, 0.94)),
+        BorderColor::all(Color::srgb(0.48, 0.82, 0.80)),
         GlobalZIndex(10),
         children![(
-            Text::new("Ⅱ"),
-            TextFont {
-                font: fonts.bold.clone().into(),
-                font_size: FontSize::Px(17.0),
+            Node {
+                width: Val::Px(12.0),
+                height: Val::Px(14.0),
+                justify_content: JustifyContent::SpaceBetween,
                 ..default()
             },
-            TextColor(Color::srgb(0.98, 0.98, 0.95)),
+            children![
+                (pause_bar(), BackgroundColor(Color::srgb(0.98, 0.98, 0.95))),
+                (pause_bar(), BackgroundColor(Color::srgb(0.98, 0.98, 0.95))),
+            ],
         )],
     ));
+}
+
+fn pause_bar() -> Node {
+    Node {
+        width: Val::Px(4.0),
+        height: Val::Px(14.0),
+        border_radius: BorderRadius::all(Val::Px(2.0)),
+        ..default()
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -440,7 +453,13 @@ fn spawn_pause_menu(
                     }
                     PausePage::Feedback => {
                         panel.spawn((
-                            Text::new(ui(language, Ui::FeedbackPrompt)),
+                            Text::new(ui(
+                                language,
+                                match feedback_kind {
+                                    FeedbackKind::Bug => Ui::FeedbackBugPrompt,
+                                    FeedbackKind::Suggestion => Ui::FeedbackSuggestionPrompt,
+                                },
+                            )),
                             crate::hud::text_size(17.0),
                             TextColor(Color::srgb(0.83, 0.87, 0.88)),
                         ));
@@ -607,11 +626,6 @@ fn activate_pause_feedback_buttons(
         feedback.kind = FeedbackKind::Suggestion;
         feedback.status = FeedbackStatus::Idle;
         pause.page = PausePage::Feedback;
-        #[cfg(target_arch = "wasm32")]
-        if let Some(input) = web_feedback_input() {
-            input.set_hidden(false);
-            let _ = input.focus();
-        }
     } else if feedback_bug.get(entity).is_ok() {
         feedback.kind = FeedbackKind::Bug;
         feedback.status = FeedbackStatus::Idle;
@@ -683,9 +697,7 @@ fn sync_feedback_web_input(pause: Res<PauseMenu>, state: Res<State<AppState>>) {
         let visible = pause.open && pause.page == PausePage::Feedback && can_pause(*state.get());
         if input.hidden() == visible {
             input.set_hidden(!visible);
-            if visible {
-                let _ = input.focus();
-            } else {
+            if !visible {
                 let _ = input.blur();
             }
         }

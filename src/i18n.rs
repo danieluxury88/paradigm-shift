@@ -205,7 +205,8 @@ pub enum Ui {
     Feedback,
     FeedbackBug,
     FeedbackSuggestion,
-    FeedbackPrompt,
+    FeedbackBugPrompt,
+    FeedbackSuggestionPrompt,
     FeedbackPrivacy,
     FeedbackSend,
     FeedbackSending,
@@ -598,18 +599,27 @@ pub fn ui(language: Language, key: Ui) -> &'static str {
         (Ui::Pause, En) => "pause",
         (Ui::Pause, De) => "Pause",
         (Ui::Pause, Es) => "pausa",
-        (Ui::Feedback, En) => "Report a bug or suggest an idea",
-        (Ui::Feedback, De) => "Fehler melden oder Idee vorschlagen",
-        (Ui::Feedback, Es) => "Reportar un error o sugerir una idea",
+        (Ui::Feedback, En) => "Game feedback",
+        (Ui::Feedback, De) => "Feedback zum Spiel",
+        (Ui::Feedback, Es) => "Comentarios sobre el juego",
         (Ui::FeedbackBug, En) => "Bug",
         (Ui::FeedbackBug, De) => "Fehler",
         (Ui::FeedbackBug, Es) => "Error",
-        (Ui::FeedbackSuggestion, En) => "Suggestion",
-        (Ui::FeedbackSuggestion, De) => "Vorschlag",
-        (Ui::FeedbackSuggestion, Es) => "Sugerencia",
-        (Ui::FeedbackPrompt, En) => "What happened, or what would you like to see?",
-        (Ui::FeedbackPrompt, De) => "Was ist passiert, oder was würdest du dir wünschen?",
-        (Ui::FeedbackPrompt, Es) => "¿Qué pasó o qué te gustaría ver?",
+        (Ui::FeedbackSuggestion, En) => "Idea or suggestion",
+        (Ui::FeedbackSuggestion, De) => "Idee oder Vorschlag",
+        (Ui::FeedbackSuggestion, Es) => "Idea o sugerencia",
+        (Ui::FeedbackBugPrompt, En) => "What happened and what did you expect?",
+        (Ui::FeedbackBugPrompt, De) => "Was ist passiert und was hast du erwartet?",
+        (Ui::FeedbackBugPrompt, Es) => "¿Qué pasó y qué esperabas que ocurriera?",
+        (Ui::FeedbackSuggestionPrompt, En) => {
+            "Share tips, concepts, mechanics or challenges for the next version."
+        }
+        (Ui::FeedbackSuggestionPrompt, De) => {
+            "Teile Tipps, Konzepte, Spielmechaniken oder Herausforderungen für die nächste Version."
+        }
+        (Ui::FeedbackSuggestionPrompt, Es) => {
+            "Comparte consejos, conceptos, mecánicas o retos para la próxima versión."
+        }
         (Ui::FeedbackPrivacy, En) => {
             "No name or email. Up to 2,000 characters; leave out personal details."
         }
