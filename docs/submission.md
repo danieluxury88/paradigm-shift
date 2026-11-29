@@ -51,7 +51,7 @@ SHARE_URL=https://paradigm-shift.seriousdesign.net make web
 make deploy   # rsync to vps-daniel:/var/www/sites/paradigm-shift/public, keeping the previous version in public.previous
 ```
 
-The deployed PHP receiver writes newline-delimited JSON to `/var/www/sites/paradigm-shift/var/feedback/entries.ndjson`, outside the public directory. `make deploy` creates that group-writable directory before uploading. Run `~/bin/sites-perms audit paradigm-shift` as `daniel` after deployment.
+The deployed PHP receiver writes newline-delimited JSON to `/var/www/sites/paradigm-shift/var/feedback/entries.ndjson`, outside the public directory. `make deploy` creates `var/feedback` as `daniel:webdev` with setgid and group-write permissions before uploading. Run `~/bin/sites-perms audit paradigm-shift` as `daniel` after deployment.
 
 To roll back, on the server: `mv public public.bad && mv public.previous public`. The Apache vhost (`/etc/apache2/sites-available/paradigm-shift.seriousdesign.net.conf`) serves `.wasm` as `application/wasm`, compresses it (about 30 MB raw, 8 MB sent) and caches the hashed `.js` and `.wasm` for a year while `index.html` is always revalidated, so a new deploy shows up on the next reload. Add `?dev=1` to the address to turn on development mode on a phone, `?dev=0` to turn it off.
 
