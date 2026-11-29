@@ -7,6 +7,8 @@
 - Show selections in the virtues and perspectives challenges in words, since the interface font has no check mark. Move the Journal button from each card to the route map, and show the selected concept first on phones.
 - Identify the current level in the feedback form and return to pause with a confirmation after submitting.
 
+Validation: `make check` passes (87 tests, one ignored); `make web` builds the 8.0 MB package. Chromium at 390×664 showed the fixed Vote footer, selections in words, the About page, the current level in the feedback form and the Journal from the route map. Deployed to `https://paradigm-shift.seriousdesign.net`; the game, favicon, `/llms.txt` and the font license return HTTP 200, the feedback endpoint returns 405 to GET, the live WASM checksum matches the build, `public.previous` holds preview.15 and `sites-perms audit paradigm-shift` is clean. Scrolling, the keyboard and the Safari toolbar on a physical iPhone remain open in SD App #795.
+
 ## 0.2.0-preview.15 - 2026-11-29
 
 - Invite tips, concepts, mechanics, and challenge ideas for future versions through the anonymous feedback form. Bug reports have their own prompt.
