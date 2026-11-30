@@ -1,6 +1,8 @@
 // World 3 closes: overlapping consensus. Platforms that alternate between
 // the views (synthesis), a crossing that needs the Steelman (principle of
-// charity, ethics of care) and a countdown (veil of ignorance).
+// charity, ethics of care) and a countdown (veil of ignorance). The climb
+// differs from level 17's: three alternating steps, two of them needing a
+// SHIFT in mid-air.
 (
     title: (
         en: "Overlapping ground",
@@ -31,11 +33,11 @@
         "..................BBBBBB......",
         "..................BBBBBB....G.",
         "............###BBBBBBBBBBBB###",
-        "..............................",
         "..........AA..................",
         "..............................",
-        ".......BB.....................",
-        ".P............................",
+        "........BB....................",
+        "..............................",
+        ".P....AA......................",
         "#####SSSSSSSSSSSSSSSSSSSSSSSSS",
     ],
     rules: (time_limit: 25.0),
