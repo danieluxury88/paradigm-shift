@@ -6,6 +6,8 @@
 use bevy::prelude::*;
 
 use crate::AppState;
+use crate::art::ArtBank;
+use crate::draw::TileLook;
 use crate::lens::ActiveLens;
 use crate::level::{Cell, LevelGrid, Tile};
 use crate::player::{Player, Respawned};
@@ -16,7 +18,7 @@ const COLLAPSE_DELAY: f32 = 0.25;
 
 /// Colour of straw while it creaks, in every lens: the truth shows just
 /// before it gives way.
-const CREAKING: Color = Color::srgb(0.65, 0.45, 0.20);
+const CREAKING: Color = Color::srgb(0.9, 0.62, 0.3);
 
 /// Time left before the straw collapses, while it is creaking.
 #[derive(Resource, Default)]
@@ -45,6 +47,7 @@ fn step_on_straw(
     grid: Res<LevelGrid>,
     player: Query<(&Player, &Transform)>,
     mut collapse: ResMut<Collapse>,
+    art: Res<ArtBank>,
     mut tiles: Query<(&Tile, &mut Sprite)>,
 ) {
     let Ok((player, transform)) = player.single() else {
@@ -63,6 +66,8 @@ fn step_on_straw(
         collapse.0 = Some(COLLAPSE_DELAY);
         for (tile, mut sprite) in &mut tiles {
             if tile.0 == Cell::Straw {
+                // Creaking gives it away in either lens.
+                sprite.image = art.tile(TileLook::Straw);
                 sprite.color = CREAKING;
             }
         }

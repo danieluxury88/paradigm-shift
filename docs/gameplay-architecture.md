@@ -2,7 +2,7 @@
 
 Short, varied challenges form a long journey of ideas, skills and worlds.
 
-Last verified: 2026-11-29
+Last verified: 2026-11-30
 
 <a id="toc"></a>
 
@@ -59,7 +59,7 @@ flowchart LR
 | Level / challenge | One `levels/*.ron` file each; `Mode` in [src/level.rs](../src/level.rs) selects platforming, aiming, planes, values selection, sorting, voting or word search |
 | Minigame mode | [src/aim.rs](../src/aim.rs), [src/planes.rs](../src/planes.rs), [src/values.rs](../src/values.rs), [src/sort.rs](../src/sort.rs), [src/vote.rs](../src/vote.rs) and [src/words.rs](../src/words.rs), sharing [src/minigame.rs](../src/minigame.rs) |
 | Modifiers | `Rules` in [src/level.rs](../src/level.rs): `jump`, `rising`, `time_limit`; applied by [src/player.rs](../src/player.rs) (`Physics`) and [src/hazards.rs](../src/hazards.rs), modelled by [src/solver.rs](../src/solver.rs) |
-| Presentation | [src/effects.rs](../src/effects.rs) for level decorations and collectible insights; synthesized audio in [src/audio.rs](../src/audio.rs) |
+| Presentation | [src/effects.rs](../src/effects.rs) for level decorations and collectible insights; pictures painted by [src/draw.rs](../src/draw.rs) and held by [src/art.rs](../src/art.rs) (third-party ones through [src/external.rs](../src/external.rs)); particles in [src/particles.rs](../src/particles.rs); synthesized audio in [src/audio.rs](../src/audio.rs) |
 | Attempt | Each mode's round resource (`AimRound`, `PlanesRound`, `SortRound`, `VoteRound`, `WordsRound`, `ValuesRound`); `Pressure` for the platform hazards |
 | Input | [src/controls.rs](../src/controls.rs) for platform actions (keyboard, touch, mouse, STEEL button); challenge buttons use [src/ui_kit.rs](../src/ui_kit.rs) |
 | Result and sharing | The concept card ([src/card.rs](../src/card.rs)) shows the round summary and Continue. A lost sorting or word round offers retry without leaving the challenge. The route map opens the [journal](../src/journal.rs) |

@@ -28,27 +28,37 @@ struct CollectibleStar(String);
 #[derive(Component)]
 struct CollectionNotice(Timer);
 
+/// Sent when a star is collected, with where it was: for sound and sparkles.
+#[derive(Message)]
+pub struct StarCollected(pub Vec2);
+
 pub struct EffectsPlugin;
 
 impl Plugin for EffectsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
-            OnEnter(AppState::Playing),
-            spawn_effects.after(crate::level::spawn_level),
-        )
-        .add_systems(
-            Update,
-            (twinkle, collect_stars, expire_notice)
-                .chain()
-                .run_if(in_state(AppState::Playing))
-                .run_if(crate::pause::not_paused),
-        );
+        app.add_message::<StarCollected>()
+            .add_systems(
+                OnEnter(AppState::Playing),
+                spawn_effects.after(crate::level::spawn_level),
+            )
+            .add_systems(
+                Update,
+                (twinkle, collect_stars, expire_notice)
+                    .chain()
+                    .run_if(in_state(AppState::Playing))
+                    .run_if(crate::pause::not_paused),
+            );
     }
 }
 
 const STAR: Color = Color::srgb(1.0, 0.93, 0.55);
 
-fn spawn_effects(mut commands: Commands, current: Current, grid: Res<LevelGrid>) {
+fn spawn_effects(
+    mut commands: Commands,
+    current: Current,
+    grid: Res<LevelGrid>,
+    art: Res<crate::art::ArtBank>,
+) {
     for (index, effect) in current.level().data.effects.iter().enumerate() {
         match effect {
             VisualEffect::Star { id, at: (col, row) } => {
@@ -57,28 +67,24 @@ fn spawn_effects(mut commands: Commands, current: Current, grid: Res<LevelGrid>)
                     continue;
                 }
                 let center = grid.cell_center(*col, *row);
-                // Two squares, one turned 45°, read as an eight-pointed star.
-                commands
-                    .spawn((
-                        Twinkle(index as f32 * 1.7),
-                        CollectibleStar(key),
-                        Transform::from_translation(center.extend(0.5)),
-                        Visibility::default(),
-                        DespawnOnExit(AppState::Playing),
-                    ))
-                    .with_children(|star| {
-                        for angle in [0.0, std::f32::consts::FRAC_PI_4] {
-                            star.spawn((
-                                Sprite::from_color(STAR, Vec2::splat(TILE * 0.42)),
-                                Transform::from_rotation(Quat::from_rotation_z(angle)),
-                            ));
-                        }
-                    });
+                commands.spawn((
+                    Twinkle(index as f32 * 1.7),
+                    CollectibleStar(key),
+                    Sprite {
+                        image: art.star.clone(),
+                        color: STAR,
+                        custom_size: Some(Vec2::splat(TILE * 0.7)),
+                        ..default()
+                    },
+                    Transform::from_translation(center.extend(0.5)),
+                    DespawnOnExit(AppState::Playing),
+                ));
             }
         }
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn collect_stars(
     mut commands: Commands,
     mut stars: Query<(Entity, &CollectibleStar, &Transform)>,
@@ -87,6 +93,7 @@ fn collect_stars(
     language: Res<Language>,
     fonts: Res<Fonts>,
     notices: Query<Entity, With<CollectionNotice>>,
+    mut collected: MessageWriter<StarCollected>,
 ) {
     let Ok(player) = player.single() else {
         return;
@@ -103,6 +110,7 @@ fn collect_stars(
             continue;
         }
         commands.entity(entity).despawn();
+        collected.write(StarCollected(transform.translation.truncate()));
         for notice in &notices {
             commands.entity(notice).despawn();
         }
@@ -151,7 +159,8 @@ fn twinkle(time: Res<Time>, mut stars: Query<(&Twinkle, &mut Transform)>) {
     for (phase, mut transform) in &mut stars {
         let pulse = (t * 2.4 + phase.0).sin();
         transform.scale = Vec3::splat(1.0 + 0.18 * pulse);
-        transform.rotation = Quat::from_rotation_z(t * 0.6 + phase.0);
+        // A gentle sway rather than a spin: the star keeps pointing up.
+        transform.rotation = Quat::from_rotation_z(0.25 * (t * 1.5 + phase.0).sin());
     }
 }
 

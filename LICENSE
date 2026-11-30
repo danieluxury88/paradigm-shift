@@ -38,7 +38,8 @@ Applies to:
 - levels/: level maps, worlds, texts, concept cards, challenge scenarios and
   their translations;
 - docs/design.md and docs/game-structure.md: the game design;
-- art, audio and other media in assets/, except the fonts in section 3;
+- art, audio and other media in assets/, except the third-party files in
+  section 3;
 - the name "Paradigm Shift" as the title of this game, and the SeriousDesign
   name and wordmark.
 
@@ -48,10 +49,16 @@ works without written permission from the copyright holder. The MIT License
 in section 1 does not extend to it.
 
 
-3. Third-party fonts: SIL Open Font License 1.1
------------------------------------------------
+3. Third-party files: their own licenses
+---------------------------------------
 
-- assets/fonts/AtkinsonHyperlegible-*.ttf, by the Braille Institute; license
-  in assets/fonts/OFL.txt.
-- assets/fonts/ProtestGuerrilla-Regular.ttf; license in
+Files by other authors keep their own licenses, listed file by file in
+assets/CREDITS.md, with each pack's license file next to its files under
+assets/third-party/. Today:
+
+- assets/fonts/AtkinsonHyperlegible-*.ttf, by the Braille Institute: SIL Open
+  Font License 1.1, in assets/fonts/OFL.txt.
+- assets/fonts/ProtestGuerrilla-Regular.ttf: SIL Open Font License 1.1, in
   assets/fonts/ProtestGuerrilla-OFL.txt.
+- assets/third-party/kenney-particle-pack/, by Kenney Vleugels (kenney.nl):
+  CC0 1.0, in that folder's License.txt.

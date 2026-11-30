@@ -2,6 +2,7 @@
 //! different paradigms. Entry point: builds the Bevy app and wires the plugins.
 
 mod aim;
+mod art;
 mod audio;
 #[cfg(feature = "brp")]
 mod brp;
@@ -10,7 +11,9 @@ mod campaign;
 mod card;
 mod controls;
 mod dev;
+mod draw;
 mod effects;
+mod external;
 mod gadgets;
 mod hazards;
 mod hud;
@@ -21,6 +24,7 @@ mod lens;
 mod level;
 mod lives;
 mod minigame;
+mod particles;
 mod pause;
 mod planes;
 mod player;
@@ -113,6 +117,10 @@ fn main() {
     // The platform mode: the player, its mechanics and its screens.
     .add_plugins((
         player::PlayerPlugin,
+        // Pictures (painted in code and from third-party packs) and how the
+        // player and the goal move.
+        art::ArtPlugin,
+        particles::ParticlesPlugin,
         straw::StrawPlugin,
         // Time-based rules: a rising tide, a countdown.
         hazards::HazardsPlugin,

@@ -62,11 +62,19 @@ Some levels change their own rules (`rules:` in the level file), without retunin
 
 ### Sound
 
-All sounds are synthesized at startup by `src/synth.rs` (simple tones, no audio files), which keeps the web bundle small. They are all reached through the `SoundBank` that `build_bank` in `src/audio.rs` fills, and the rest of the game only sends messages (jump, shift, respawn, goal). To use recorded audio, load the files in `build_bank` with the `AssetServer` (for example `assets/audio/jump.ogg`) and add the matching format feature (`vorbis` for .ogg) to Bevy in `Cargo.toml`; nothing else changes. Keep both music versions of a world the same length so the crossfade stays in sync.
+All sounds are synthesized at startup by `src/synth.rs` (tones and noise, no audio files), which keeps the web bundle small. They are all reached through the `SoundBank` that `build_bank` in `src/audio.rs` fills, and the rest of the game only sends messages (jump, landing, shift, respawn, a collected star, goal). Each world's loop layers a bass, a chord pad, a kick, hi-hats, an arpeggio and a short melody; the second lens's version keeps the bass, pad and kick, swaps the percussion for off-beat hats and a snare, and answers the melody an eighth later and an octave up. To use recorded audio, load the files in `build_bank` with the `AssetServer` (for example `assets/audio/jump.ogg`) and add the matching format feature (`vorbis` for .ogg) to Bevy in `Cargo.toml`; nothing else changes. Keep both music versions of a world the same length so the crossfade stays in sync.
 
 Browsers do not provide a speaker permission prompt. Tap **Enable sound** on the page to unlock and test Web Audio after a user gesture; Settings also has **Test sound** and remembers independent music and sound-effect mute states. Muting music stops its playback immediately, and switching it back on (also from the pause menu, or during a challenge) brings it in at once. The M key toggles both categories together. On WSL, native builds need `libasound2-plugins` for sound to reach WSLg's PulseAudio; without it the game runs silently and logs "No audio device found".
 
 The pause menu also has an anonymous feedback form for bug reports and ideas for future versions. Share tips, concepts, mechanics, or challenges through **Idea or suggestion**. The form shows which level will be included and returns to the pause menu once a message is saved. It sends the message, category, game version, language, current screen and level to the game's server; it does not include the player's name, city, email address or player ID. The feedback file is stored outside the public web directory. Apache access logs may record request IP addresses separately.
+
+### Art
+
+The pictures are painted in code at startup by `src/draw.rs`, the way `src/synth.rs` makes the sounds: pixel-art tiles (stone bricks for shared ground, stripes for the first lens and dots for the second, so the lenses differ by pattern as well as colour; loose straw; riveted steel), a five-pose player character that runs, jumps, falls and squashes on landing, a pulsing goal glow and a star. The pictures are mostly grey and the game tints them, so each lens keeps its colours. All of them are reached through the `ArtBank` that `build_bank` in `src/art.rs` fills.
+
+`src/particles.rs` adds small effects that answer the same messages as the sound: dust on jumps and landings, a ring and sparks in the new lens's colour on SHIFT, a red puff when SHIFT or the Steelman is refused, a ring on respawn, and sparkles for stars and the Steelman.
+
+The particle textures come from Kenney's Particle Pack (CC0). Third-party pictures live in `assets/third-party/<pack>/` with their license, are listed in [assets/CREDITS.md](assets/CREDITS.md) and enter the game only through `src/external.rs`, embedded in the binary like the fonts; see [assets/README.md](assets/README.md).
 
 ### Saving
 

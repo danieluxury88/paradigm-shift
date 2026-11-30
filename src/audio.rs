@@ -23,7 +23,7 @@ use crate::AppState;
 use crate::campaign::{Current, Feature, unlocked};
 use crate::gadgets::{ReinforceFailed, Reinforced};
 use crate::lens::{ActiveLens, Lens, ShiftBlocked, Shifted};
-use crate::player::{Jumped, LevelCompleted, Respawned};
+use crate::player::{Jumped, Landed, LevelCompleted, Respawned};
 use crate::save::Settings;
 use crate::synth::{self, Effect};
 
@@ -146,6 +146,8 @@ struct SoundCues<'w, 's> {
     blocked: MessageReader<'w, 's, ShiftBlocked>,
     respawned: MessageReader<'w, 's, Respawned>,
     completed: MessageReader<'w, 's, LevelCompleted>,
+    landed: MessageReader<'w, 's, Landed>,
+    stars: MessageReader<'w, 's, crate::effects::StarCollected>,
     reinforced: MessageReader<'w, 's, Reinforced>,
     reinforce_failed: MessageReader<'w, 's, ReinforceFailed>,
     feedback: MessageReader<'w, 's, crate::minigame::Feedback>,
@@ -173,6 +175,8 @@ impl SoundCues<'_, '_> {
             (Effect::Blocked, wrong),
             (Effect::Fall, self.respawned.read().count()),
             (Effect::Goal, self.completed.read().count()),
+            (Effect::Land, self.landed.read().count()),
+            (Effect::Star, self.stars.read().count()),
         ]
         .into_iter()
         .filter(|&(_, count)| count > 0)

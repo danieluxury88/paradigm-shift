@@ -4,7 +4,9 @@
 use bevy::prelude::*;
 
 use crate::AppState;
+use crate::art::ArtBank;
 use crate::controls::{PlatformActions, PlatformInputSet};
+use crate::draw::TileLook;
 use crate::level::{Cell, LevelGrid, Tile};
 use crate::player::Player;
 
@@ -125,9 +127,25 @@ pub fn try_shift(grid: &LevelGrid, position: Vec2, current: Lens) -> Option<Lens
     (!grid.overlaps_solid(position, Player::HALF_SIZE, next)).then_some(next)
 }
 
-/// Recolours tiles and the background whenever the active lens changes.
+/// The picture of a tile in a lens, or `None` for the goal, which keeps its
+/// own glow.
+pub fn tile_look(cell: Cell, lens: Lens) -> Option<TileLook> {
+    Some(match cell {
+        Cell::Solid => TileLook::Stone,
+        Cell::Steel => TileLook::Steel,
+        // Straw passes for real ground in the first lens.
+        Cell::Straw if lens == Lens::First => TileLook::Stone,
+        Cell::Straw => TileLook::Straw,
+        Cell::LensOnly(Lens::First) => TileLook::FirstLens,
+        Cell::LensOnly(Lens::Second) => TileLook::SecondLens,
+        Cell::Goal | Cell::Empty | Cell::Start => return None,
+    })
+}
+
+/// Repaints tiles and the background whenever the active lens changes.
 fn paint_tiles(
     lens: Res<ActiveLens>,
+    art: Res<ArtBank>,
     mut clear: ResMut<ClearColor>,
     mut tiles: Query<(&Tile, &mut Sprite)>,
 ) {
@@ -137,14 +155,17 @@ fn paint_tiles(
     }
     clear.0 = lens.0.background();
     for (tile, mut sprite) in &mut tiles {
+        if let Some(look) = tile_look(tile.0, lens.0) {
+            sprite.image = art.tile(look);
+        }
         sprite.color = match tile.0 {
-            Cell::Solid => Color::srgb(0.80, 0.80, 0.78),
+            Cell::Solid => STONE,
             Cell::Steel => STEEL,
-            Cell::Goal => Color::srgb(0.95, 0.85, 0.30),
+            Cell::Goal => Color::srgb(1.0, 0.88, 0.35),
             // Straw passes for real ground in the first lens; the second
             // lens shows it for what it is.
-            Cell::Straw if lens.0 == Lens::First => Color::srgb(0.80, 0.80, 0.78),
-            Cell::Straw => Color::srgba(0.85, 0.70, 0.35, 0.55),
+            Cell::Straw if lens.0 == Lens::First => STONE,
+            Cell::Straw => Color::srgba(0.95, 0.78, 0.4, 0.7),
             // Tiles of the active lens are solid and bright; the others are
             // only a faint outline of what another view would see.
             Cell::LensOnly(owner) if owner == lens.0 => owner.color(),
@@ -153,3 +174,6 @@ fn paint_tiles(
         };
     }
 }
+
+/// The tint of shared ground (and of straw disguised as it).
+const STONE: Color = Color::srgb(0.95, 0.94, 0.9);

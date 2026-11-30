@@ -1,6 +1,6 @@
 # Design
 
-Last verified: 2026-11-29
+Last verified: 2026-11-30
 
 For the campaign map, the agreed public-beta arc and reusable play-mode roadmap, see [Game structure](game-structure.md).
 
@@ -174,7 +174,7 @@ The longer-term game should offer short, varied challenges that make players cur
 
 ## Open questions
 
-- Art direction: flat shapes and colour for the current prototype. For the larger game, each world should have a visual identity, and perspectives should change details, composition and meaning as well as colour.
+- Art direction: pixel art painted in code (`src/draw.rs`) behind `build_bank` in `src/art.rs`, plus particle effects (`src/particles.rs`). The lenses differ by tile pattern as well as colour; third-party packs enter only through `src/external.rs` (see `assets/README.md`). For the larger game, each world should have a visual identity, and perspectives should change details, composition and meaning as well as colour.
 - Sound: synthesized for now (`src/synth.rs`), behind `build_bank` in `src/audio.rs` so recorded audio can replace it without touching the rest of the game. The music's two lens versions are an idea worth keeping when real tracks arrive.
 - Languages: Spanish (default), English and German are built in; a first visit follows the browser's language when it is English or German, and L or Settings switches. The German and Spanish texts have not been reviewed by native speakers.
 - More challenge modes are catalogued for after the jam (hangman, crossword, reflective choice, classification of virtues and flaws; see [First Playable Slice](first-playable-slice.md)). Add them when a level needs them.

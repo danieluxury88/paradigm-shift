@@ -362,7 +362,12 @@ impl Plugin for LevelPlugin {
     }
 }
 
-pub fn spawn_level(mut commands: Commands, current: Current, mut grid: ResMut<LevelGrid>) {
+pub fn spawn_level(
+    mut commands: Commands,
+    current: Current,
+    art: Res<crate::art::ArtBank>,
+    mut grid: ResMut<LevelGrid>,
+) {
     if !current.level().data.mode.is_platform() {
         return;
     }
@@ -374,20 +379,29 @@ pub fn spawn_level(mut commands: Commands, current: Current, mut grid: ResMut<Le
             if matches!(cell, Cell::Empty | Cell::Start) {
                 continue;
             }
-            let size = if cell == Cell::Goal {
-                TILE * 0.6
+            // The picture and colour are set by `lens::paint_tiles`; the
+            // goal is a glow a little larger than its cell, so it reads as
+            // light rather than ground.
+            let (image, size) = if cell == Cell::Goal {
+                (art.goal.clone(), TILE * 1.3)
             } else {
-                TILE - 2.0
+                (Handle::default(), TILE)
             };
-            commands.spawn((
+            let mut tile = commands.spawn((
                 Tile(cell),
                 GridPos(col, row),
-                // The colour is set by `lens::paint_tiles`.
-                Sprite::from_color(Color::WHITE, Vec2::splat(size)),
+                Sprite {
+                    image,
+                    custom_size: Some(Vec2::splat(size)),
+                    ..default()
+                },
                 Transform::from_translation(grid.cell_center(col, row).extend(0.0)),
                 // Removed automatically when the level ends.
                 DespawnOnExit(AppState::Playing),
             ));
+            if cell == Cell::Goal {
+                tile.insert(crate::art::GoalPulse);
+            }
         }
     }
 }

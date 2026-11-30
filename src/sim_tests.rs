@@ -43,6 +43,8 @@ fn game_with_store(level: usize, store: Box<dyn crate::save::Store>) -> App {
             bold: Handle::default(),
             brand: Handle::default(),
         })
+        // Pictures are never drawn here; empty handles are enough.
+        .init_resource::<crate::art::ArtBank>()
         .init_state::<AppState>()
         .insert_resource(crate::save::SaveStore(store))
         .add_plugins((

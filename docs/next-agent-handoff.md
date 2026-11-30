@@ -53,7 +53,7 @@ Planning lives in SD App (project "Hackathons > Github Game Off 2026 - The Shift
 
 Before submitting (2026-12-01 13:37 PST):
 
-Real-phone play (#795), the mobile-first layout (#796) and difficulty (#798) were checked by the author and closed on 2026-11-30. Version `0.2.0` is the submission build.
+Real-phone play (#795), the mobile-first layout (#796) and difficulty (#798) were checked by the author and closed on 2026-11-30. Version `0.2.0` is tagged; `0.2.1` adds the asset round (#797: art painted in `src/draw.rs`, particles, fuller music and sounds, Kenney particle textures) and is the candidate for the Game Off submission once the author has heard and played it.
 
 1. **#799 Submission.** After the author has played the current build, run `SHARE_URL=<itch.io page> make web`, then upload and submit as described in [Submission](submission.md). Redeploy our server with `SHARE_URL=https://paradigm-shift.seriousdesign.net make web && make deploy` when the release is approved.
 
@@ -61,7 +61,7 @@ After the beta, or if time allows:
 
 - **#800** Native-speaker review of the German and Spanish texts (not done).
 - **#813–#818** Continue the campaign redesign, values/weakness and profession branches, debate concepts and progressive word-search variants (see [Game structure](game-structure.md)). The candidate-quality round, themed sorting rounds and reverse word-search progression are implemented locally; play them before closing those tasks. Citizen/profession profiles, full profession selection and immanentism remain unimplemented.
-- **#797** Asset and sound expansion is intentionally deferred by the author.
+- **#797** First asset round done in 0.2.1; recorded audio and hand-drawn art can replace the generated ones later through `art::build_bank` and `audio::build_bank` (see `assets/README.md`).
 - Native sound on WSL needs `sudo apt install libasound2-plugins`; it only affects `make run` in WSL, never the web build.
 - The web WebAssembly is about 30 MB uncompressed (about 8 MB compressed). `make web` warns that `strip = true` removes the `target_features` section wasm-bindgen reads; consider stripping after `wasm-opt` instead, check whether `wasm-opt` runs, and trim Bevy features.
 

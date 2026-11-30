@@ -87,6 +87,10 @@ pub struct SendBack;
 #[derive(Message)]
 pub struct Jumped;
 
+/// Sent when the player touches the ground after being in the air.
+#[derive(Message)]
+pub struct Landed;
+
 /// Sent when the player touches the goal: the level was really solved (the
 /// development skip key does not send it).
 #[derive(Message)]
@@ -105,6 +109,7 @@ impl Plugin for PlayerPlugin {
             .add_message::<SendBack>()
             .add_message::<LevelCompleted>()
             .add_message::<Jumped>()
+            .add_message::<Landed>()
             .init_resource::<PlatformActions>()
             .init_resource::<Physics>()
             .add_systems(
@@ -130,11 +135,21 @@ fn set_physics(current: Current, mut physics: ResMut<Physics>) {
     *physics = Physics::for_rules(&current.level().data.rules);
 }
 
-fn spawn_player(mut commands: Commands, grid: Res<LevelGrid>) {
+fn spawn_player(mut commands: Commands, grid: Res<LevelGrid>, art: Res<crate::art::ArtBank>) {
     let start = grid.find(Cell::Start).expect("validated at startup");
     commands.spawn((
         Player::default(),
-        Sprite::from_color(Color::srgb(0.95, 0.95, 0.95), Player::HALF_SIZE * 2.0),
+        crate::art::PlayerLook::default(),
+        // `art::animate_player` picks the pose every frame.
+        Sprite {
+            image: art
+                .player
+                .get(&crate::draw::Pose::Stand)
+                .cloned()
+                .unwrap_or_default(),
+            custom_size: Some(Player::HALF_SIZE * 2.0),
+            ..default()
+        },
         Transform::from_translation(start.extend(1.0)),
         DespawnOnExit(AppState::Playing),
     ));
@@ -150,6 +165,7 @@ pub fn move_player(
     physics: Res<Physics>,
     mut query: Query<(&mut Player, &mut Transform)>,
     mut jumped: MessageWriter<Jumped>,
+    mut landed: MessageWriter<Landed>,
 ) {
     let Ok((mut player, mut transform)) = query.single_mut() else {
         return;
@@ -168,6 +184,7 @@ pub fn move_player(
     if input.jump && player.on_ground {
         jumped.write(Jumped);
     }
+    let was_on_ground = player.on_ground;
     let mut position = transform.translation.truncate();
     step(
         &mut position,
@@ -179,6 +196,9 @@ pub fn move_player(
         time.delta_secs(),
     );
     transform.translation = position.extend(transform.translation.z);
+    if player.on_ground && !was_on_ground {
+        landed.write(Landed);
+    }
 }
 
 /// One frame of movement physics: pure, so the game, the tests and the level

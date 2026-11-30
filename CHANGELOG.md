@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1 - 2026-11-30
+
+Asset round: the game gets its own look and a fuller sound.
+
+- Pixel-art pictures painted in code (`src/draw.rs`): stone bricks for shared ground, stripes for the first lens and dots for the second (the lenses now differ by pattern, not only colour), loose straw that passes for stone until the other lens or its creaking gives it away, riveted steel, a pulsing goal glow and a five-pointed star.
+- A player character with eyes and five poses (stand, two running frames, jump, fall) that faces where it walks and squashes and stretches on landing and jumping.
+- Particle effects: dust on jumps and landings, a ring and sparks in the new lens's colour on SHIFT, a red puff when SHIFT or the Steelman is refused, a ring on respawn, sparkles for collected stars and the Steelman.
+- Fuller music: each world's loop adds a chord pad, a kick, hi-hats and a short melody; the second lens answers the melody an eighth later and an octave up, with its own percussion, so SHIFT still crossfades the same song.
+- New sounds for landing and for collecting a star; layered jump, SHIFT, fall and Steelman sounds.
+- Particle textures from Kenney's Particle Pack (CC0): smoke for dust, a ring for SHIFT and a four-pointed star for sparkles, shrunk to 64 × 64 (11 KB in all).
+- Third-party assets have a place: `assets/third-party/<pack>/`, listed in `assets/CREDITS.md` and embedded through `src/external.rs` (see `assets/README.md`). The license covers them in its section 3.
+
 ## 0.2.0 - 2026-11-30
 
 The Game Off 2026 submission build.
