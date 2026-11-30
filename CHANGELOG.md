@@ -5,6 +5,7 @@
 The Game Off 2026 submission build.
 
 - Switching music on now plays it right away: from the pause menu (the fade ran on the paused game clock and stayed silent until Continue), and during a challenge reached without passing through a platform level first.
+- License the code under MIT and reserve all rights to the game content and design (levels, texts, design documents, art, audio and name); see `LICENSE`.
 - Level 18's climb differs from level 17's: three alternating steps, two of them needing a SHIFT in mid-air. The crossing that needs the Steelman is unchanged.
 
 Validation: `make check` passes; the solver proves level 18 needs SHIFT and the Steelman and no single lens solves it. Real-phone play, layout and difficulty were checked by the author on preview.17 (SD App #795, #796, #798).

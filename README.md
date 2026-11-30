@@ -166,4 +166,6 @@ Game Off asks entrants to disclose AI use. This project's code and texts were wr
 
 The pause menu’s **About** page credits SeriousDesign, links to [seriousdesign.net](https://seriousdesign.net) in the web build, and displays the year (2026) in the credits. The SeriousDesign wordmark uses [Protest Guerrilla](https://fonts.google.com/specimen/Protest+Guerrilla), bundled under the [SIL Open Font License](assets/fonts/ProtestGuerrilla-OFL.txt).
 
-Interface font: [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) by the Braille Institute, under the SIL Open Font License (`assets/fonts/OFL.txt`). Code: MIT.
+Interface font: [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) by the Braille Institute, under the SIL Open Font License (`assets/fonts/OFL.txt`).
+
+The code is under the MIT License; the game content and design (`levels/`, the design documents, art and audio, the name and the SeriousDesign wordmark) are all rights reserved. See [LICENSE](LICENSE) for which part falls where.

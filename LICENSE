@@ -1,0 +1,57 @@
+Paradigm Shift is licensed in parts. Each part of this repository falls under
+one of the three sections below.
+
+Copyright (c) 2026 SeriousDesign
+
+
+1. Source code: MIT License
+---------------------------
+
+Applies to: src/, build.rs, Cargo.toml, Makefile, scripts/, .github/, .cargo/,
+index.html, feedback.php and other build or tooling files, unless they are
+listed in section 2 or 3.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Game content and design: all rights reserved
+-----------------------------------------------
+
+Applies to:
+
+- levels/: level maps, worlds, texts, concept cards, challenge scenarios and
+  their translations;
+- docs/design.md and docs/game-structure.md: the game design;
+- art, audio and other media in assets/, except the fonts in section 3;
+- the name "Paradigm Shift" as the title of this game, and the SeriousDesign
+  name and wordmark.
+
+All rights reserved. This content is published so the game can be played and
+its source read; you may not copy, modify, distribute or use it in other
+works without written permission from the copyright holder. The MIT License
+in section 1 does not extend to it.
+
+
+3. Third-party fonts: SIL Open Font License 1.1
+-----------------------------------------------
+
+- assets/fonts/AtkinsonHyperlegible-*.ttf, by the Braille Institute; license
+  in assets/fonts/OFL.txt.
+- assets/fonts/ProtestGuerrilla-Regular.ttf; license in
+  assets/fonts/ProtestGuerrilla-OFL.txt.
