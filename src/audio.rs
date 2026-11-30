@@ -84,9 +84,14 @@ impl Plugin for AudioPlugin {
                 play_effects
                     .run_if(in_state(AppState::Playing).or_else(in_state(AppState::Minigame))),
             )
+            // Checked every frame, not only on entering a level: a game
+            // continued straight into a challenge, or music switched on
+            // mid-level, must find its tracks too.
             .add_systems(
-                OnEnter(AppState::Playing),
-                start_world_music.run_if(unlocked(Feature::Music)),
+                Update,
+                start_world_music
+                    .run_if(unlocked(Feature::Music))
+                    .run_if(in_state(AppState::Playing).or_else(in_state(AppState::Minigame))),
             )
             .add_systems(Update, (toggle_mute, crossfade_music).chain())
             .add_observer(play_test_sound);
@@ -232,8 +237,10 @@ fn toggle_mute(
     }
 }
 
+/// Fades by real time: the pause menu stops virtual time, and music switched
+/// on from that menu must still come in.
 fn crossfade_music(
-    time: Res<Time>,
+    time: Res<Time<Real>>,
     lens: Res<ActiveLens>,
     settings: Res<Settings>,
     mut tracks: Query<(&MusicTrack, &mut AudioSink)>,

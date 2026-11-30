@@ -2,7 +2,7 @@
 
 Where Paradigm Shift stands, what was verified and what remains for the next release.
 
-Last verified: 2026-11-29
+Last verified: 2026-11-30
 
 ## Current snapshot
 
@@ -53,10 +53,9 @@ Planning lives in SD App (project "Hackathons > Github Game Off 2026 - The Shift
 
 Before submitting (2026-12-01 13:37 PST):
 
-1. **#795 Real phone.** Play the whole campaign at https://paradigm-shift.seriousdesign.net (`?dev=1` reaches any level; `?dev=0` turns it off). If taps miss on a high-density phone, investigate the canvas size and the `Window` scale factor in Bevy's web backend before anything else.
-2. **#796 Mobile-first layout, good on desktop.** Title, presentation, route map, HUD and on-screen controls, concept card, challenges. Check a 390 × 844 phone and a 1280 × 720 desktop after every change.
-3. **#798 Difficulty.** The 1.4 jump of levels 6 and 8, the noise speed of levels 9, 10, 11 and 13, the countdowns of levels 16 (15 s) and 18 (25 s), and the sorting round's two allowed mistakes. The six new platform levels (5, 8, 11, 13, 15, 18) are proven solvable by the solver but still need a human playthrough.
-4. **#799 Submission.** After the author has played the current build, run `SHARE_URL=<itch.io page> make web`, then upload and submit as described in [Submission](submission.md). Redeploy our server with `SHARE_URL=https://paradigm-shift.seriousdesign.net make web && make deploy` when the release is approved.
+Real-phone play (#795), the mobile-first layout (#796) and difficulty (#798) were checked by the author and closed on 2026-11-30. Version `0.2.0` is the submission build.
+
+1. **#799 Submission.** After the author has played the current build, run `SHARE_URL=<itch.io page> make web`, then upload and submit as described in [Submission](submission.md). Redeploy our server with `SHARE_URL=https://paradigm-shift.seriousdesign.net make web && make deploy` when the release is approved.
 
 After the beta, or if time allows:
 
