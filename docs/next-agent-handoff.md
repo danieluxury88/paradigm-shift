@@ -6,20 +6,13 @@ Last verified: 2026-11-30
 
 ## Current snapshot
 
-- Repository: `git@github.com:danieluxury88/paradigm-shift.git`, branch `main` (work directly on `main`: Core's branching mode for this project is `default`). Checked out on flex13 at `/home/daniel24/Projects/hackathons/paradigm-shift` and on the Mac mini at `~/Projects/hackathons/paradigm-shift`.
-- Version `0.2.0-preview.7`, tagged and deployed: clearer, funnier challenge texts (the Cat Party and the Dog Party, four named residents, a fourth vote option, new examples on the cards of levels 8, 9 and 15) and a fix for a crash when changing level with the dev keys during a challenge. Earlier: `v0.2.0-preview.6` (18 platform levels with nested concepts, "Builds on"; it also contains preview.5: settings screen, key hints hidden on touch screens, version on the title). See `CHANGELOG.md`. The submission tag `v0.2.0` is reserved for the build the author validates and uploads.
-- Version `0.2.0-preview.9` includes the mobile Web Audio activation control, native HTML name and city input, SVG favicon and `/llms.txt`, alongside the campaign and gameplay changes from preview.8. The real-phone audio and keyboard playthrough is still pending; `v0.2.0` remains reserved for the build validated and uploaded to itch.io.
-- Version `0.2.0-preview.14` suppresses the landscape warning while the profile or feedback text field has focus, preventing the iPhone keyboard's viewport change from hiding the field.
-- Version `0.2.0-preview.13` stops auto-focusing the pause feedback textarea; tap the field itself to open the iPhone keyboard. Audio was confirmed audible on iPhone 15 / iOS 27.2 with silent mode off. Web Audio remains subject to the iPhone silent-mode switch and WebKit background/resume behavior.
-- Version `0.2.0-preview.12` replaces the pause button's font-dependent glyph with a high-contrast graphic icon, moves the smaller mobile control farther above the touch controls, centers profile prompt headings and supporting text, and keeps concept-card continue controls visible while the text scrolls.
-- Version `0.2.0-preview.11` adds a localized pause-menu feedback form for anonymous bug reports and suggestions. The PHP receiver stores entries outside the public web root and is deployed only to SeriousDesign; it is excluded from the itch.io ZIP. Check the form on both the SeriousDesign site and itch.io when testing a release.
-- Preview: `make serve` on `http://localhost:4173`. Trunk's server owns `dist/` and `target/wasm32-unknown-unknown`; `make web` uses `build/web` and `target/web`, so both can coexist (avoid editing sources while `make web` runs, or the server starts a rebuild that competes for CPU).
-- `build/paradigm-shift-web.zip` is the deployment package; it contains `index.html`, one `.js`, one `.wasm`, `favicon.svg`, `llms.txt` and `ProtestGuerrilla-OFL.txt`. The preview has not been uploaded to itch.io or submitted to the jam.
-- Version `0.2.0-preview.16` addresses the first community reports (mostly iPhone): scrolling on long challenges, cards, the route map and the journal; a fixed Vote button; selections shown in words because the interface font has no check mark; the Journal moved to the route map; the current level shown in the feedback form; a return to pause after sending; an About page; and a canvas that fits the dynamic viewport height.
-- Version `0.2.0-preview.17` follows the second round of reports: answer buttons wrap inside the screen, challenge screens are compact below 740 logical pixels of height (`SHORT_SCREEN` in `src/minigame.rs`; mark texts with `FitText`), the About wordmark links to seriousdesign.net through a native `#about-link` overlay, and the profile field hides while paused. Still open from that round: rewards that feel pointless and an unreadable pickup effect (level 8, see SD App #847), and the unclear question of challenge c8 (content, SD App #815).
-- Server: [Paradigm Shift](https://paradigm-shift.seriousdesign.net) serves preview.17 from `vps-daniel:/var/www/sites/paradigm-shift/public`, and `public.previous` holds preview.16. See the [deployment runbook](submission.md#our-own-server) for rollback.
-- Source: `main` and the tags up to `v0.2.0-preview.17` are pushed. Community feedback is stored on the server in `/var/www/sites/paradigm-shift/var/feedback/entries.ndjson`.
-- Validation: Chromium confirmed the separate prompts and submitted a suggestion to a local copy of the receiver. SD App #795 tracks feedback, keyboard and touch checks on a physical phone. SD App #848 tracks a proposed final questionnaire and in-game record of learning. The project continues under #665 independently of Game Off.
+- Repository: `git@github.com:danieluxury88/paradigm-shift.git`, branch `main` (work directly on `main`: Core's branching mode for this project is `default`). Checked out on flex13 at `/home/daniel24/Projects/sites/paradigm-shift`; other machines should use `~/Projects/sites/paradigm-shift` too.
+- The Game Off phase is closed. Version `0.2.1` (tag `v0.2.1`, the asset round on top of `v0.2.0`) is the submitted build: published at <https://danieluxury.itch.io/paradigm-shift> and entered in GitHub Game Off 2026 (<https://itch.io/jam/game-off-2026/rate/5488747>) on 2026-11-30. See `CHANGELOG.md`.
+- Server: [Paradigm Shift](https://paradigm-shift.seriousdesign.net) serves the same 0.2.1 build from `vps-daniel:/var/www/sites/paradigm-shift/public`; `public.previous` holds the one before. See the [deployment runbook](submission.md#our-own-server) for rollback. Community feedback is stored on the server in `/var/www/sites/paradigm-shift/var/feedback/entries.ndjson`.
+- The project is now a regular SeriousDesign portfolio project: registered in Core as `paradigm-shift` (stage `production`), planned in SD App project "Paradigm Shift" (#81). The jam tasks are closed in its milestone "GitHub Game Off 2026 - The Shift".
+- A local, unpushed branch `refactor/v0.3-bevy-structure` on flex13 holds the 0.3 refactor (domain folders, system sets, Bevy states for pause and challenges, FixedUpdate simulation, `crates/media` and `crates/sim`); its plan and progress are in `docs/refactor-v0.3-plan.md` on that branch. Work on it resumes in January (SD App #854).
+- The repository stays public until 2027-01-01, then becomes private (SD App #852).
+- Preview: `make serve` on `http://localhost:4173`. Trunk's server owns `dist/` and `target/wasm32-unknown-unknown`; `make web` uses `build/web` and `target/web`, so both can coexist.
 
 ## What the game has now
 
@@ -43,31 +36,25 @@ Last verified: 2026-11-30
 
 ## How it was validated
 
-- `make check`: format and Clippy with warnings as errors pass; 78 tests pass and one design helper is ignored. Coverage includes the simplified title, aim and emotional/rational screen startup, the timed virtues selection round, the three-message sorting limit, route map, presentation, settings and campaign validation. The solver plays every platform level; levels 13, 17 and 18 fail without the Steelman.
-- The current preview still needs a browser playthrough, including the opening aim, all thematic sorts and the emotional/rational challenge before vote.
-- Not verified: play on a real phone. In headless Chromium, both ways of emulating a high-density screen (device pixel ratio 2) gave a canvas size inconsistent with the reported ratio, and taps then missed the buttons. This may be an emulation artifact, but it must be checked on a real phone before the submission: open the preview or the itch.io draft, and tap Continue on the title screen, the touch controls in a level, and a challenge button.
+- `make check` passes on `v0.2.1`: format, Clippy with warnings as errors and the tests. The solver plays every platform level; levels 13, 17 and 18 fail without the Steelman, and level 18 also needs SHIFT.
+- The author played 0.2.1 on a real phone and on desktop, on our server and on the itch.io draft page, before making the page public (SD App #795, #796, #798, #846, #799).
+- The itch.io cover and screenshots were captured from the deployed build in headless Chromium (SwiftShader WebGL).
 
 ## Remaining work
 
-Planning lives in SD App (project "Hackathons > Github Game Off 2026 - The Shift", `python3 <core>/scripts/sd_app_tasks.py list --project paradigm-shift`, where `<core>` is `~/Clients/ProtonSystems/core` on flex13 and `~/Projects/core` on the Mac mini); the umbrella task #665 stays open until the submission. `TASKS.md` is gitignored and machine-local, so do not rely on it on another computer.
+Planning lives in SD App (project "Paradigm Shift", `python3 <core>/scripts/sd_app_tasks.py list --project paradigm-shift`, where `<core>` is `~/Clients/ProtonSystems/core` on flex13 and `~/Projects/core` on the Mac mini). `TASKS.md` is gitignored and machine-local, so do not rely on it on another computer.
 
-Before submitting (2026-12-01 13:37 PST):
-
-Real-phone play (#795), the mobile-first layout (#796) and difficulty (#798) were checked by the author and closed on 2026-11-30. Version `0.2.0` is tagged; `0.2.1` adds the asset round (#797: art painted in `src/draw.rs`, particles, fuller music and sounds, Kenney particle textures) and is the candidate for the Game Off submission once the author has heard and played it.
-
-1. **#799 Submission.** After the author has played the current build, run `SHARE_URL=<itch.io page> make web`, then upload and submit as described in [Submission](submission.md). Redeploy our server with `SHARE_URL=https://paradigm-shift.seriousdesign.net make web && make deploy` when the release is approved.
-
-After the beta, or if time allows:
-
+- **#852** Make the GitHub repository private after 2027-01-01 (the end of Game Off judging).
+- **#854** Finish the 0.3 refactor in January: texts and levels as loaded assets, `crates/content`, `Reflect` on the remaining types, the pause split, a feel check at 30, 120 and 144 fps, and the 0.3.0 release.
 - **#800** Native-speaker review of the German and Spanish texts (not done).
-- **#813–#818** Continue the campaign redesign, values/weakness and profession branches, debate concepts and progressive word-search variants (see [Game structure](game-structure.md)). The candidate-quality round, themed sorting rounds and reverse word-search progression are implemented locally; play them before closing those tasks. Citizen/profession profiles, full profession selection and immanentism remain unimplemented.
-- **#797** First asset round done in 0.2.1; recorded audio and hand-drawn art can replace the generated ones later through `art::build_bank` and `audio::build_bank` (see `assets/README.md`).
+- **#813–#818, #847, #848** Continue the campaign redesign, values/weakness and profession branches, debate concepts, progressive word-search variants, persistent progression and a final questionnaire (see [Game structure](game-structure.md)).
+- Recorded audio and hand-drawn art can replace the generated ones through `art::build_bank` and `audio::build_bank` (see `assets/README.md`).
 - Native sound on WSL needs `sudo apt install libasound2-plugins`; it only affects `make run` in WSL, never the web build.
 - The web WebAssembly is about 30 MB uncompressed (about 8 MB compressed). `make web` warns that `strip = true` removes the `target_features` section wasm-bindgen reads; consider stripping after `wasm-opt` instead, check whether `wasm-opt` runs, and trim Bevy features.
 
 ## Working on another computer
 
-- Clone `git@github.com:danieluxury88/paradigm-shift.git`; `main` and the `v0.2.0-preview.*` tags are pushed.
+- Clone `git@github.com:danieluxury88/paradigm-shift.git`; `main` and the `v0.2.*` tags are pushed; clone it into `~/Projects/sites/paradigm-shift`.
 - Install Rust with rustup (the `wasm32-unknown-unknown` target comes from `rust-toolchain.toml`), `cargo install --locked trunk`, and the native packages listed in the README's Development section.
 - On macOS: `~/.cargo/bin` must be on the shell's `PATH` (Make 3.81 ignores the Makefile's export), and a minimal rustup profile needs `rustup component add rustfmt clippy`. Do not install Rust or LLVM with Homebrew on the Intel Mac mini: it builds them from source for hours. `make deploy` does not work from macOS yet: `/usr/bin/rsync` is openrsync, which rejects `--chmod=D2755,F644` (and ignores symbolic `--chmod`); deploy by hand instead, as `daniel`, after `SHARE_URL=https://paradigm-shift.seriousdesign.net make web`:
 
