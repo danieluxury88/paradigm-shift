@@ -6,6 +6,8 @@ The longer-term story follows one traveler across multiple worlds, entering the 
 
 Made in Rust with [Bevy](https://bevyengine.org) for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026) (theme: SHIFT). Playable in Spanish (the default), English and German: a first visit follows the browser's language when it is English or German.
 
+Play it in the browser on [itch.io](https://danieluxury.itch.io/paradigm-shift) or at <https://paradigm-shift.seriousdesign.net>.
+
 Last verified: 2026-11-30
 
 The web page shows a lightweight loading screen while the WebAssembly game initializes, then reveals the game canvas. On mobile, the name and city questions use a native HTML field so the browser can open its virtual keyboard.

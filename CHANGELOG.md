@@ -12,6 +12,8 @@ Asset round: the game gets its own look and a fuller sound.
 - Particle textures from Kenney's Particle Pack (CC0): smoke for dust, a ring for SHIFT and a four-pointed star for sparkles, shrunk to 64 × 64 (11 KB in all).
 - Third-party assets have a place: `assets/third-party/<pack>/`, listed in `assets/CREDITS.md` and embedded through `src/external.rs` (see `assets/README.md`). The license covers them in its section 3.
 
+Published on itch.io at <https://danieluxury.itch.io/paradigm-shift> and submitted to GitHub Game Off 2026 (entry <https://itch.io/jam/game-off-2026/rate/5488747>) on 2026-11-30; the same build is served at <https://paradigm-shift.seriousdesign.net>. Validation: `make check` passes; the author played the itch.io page before making it public. The itch.io cover and screenshots were captured from this build.
+
 ## 0.2.0 - 2026-11-30
 
 The Game Off 2026 submission build.
